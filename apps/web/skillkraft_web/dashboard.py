@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from sqlalchemy import Engine
 
 from skillkraft_core import repositories as repo
-from skillkraft_core.content import Exercise, Module
+from skillkraft_core.content import Exercise, Module, Upload
 from skillkraft_web.services import PLAYGROUND_PREFIX, ExerciseView, right_answers
 
 
@@ -57,9 +57,9 @@ def learn_step(engine: Engine, module: Module, user_id: int) -> int:
 
 def practice_step(module: Module, answers: dict[int, int], tasks: list[ExerciseView]) -> int:
     """The first task not yet complete, then the first question not yet right. Labs come before both."""
-    if module.labs and not answers:
+    if module.labs and not answers and all(task.best is None for task in tasks):
         return 1
-    open_tasks = [i + 1 for i, task in enumerate(tasks) if task.best != 100]
+    open_tasks = [len(module.labs) + i + 1 for i, task in enumerate(tasks) if task.best != 100]
     wrong = [len(module.labs) + len(tasks) + i + 1 for i, q in enumerate(module.quiz) if answers.get(i) != q.answer]
     return next(iter(open_tasks + wrong), 1)
 
@@ -68,6 +68,7 @@ def build(
     engine: Engine,
     modules: dict[str, Module],
     exercises: dict[str, Exercise],
+    uploads: dict[str, Upload],
     user_id: int,
     see_all: bool,
     results: list[tuple[str, str, int]],
@@ -84,6 +85,7 @@ def build(
     for number, module in enumerate(modules.values(), 1):
         chosen = {a["question"]: a["choice"] for a in answers if a["module"] == module.slug}
         tasks = [e.slug for e in exercises.values() if e.module == module.slug]
+        tasks += [u.job for u in uploads.values() if u.module == module.slug]
         ran = sum(f"{PLAYGROUND_PREFIX}{module.slug}:{i}" in run for i in range(len(module.examples)))
         cards.append(
             Card(

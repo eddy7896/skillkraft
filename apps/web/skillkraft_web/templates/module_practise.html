@@ -18,11 +18,11 @@
   </article>
   {% else %}
   <article class="card focus stack">
-    <p class="eyebrow">Test-writing task</p>
+    <p class="eyebrow">{{ "Upload task, scored automatically" if task.href.startswith("/uploads/") else "Test-writing task" }}</p>
     <h2>{{ task.title }}</h2>
     <p class="lead">{{ task.brief }}</p>
     <p>{% if task.best is none %}<span class="chip">Not tried yet</span>{% elif task.best == 100 %}<span class="chip done">✓ Complete, 100%</span>{% else %}<span class="chip warn">Best {{ task.best }}%</span>{% endif %}</p>
-    <p><a class="button primary" href="/exercises/{{ task.slug }}">Open the task →</a></p>
+    <p><a class="button primary" href="{{ task.href }}">Open the task →</a></p>
   </article>
   {% endif %}
   {% set end_href = "/" %}{% set end_label = "Back to modules" %}{% include "_pager.html" %}

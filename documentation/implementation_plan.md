@@ -18,9 +18,9 @@ Releases target sessions; dates depend on the session calendar (open question).
 | P2-3 | Learner screens: dashboard, one step per page, coding workspace | M | product tests | P2-2 | done |
 | P2-4 | Course content for 30 sessions and the Drive practice app | L | product tests | P2-3 | done |
 | P3-1 | File drive and HR practice apps (API) | L | app tests | P2-1 | todo |
-| P3-2 | Postman upload and Newman scoring | M | reference collection scores full | P3-1 | todo |
+| P3-2 | Postman upload and Newman scoring | M | reference collection scores full | P3-1 | done |
 | P4-1 | AI platform practice app (web) | L | app tests | P3-1 | todo |
-| P4-2 | Selenium and pytest scoring | M | reference suite scores full | P4-1 | todo |
-| P5-1 | JMeter upload and capped runs | L | E-TGT-1 | P3-1 | todo |
+| P4-2 | Selenium and pytest scoring | M | reference suite scores full | P4-1 | done |
+| P5-1 | JMeter upload and capped runs | L | E-TGT-1 | P3-1 | done |
 | P6-1 | Mobile target and upload checks | L | needs ADR-0005 M1 | P3-1 | todo |
 | P6-2 | Secret challenge sets | M | reference solutions score full | P4-2 | todo |

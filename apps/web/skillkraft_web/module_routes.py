@@ -41,7 +41,7 @@ def practise(request: Request, slug: str, step: Step = None) -> Response:
     state = request.app.state
     module = module_or_404(request, slug)
     user = security.current_user(request)
-    answers, tasks = services.practice_of(state.engine, module, state.exercises, user["id"])
+    answers, tasks = services.practice_of(state.engine, module, state.exercises, state.uploads, user["id"])
     before = len(module.labs) + len(tasks)
     total = len(module.quiz) + before
     number = min(step or dashboard.practice_step(module, answers, tasks), total)
@@ -55,7 +55,7 @@ def practise(request: Request, slug: str, step: Step = None) -> Response:
         index=index,
         question=module.quiz[index] if index >= 0 else None,
         chosen=answers.get(index),
-        task=tasks[number - 1] if number <= len(tasks) else None,
+        task=tasks[number - 1 - len(module.labs)] if len(module.labs) < number <= before else None,
         lab=module.labs[number - 1] if number <= len(module.labs) else None,
     )
 
@@ -80,9 +80,7 @@ def run_example(
         return page(request, "message.html", 413, message="That is too long to run.")
     except services.AlreadyRunning:
         return page(request, "message.html", 409, message="Your last run has not finished. Try again in a moment.")
-    return page(
-        request, "result.html", result=services.submission(engine, request.app.state.exercises, run, user["id"])
-    )
+    return page(request, "result.html", result=services.submission(engine, request.app.state.scored, run, user["id"]))
 
 
 @router.post("/modules/{slug}/questions/{number}")

@@ -16,7 +16,7 @@ If code and documents disagree, stop and say so.
 ## Current reality
 | Exists | Planned (do not assume it exists) |
 |---|---|
-| Documents, design system, Project Hub (`hub/`, run locally), `tools/checks`, `evals`, git repository, CI workflow, release 1 in `apps/` (`core`, `web`, `runner`), browser and laptop modules for 30 sessions in `content`, `practice-apps/drive`, `deploy`, `tests`, `Literature/` (not in git). Not yet deployed to any server | HR and AI platform practice apps, JavaScript modules, automatic scoring of uploads |
+| Documents, design system, Project Hub (`hub/`, run locally), `tools/checks`, `evals`, git repository, CI workflow, release 1 in `apps/` (`core`, `web`, `runner`), browser and laptop modules for 30 sessions in `content`, `practice-apps/drive`, `deploy`, `tests`, `Literature/` (not in git). Not yet deployed to any server | HR and AI platform practice apps, JavaScript modules, mobile scoring |
 
 ## Commands
 - Open the Project Hub: `python3 -m http.server 8765 -d hub`, then visit http://localhost:8765
@@ -33,6 +33,7 @@ If code and documents disagree, stop and say so.
 - Product tests (need Docker and a PostgreSQL on port 55432): `uv run pytest`
 - Test database: `docker run -d --name skillkraft-test-db -p 127.0.0.1:55432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=skillkraft_test postgres:17-alpine`
 - Sandbox image: `docker build -t skillkraft-sandbox-python apps/runner/sandbox`
+- Tool images: `docker build -t skillkraft-tool-newman -f apps/runner/tools/newman.Dockerfile apps/runner/tools` (and the same for `selenium`, `jmeter`)
 - Lint and types: `uv run ruff check apps tests deploy`, `uv run mypy`
 - Local stack (fill `.env` from `.env.example`): `docker compose --env-file .env -f deploy/compose.yml up -d --build`
 

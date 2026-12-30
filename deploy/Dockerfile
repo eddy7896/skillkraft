@@ -5,6 +5,8 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 COPY apps apps
 COPY content content
+# Read by the tool workers, which copy it into each sandbox.
+COPY practice-apps/drive practice-apps/drive
 ENV PATH=/app/.venv/bin:$PATH PYTHONPATH=/app/apps/core:/app/apps/web:/app/apps/runner
 
 FROM base AS web
