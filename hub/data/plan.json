@@ -289,6 +289,22 @@
       "owner": ""
     },
     {
+      "id": "P5-4",
+      "name": "Automatic build on the server from main",
+      "phase": 5,
+      "phaseName": "Release 5: Performance",
+      "milestone": "",
+      "order": 14.8,
+      "status": "in_progress",
+      "pct": 0,
+      "start": "",
+      "due": "",
+      "doneOn": "",
+      "pr": "",
+      "adr": "",
+      "owner": ""
+    },
+    {
       "id": "P6-1",
       "name": "Mobile target and upload checks",
       "phase": 6,

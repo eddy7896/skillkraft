@@ -1,0 +1,10 @@
+[Unit]
+Description=Build SkillKraft when main has a new commit
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Optional settings, such as DEPLOY_QUIET=17:00-21:00
+EnvironmentFile=-/etc/skillkraft/deploy.env
+ExecStart=/bin/sh /opt/skillkraft/deploy/auto-deploy.sh
