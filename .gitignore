@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+.venv/
+*.log
+.DS_Store
+.claude/worktrees/
+# Competition papers are copyrighted material; keep them out of the repository.
+Literature/
