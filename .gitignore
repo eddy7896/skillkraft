@@ -9,3 +9,4 @@ __pycache__/
 .claude/worktrees/
 # Competition papers are copyrighted material; keep them out of the repository.
 Literature/
+learner-accounts.csv
