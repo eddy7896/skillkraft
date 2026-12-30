@@ -1,0 +1,60 @@
+{
+  "updatedAt": "2026-12-30",
+  "items": [
+    {
+      "id": "web-signin",
+      "app": "web",
+      "title": "Sign in",
+      "note": "Learners and the admin sign in.",
+      "status": "planned",
+      "pr": "",
+      "task": "P1-1",
+      "images": {},
+      "device": "desktop"
+    },
+    {
+      "id": "web-progress",
+      "app": "web",
+      "title": "My progress",
+      "note": "Released exercises and best scores.",
+      "status": "planned",
+      "pr": "",
+      "task": "P1-3",
+      "images": {},
+      "device": "desktop"
+    },
+    {
+      "id": "web-exercise",
+      "app": "web",
+      "title": "Exercise",
+      "note": "Write a test, run it, read the score.",
+      "status": "planned",
+      "pr": "",
+      "task": "P1-3",
+      "images": {},
+      "device": "desktop"
+    },
+    {
+      "id": "web-admin-users",
+      "app": "web",
+      "title": "Admin: users",
+      "note": "Create, disable and reset accounts.",
+      "status": "planned",
+      "pr": "",
+      "task": "P1-1",
+      "images": {},
+      "device": "desktop"
+    },
+    {
+      "id": "web-admin-progress",
+      "app": "web",
+      "title": "Admin: progress",
+      "note": "Who has done what.",
+      "status": "planned",
+      "pr": "",
+      "task": "P2-2",
+      "images": {},
+      "device": "desktop"
+    }
+  ]
+}

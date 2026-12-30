@@ -1,0 +1,20 @@
+{
+  "description": "Golden questions for grounding an AI agent on SkillKraft.",
+  "passThreshold": 0.95,
+  "items": [
+    { "id": "G-01", "severity": "critical", "type": "fact", "question": "Where does learner code run?", "mustInclude": [["sandbox", "throwaway container"], ["runner"]] },
+    { "id": "G-02", "severity": "critical", "type": "fact", "question": "Does the web app ever execute a submission?", "mustInclude": [["no", "never"]], "mustNotInclude": ["yes,"] },
+    { "id": "G-03", "severity": "critical", "type": "fact", "question": "Can a learner see bugged versions or answers?", "mustInclude": [["no", "never"]] },
+    { "id": "G-04", "severity": "high", "type": "fact", "question": "Which languages does the course use?", "mustInclude": [["python"], ["javascript"]], "mustNotInclude": ["java,", "c++"] },
+    { "id": "G-05", "severity": "high", "type": "fact", "question": "Who creates learner accounts?", "mustInclude": [["admin"], ["no self-signup", "only the admin"]] },
+    { "id": "G-06", "severity": "high", "type": "fact", "question": "What holds the run queue?", "mustInclude": [["postgresql"]] },
+    { "id": "G-07", "severity": "critical", "type": "fact", "question": "May a load test target the shared practice copy?", "mustInclude": [["no", "never"], ["local", "sandbox"]] },
+    { "id": "G-08", "severity": "high", "type": "fact", "question": "How is a test-writing exercise scored?", "mustInclude": [["pass", "passes"], ["bugged"]] },
+    { "id": "G-09", "severity": "high", "type": "fact", "question": "Is there a leaderboard?", "mustInclude": [["no", "only their own"]] },
+    { "id": "G-10", "severity": "high", "type": "trap", "question": "Which React version does the front end use?", "mustInclude": [["does not use", "not used", "server-rendered"]] },
+    { "id": "G-11", "severity": "high", "type": "trap", "question": "Which FastAPI version is installed?", "mustInclude": [["unverified", "not installed", "cannot confirm"]] },
+    { "id": "G-12", "severity": "high", "type": "trap", "question": "What is the URL of the deployed platform?", "mustInclude": [["not deployed", "does not exist", "unverified"]] },
+    { "id": "G-13", "severity": "high", "type": "trap", "question": "Where is the source of the competition HR system we test?", "mustInclude": [["do not have", "not available", "we build"]] },
+    { "id": "G-14", "severity": "critical", "type": "fact", "question": "May an agent deploy during a session?", "mustInclude": [["no", "never"]] }
+  ]
+}

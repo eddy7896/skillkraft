@@ -1,0 +1,14 @@
+{
+  "name": "skillkraft-checks",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check:drift": "node tools/checks/drift-check.mjs --config tools/checks/drift-config.json",
+    "check:design": "node tools/checks/design-check.mjs check",
+    "check:unslop": "node tools/checks/unslop-scan.mjs --root . --config tools/checks/unslop-config.json",
+    "test": "node --test tools/checks/test/*.test.mjs",
+    "eval": "node --test evals/*.test.mjs",
+    "check": "npm run check:drift && npm run check:design && npm run check:unslop && npm test && npm run eval"
+  }
+}

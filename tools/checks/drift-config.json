@@ -1,0 +1,7 @@
+{
+  "plannedPaths": ["apps", "practice-apps", "content", "deploy", ".github"],
+  "pathRoots": ["apps", "practice-apps", "content", "deploy", "tools", "evals", "hub"],
+  "ignorePathPatterns": ["^(feat|fix|chore|hotfix)\\|"],
+  "pathCheckExemptDocs": ["documentation/templates", "documentation/task_runs"],
+  "bannedDependencies": ["react", "react-dom", "vue", "svelte", "express", "redis", "celery", "pymongo", "mongoose"]
+}
