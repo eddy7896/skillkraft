@@ -67,9 +67,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const base = arg(argv, '--base', process.env.GITHUB_BASE_REF);
   if (!head || !base) { console.error('head and base are required (--head/--base or GITHUB_HEAD_REF/GITHUB_BASE_REF)'); process.exit(2); }
   const filesArg = arg(argv, '--files');
-  const raw = filesArg
-    ? readFileSync(filesArg, 'utf8')
-    : execFileSync('git', ['diff', '--name-only', `origin/${base}...HEAD`], { encoding: 'utf8' });
+  // The simple model judges branch names only, so CI needs no diff against the base branch.
+  let raw = '';
+  if (filesArg) raw = readFileSync(filesArg, 'utf8');
+  else if (!config.simple) raw = execFileSync('git', ['diff', '--name-only', `origin/${base}...HEAD`], { encoding: 'utf8' });
   const result = evaluate({ head, base, changedFiles: raw.split('\n').filter(Boolean) }, config);
   for (const e of result.errors) console.log(`error [branch-policy] ${e}`);
   console.log(result.ok ? `branch-policy: ${head} -> ${base} ok` : `branch-policy: ${result.errors.length} errors`);
