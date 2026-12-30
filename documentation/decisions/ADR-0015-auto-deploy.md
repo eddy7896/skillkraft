@@ -29,4 +29,4 @@ The platform runs on one VPS. The owner releases by merging into `main`.
 | Builds once per commit, holds when told, backs up first | `tests/test_auto_deploy.py` |
 
 ## Status of the work
-Script, timer and tests written. Not installed on any server.
+Installed on the VPS, which builds the web app only (`DEPLOY_SERVICES=web`) until the runners have a safe Docker to use. It has not yet built a new commit there.
