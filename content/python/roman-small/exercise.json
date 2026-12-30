@@ -1,0 +1,31 @@
+{
+  "order": 3,
+  "session": 7,
+  "module": "tdd",
+  "title": "Write the tests first: Roman numerals",
+  "brief": "roman(n) returns the Roman numeral for 1 to 10. Other numbers raise ValueError.",
+  "signature": "roman(n: int) -> str",
+  "hint": "There are only ten valid inputs. Which would a shortcut in the code get wrong?",
+  "bug_notes": [
+    {
+      "clue": "What is the smallest number with a numeral?",
+      "explanation": "Test just outside the range."
+    },
+    {
+      "clue": "What is just past the top?",
+      "explanation": "Test just outside the range."
+    },
+    {
+      "clue": "Numbers just before five are special.",
+      "explanation": "Subtractive forms need their own examples."
+    },
+    {
+      "clue": "Numbers just before ten are special.",
+      "explanation": "Subtractive forms need their own examples."
+    },
+    {
+      "clue": "Is the largest number accepted?",
+      "explanation": "Test the last valid value."
+    }
+  ]
+}

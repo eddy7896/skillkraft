@@ -1,0 +1,27 @@
+{
+  "order": 1,
+  "session": 14,
+  "module": "api-tests",
+  "title": "Test a lookup",
+  "brief": "get_book(book_id) answers (200, {\"id\": n, \"title\": t}) for books 1 \"Emma\" and 2 \"Dune\". An id below 1 gives (400, {\"error\": \"bad id\"}), an unknown one (404, {\"error\": \"not found\"}).",
+  "signature": "get_book(book_id: int) -> tuple[int, dict]",
+  "hint": "Check both books, the whole body, a missing id, zero and a negative id.",
+  "bug_notes": [
+    {
+      "clue": "Is zero a real id?",
+      "explanation": "Test the edge of valid ids."
+    },
+    {
+      "clue": "What status does a missing book give?",
+      "explanation": "A body with an error and status 200 misleads every client."
+    },
+    {
+      "clue": "Is it the right book?",
+      "explanation": "Check more than one record."
+    },
+    {
+      "clue": "Is every field of the reply there?",
+      "explanation": "Compare the whole body, not only the status."
+    }
+  ]
+}

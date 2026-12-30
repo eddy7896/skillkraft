@@ -1,0 +1,31 @@
+{
+  "order": 1,
+  "session": 20,
+  "module": "reliable-tests",
+  "title": "Test time without waiting",
+  "brief": "expired(started, now) is True when more than 30 minutes have passed. Times are minutes. now before started raises ValueError.",
+  "signature": "expired(started: int, now: int) -> bool",
+  "hint": "Pass the times yourself. Test exactly 30, and a start that is not zero.",
+  "bug_notes": [
+    {
+      "clue": "Is exactly half an hour too long?",
+      "explanation": "Test the edge."
+    },
+    {
+      "clue": "What is the first expired minute?",
+      "explanation": "Test just past the edge."
+    },
+    {
+      "clue": "Does it work when the session started later than zero?",
+      "explanation": "Zero as the only start hides mistakes."
+    },
+    {
+      "clue": "What if the times make no sense?",
+      "explanation": "Invalid input needs a test."
+    },
+    {
+      "clue": "Is checking at the very same minute allowed?",
+      "explanation": "Equal times are valid."
+    }
+  ]
+}

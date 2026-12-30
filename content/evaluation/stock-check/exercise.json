@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "session": 6,
+  "module": "test-doubles",
+  "title": "Stock check",
+  "brief": "reorder(item, stock, supplier) reads stock.count(item). If it is below 5 it calls supplier.order(item, 20) once and returns True, otherwise it returns False and orders nothing.",
+  "signature": "reorder(item: str, stock, supplier) -> bool",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

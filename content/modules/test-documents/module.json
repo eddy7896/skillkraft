@@ -1,0 +1,212 @@
+{
+  "order": 9,
+  "session": 8,
+  "title": "Test plans, cases and defect reports",
+  "concepts": [
+    {
+      "title": "The test plan",
+      "text": "A short document that says what will be tested, what will not, the approach, who does it, when, the risks, and when testing can stop (exit criteria)."
+    },
+    {
+      "title": "A test case",
+      "text": "One check written so that anyone can repeat it: an ID, a title, preconditions, steps, test data, and the expected result decided before running it."
+    },
+    {
+      "title": "A defect report",
+      "text": "A clear title, steps to reproduce, expected result, actual result, environment and evidence. A developer should be able to see the fault without asking you."
+    },
+    {
+      "title": "Severity and priority",
+      "text": "Severity is how badly the product is affected. Priority is how soon it should be fixed. A spelling mistake in the company name on the home page is low severity but high priority."
+    }
+  ],
+  "examples": [
+    {
+      "title": "A test case as data",
+      "note": "Each row is one case: an ID, the input and the expected result.",
+      "source": "def is_adult(age):\n    return age >= 18\n",
+      "test": "import pytest\nfrom solution import is_adult\n\n\n@pytest.mark.parametrize(\"age, expected\", [(17, False), (18, True)], ids=[\"TC-01 just under\", \"TC-02 just old enough\"])\ndef test_is_adult(age, expected):\n    assert is_adult(age) is expected\n"
+    },
+    {
+      "title": "Steps in a test",
+      "note": "Precondition, step and expected result, written as comments.",
+      "source": "class Basket:\n    def __init__(self):\n        self.items = []\n\n    def add(self, name):\n        self.items.append(name)\n",
+      "test": "from solution import Basket\n\n\ndef test_tc03_adding_an_item():\n    basket = Basket()  # precondition: an empty basket\n    basket.add(\"tea\")  # step\n    assert basket.items == [\"tea\"]  # expected result\n"
+    },
+    {
+      "title": "A test that reproduces a defect",
+      "note": "This test was written to reproduce defect 12 and passes on the fixed code. Change / back to // and run it: the output is the 'actual result' you would report.",
+      "source": "def average(numbers):\n    return sum(numbers) / len(numbers)\n",
+      "test": "from solution import average\n\n\ndef test_bug_12_average_loses_the_half():\n    assert average([1, 2]) == 1.5\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "When is the expected result of a test case decided?",
+      "options": [
+        "Before the test is run",
+        "After seeing what the product does",
+        "It is optional",
+        "By the developer later"
+      ],
+      "answer": 0,
+      "explanation": "Otherwise the product decides what correct means."
+    },
+    {
+      "question": "Which belongs in a defect report?",
+      "options": [
+        "The tester's opinion of the developer",
+        "The whole test plan",
+        "A guess at the fix only",
+        "Steps to reproduce"
+      ],
+      "answer": 3,
+      "explanation": "The reader must be able to see the fault."
+    },
+    {
+      "question": "The app crashes on a screen nobody uses, in a feature being removed next week. How do you rate it?",
+      "options": [
+        "Low severity, low priority",
+        "High severity, low priority",
+        "Low severity, high priority",
+        "No defect"
+      ],
+      "answer": 1,
+      "explanation": "Severity is impact; priority is urgency."
+    },
+    {
+      "question": "What are exit criteria?",
+      "options": [
+        "The list of testers",
+        "The way to close the test tool",
+        "Errors raised on exit",
+        "Conditions for saying testing can stop"
+      ],
+      "answer": 3,
+      "explanation": "They are agreed in the plan."
+    },
+    {
+      "question": "Which is the best defect title?",
+      "options": [
+        "Saving a profile with an empty name shows a blank page",
+        "It does not work",
+        "Urgent!!!",
+        "Bug in profile"
+      ],
+      "answer": 0,
+      "explanation": "A title states what fails and when."
+    },
+    {
+      "question": "What is a precondition?",
+      "options": [
+        "The expected result",
+        "What must be true before the steps start",
+        "The last step",
+        "The priority of the case"
+      ],
+      "answer": 1,
+      "explanation": "For example, a user is signed in."
+    },
+    {
+      "question": "Why give test cases an ID?",
+      "options": [
+        "So they run faster",
+        "So results and defects can refer to them",
+        "So they cannot change",
+        "So they need no title"
+      ],
+      "answer": 1,
+      "explanation": "IDs give traceability."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Which belongs in a test plan?",
+      "options": [
+        "Only the defects found",
+        "Every line of source code",
+        "Users' passwords",
+        "Scope: what will and will not be tested"
+      ],
+      "answer": 3,
+      "explanation": "Scope is central to a plan."
+    },
+    {
+      "question": "What does severity measure?",
+      "options": [
+        "How badly the product is affected",
+        "Who found it",
+        "How soon it must be fixed",
+        "How long it took to find"
+      ],
+      "answer": 0,
+      "explanation": "Urgency is priority."
+    },
+    {
+      "question": "A wrong company logo on the login page is best rated as",
+      "options": [
+        "Not a defect",
+        "High severity, high priority only",
+        "High severity, low priority",
+        "Low severity, high priority"
+      ],
+      "answer": 3,
+      "explanation": "It works, but it matters to fix it soon."
+    },
+    {
+      "question": "Which makes a test case repeatable?",
+      "options": [
+        "Running it only once",
+        "A clever tester",
+        "No expected result",
+        "Exact data and steps"
+      ],
+      "answer": 3,
+      "explanation": "Anyone should get the same result."
+    },
+    {
+      "question": "Expected and actual results differ. What do you do first?",
+      "options": [
+        "Delete the case",
+        "Reproduce it and report it",
+        "Ignore it",
+        "Change the expected result to match"
+      ],
+      "answer": 1,
+      "explanation": "Unless the requirement says otherwise, it is a defect."
+    },
+    {
+      "question": "What is a traceability matrix?",
+      "options": [
+        "A speed chart",
+        "A team rota",
+        "A table linking requirements to test cases",
+        "A list of server logs"
+      ],
+      "answer": 2,
+      "explanation": "It shows which requirements have no test."
+    },
+    {
+      "question": "Which is a risk worth writing in a plan?",
+      "options": [
+        "Code is written in files",
+        "Tests might pass",
+        "The test server may not be ready in time",
+        "The team likes coffee"
+      ],
+      "answer": 2,
+      "explanation": "Risks can affect the testing."
+    },
+    {
+      "question": "A developer cannot reproduce your defect. What helps most?",
+      "options": [
+        "Marking it higher priority",
+        "Reporting it again",
+        "A shorter title",
+        "The environment, exact data and a screenshot or log"
+      ],
+      "answer": 3,
+      "explanation": "Evidence and environment close the gap."
+    }
+  ]
+}

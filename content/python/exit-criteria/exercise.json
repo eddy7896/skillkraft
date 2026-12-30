@@ -1,0 +1,31 @@
+{
+  "order": 3,
+  "session": 8,
+  "module": "test-documents",
+  "title": "Test the exit criteria",
+  "brief": "can_stop(run, total, open_critical) is True only when there is at least one test case, at least 95 percent of them have run, and no critical defect is open.",
+  "signature": "can_stop(run: int, total: int, open_critical: int) -> bool",
+  "hint": "Use 100 test cases to make the percentage easy, then try no test cases at all.",
+  "bug_notes": [
+    {
+      "clue": "Is exactly the target enough?",
+      "explanation": "Test the edge itself."
+    },
+    {
+      "clue": "How close to the target can you get without reaching it?",
+      "explanation": "Test just under the edge."
+    },
+    {
+      "clue": "Are both conditions needed, or just one?",
+      "explanation": "Make one true and the other false."
+    },
+    {
+      "clue": "What if nothing was planned?",
+      "explanation": "Empty cases deserve their own test."
+    },
+    {
+      "clue": "Does it still work with a small number of cases?",
+      "explanation": "Change the total, not only the count run."
+    }
+  ]
+}

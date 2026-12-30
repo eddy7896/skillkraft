@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 9,
+  "module": "coverage",
+  "title": "Word count",
+  "brief": "count(text) returns a dict of each word in lower case and how often it appears. Words are separated by spaces; full stops and commas are ignored.",
+  "signature": "count(text: str) -> dict[str, int]",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

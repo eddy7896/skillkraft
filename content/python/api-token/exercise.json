@@ -1,0 +1,31 @@
+{
+  "order": 3,
+  "session": 14,
+  "module": "api-tests",
+  "title": "Test who may delete",
+  "brief": "delete(docs, token, doc_id): docs maps id to owner name. Tokens \"t-ana\" and \"t-bo\" belong to ana and bo. A bad token gives 401, a missing doc 404, another user's doc 403. The owner gets 204 and the doc is removed.",
+  "signature": "delete(docs: dict[int, str], token: str, doc_id: int) -> int",
+  "hint": "Check the status and whether the doc is still there.",
+  "bug_notes": [
+    {
+      "clue": "Can one user remove another user's document?",
+      "explanation": "Access rules need their own tests."
+    },
+    {
+      "clue": "Is it really gone?",
+      "explanation": "Check the effect, not just the status."
+    },
+    {
+      "clue": "After a refusal, is the document still there?",
+      "explanation": "A correct status can hide a wrong action."
+    },
+    {
+      "clue": "What can a stranger learn about which documents exist?",
+      "explanation": "Ask for something missing without a valid token."
+    },
+    {
+      "clue": "What happened to the other documents?",
+      "explanation": "Keep more than one record in your test data."
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "order": 12,
+  "session": 20,
+  "title": "CI, flaky and mutation testing",
+  "concepts": [
+    {
+      "title": "Continuous integration",
+      "text": "Every change is built and tested automatically by a server. A red build is fixed before new work, so faults are found while they are fresh."
+    },
+    {
+      "title": "Flaky tests",
+      "text": "A flaky test passes and fails without any change. Common causes: the real clock, random numbers, shared data, order of tests, and waiting a fixed time."
+    },
+    {
+      "title": "Make tests deterministic",
+      "text": "Pass in the time, the random source and the data. Each test sets up what it needs and leaves nothing behind."
+    },
+    {
+      "title": "Mutation testing",
+      "text": "A tool makes small changes to the code, such as < to <=, and runs your tests. A change no test notices is a gap. This platform scores you the same way."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Control the clock",
+      "note": "The hour is passed in, so the result is the same at any time of day.",
+      "source": "def greeting(hour):\n    return \"Good morning\" if hour < 12 else \"Hello\"\n",
+      "test": "from solution import greeting\n\n\ndef test_morning():\n    assert greeting(9) == \"Good morning\"\n\n\ndef test_noon():\n    assert greeting(12) == \"Hello\"\n"
+    },
+    {
+      "title": "Control randomness",
+      "note": "A Random with a seed, or a stand-in, makes the choice predictable.",
+      "source": "def pick(names, rng):\n    return rng.choice(names)\n",
+      "test": "from solution import pick\n\n\nclass First:\n    def choice(self, items):\n        return items[0]\n\n\ndef test_pick():\n    assert pick([\"a\", \"b\"], First()) == \"a\"\n"
+    },
+    {
+      "title": "A surviving mutant",
+      "note": "Change >= to > in the code and run again. The test still passes: add the case that catches it.",
+      "source": "def passed(mark):\n    return mark >= 50\n",
+      "test": "from solution import passed\n\n\ndef test_high_and_low():\n    assert passed(80) and not passed(20)\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is a flaky test?",
+      "options": [
+        "One with no name",
+        "One that passes and fails with no change",
+        "One that is very short",
+        "One that always fails"
+      ],
+      "answer": 1,
+      "explanation": "Its result cannot be trusted."
+    },
+    {
+      "question": "Which is a common cause of flakiness?",
+      "options": [
+        "A clear test name",
+        "Depending on the current time",
+        "Using assert",
+        "A passed-in value"
+      ],
+      "answer": 1,
+      "explanation": "The clock changes between runs."
+    },
+    {
+      "question": "A test passes alone and fails after another test. Likely cause?",
+      "options": [
+        "A short test name",
+        "A syntax error",
+        "Too many assertions",
+        "Shared state left behind"
+      ],
+      "answer": 3,
+      "explanation": "Tests should not affect each other."
+    },
+    {
+      "question": "What is a mutant?",
+      "options": [
+        "A crashed server",
+        "A new feature",
+        "A test that runs twice",
+        "A copy of the code with a small deliberate change"
+      ],
+      "answer": 3,
+      "explanation": "Tests should notice the change."
+    },
+    {
+      "question": "A mutant survives. What does that tell you?",
+      "options": [
+        "The mutant is a feature",
+        "The test run was too fast",
+        "No test checks that behaviour",
+        "The code is correct"
+      ],
+      "answer": 2,
+      "explanation": "Add a test that tells them apart."
+    },
+    {
+      "question": "The CI build is red. What is the team's best move?",
+      "options": [
+        "Delete the failing test",
+        "Fix or revert before adding more",
+        "Rerun until green and move on",
+        "Ignore it until release"
+      ],
+      "answer": 1,
+      "explanation": "Rerunning hides real faults."
+    },
+    {
+      "question": "Why is time.sleep(5) a poor way to wait?",
+      "options": [
+        "Python forbids it",
+        "It hides syntax errors",
+        "Too short on a slow day, wasteful on a fast one",
+        "It changes the assertion"
+      ],
+      "answer": 2,
+      "explanation": "Wait for the condition instead."
+    }
+  ],
+  "exam": [
+    {
+      "question": "What does a CI server do on each change?",
+      "options": [
+        "Builds and runs the tests",
+        "Writes the requirements",
+        "Deletes old code",
+        "Designs the screens"
+      ],
+      "answer": 0,
+      "explanation": "Automatic checking of every change."
+    },
+    {
+      "question": "Best way to test code that uses random numbers",
+      "options": [
+        "Remove the assertions",
+        "Pass in the random source and control it",
+        "Skip the test",
+        "Run it until it passes"
+      ],
+      "answer": 1,
+      "explanation": "Control makes it repeatable."
+    },
+    {
+      "question": "An equivalent mutant is one that",
+      "options": [
+        "Cannot be compiled",
+        "Behaves the same as the original",
+        "Is in another language",
+        "Fails every test"
+      ],
+      "answer": 1,
+      "explanation": "No test can catch it."
+    },
+    {
+      "question": "Which makes tests independent?",
+      "options": [
+        "A shared global list",
+        "Running them in a fixed order",
+        "Each sets up its own data",
+        "Using the live database"
+      ],
+      "answer": 2,
+      "explanation": "No test relies on another."
+    },
+    {
+      "question": "Rerunning a failing test until it passes",
+      "options": [
+        "Improves coverage",
+        "Fixes the flakiness",
+        "Is mutation testing",
+        "Hides a real problem"
+      ],
+      "answer": 3,
+      "explanation": "Find the cause."
+    },
+    {
+      "question": "All mutants are caught. What can you say?",
+      "options": [
+        "The tests notice those changes, not that there are no bugs",
+        "The code has no bugs",
+        "No more tests are ever needed",
+        "Coverage is zero"
+      ],
+      "answer": 0,
+      "explanation": "Mutants are only samples of mistakes."
+    },
+    {
+      "question": "Which should run first in a pipeline?",
+      "options": [
+        "Fast checks such as unit tests",
+        "Deployment to users",
+        "The longest load test",
+        "A manual review of every screen"
+      ],
+      "answer": 0,
+      "explanation": "Fail fast."
+    },
+    {
+      "question": "A test depends on today's date being a weekday. The fix is",
+      "options": [
+        "Pass the date into the code",
+        "Add a longer sleep",
+        "Only run it on Mondays",
+        "Mark it as expected to fail"
+      ],
+      "answer": 0,
+      "explanation": "Control the input."
+    }
+  ]
+}

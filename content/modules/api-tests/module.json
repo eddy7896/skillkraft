@@ -1,0 +1,212 @@
+{
+  "order": 11,
+  "session": 14,
+  "title": "API tests with pytest",
+  "concepts": [
+    {
+      "title": "Request and response",
+      "text": "A client sends a method (GET, POST, PUT, DELETE), a path, headers and sometimes a body. The server answers with a status code, headers and a body, often JSON."
+    },
+    {
+      "title": "Status codes",
+      "text": "200 OK, 201 created, 204 done with no body. 400 bad input, 401 not signed in, 403 not allowed, 404 not found, 409 conflict. 500 means the server failed."
+    },
+    {
+      "title": "What to assert",
+      "text": "Check the status, the body fields and their types, and the effect: after creating something, can you read it back? After a refused request, did nothing change?"
+    },
+    {
+      "title": "Testing without a network",
+      "text": "Here the API is a Python object with a request method, so tests run anywhere. With the requests library the idea is the same: send, then assert on response.status_code and response.json()."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Status and body",
+      "note": "A tiny API as a function. Add a test for a missing user.",
+      "source": "def get_user(user_id):\n    users = {1: \"Ana\"}\n    if user_id not in users:\n        return 404, {\"error\": \"not found\"}\n    return 200, {\"id\": user_id, \"name\": users[user_id]}\n",
+      "test": "from solution import get_user\n\n\ndef test_found():\n    status, body = get_user(1)\n    assert status == 200\n    assert body == {\"id\": 1, \"name\": \"Ana\"}\n"
+    },
+    {
+      "title": "Create, then read back",
+      "note": "The effect of a request matters as much as the reply.",
+      "source": "class Api:\n    def __init__(self):\n        self.notes = []\n\n    def request(self, method, body=None):\n        if method == \"POST\":\n            self.notes.append(body[\"text\"])\n            return 201, {\"id\": len(self.notes)}\n        return 200, list(self.notes)\n",
+      "test": "from solution import Api\n\n\ndef test_create_then_list():\n    api = Api()\n    assert api.request(\"POST\", {\"text\": \"hi\"}) == (201, {\"id\": 1})\n    assert api.request(\"GET\") == (200, [\"hi\"])\n"
+    },
+    {
+      "title": "A fixture",
+      "note": "A fixture gives each test a fresh API, so tests do not depend on each other.",
+      "source": "class Counter:\n    def __init__(self):\n        self.value = 0\n\n    def post(self):\n        self.value += 1\n        return 200, {\"value\": self.value}\n",
+      "test": "import pytest\nfrom solution import Counter\n\n\n@pytest.fixture\ndef api():\n    return Counter()\n\n\ndef test_first(api):\n    assert api.post() == (200, {\"value\": 1})\n\n\ndef test_starts_fresh(api):\n    assert api.post() == (200, {\"value\": 1})\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which status fits a successful creation?",
+      "options": [
+        "201",
+        "404",
+        "204",
+        "302"
+      ],
+      "answer": 0,
+      "explanation": "201 means a new thing was created."
+    },
+    {
+      "question": "A signed in user opens another user's record and is refused. Which status fits best?",
+      "options": [
+        "500",
+        "200",
+        "401",
+        "403"
+      ],
+      "answer": 3,
+      "explanation": "They are known but not allowed."
+    },
+    {
+      "question": "Which method normally reads without changing anything?",
+      "options": [
+        "POST",
+        "PUT",
+        "GET",
+        "DELETE"
+      ],
+      "answer": 2,
+      "explanation": "GET should be safe."
+    },
+    {
+      "question": "A request with bad input returns 500. What is that?",
+      "options": [
+        "A defect: bad input should get a 4xx",
+        "A sign of success",
+        "A client caching issue",
+        "Correct behaviour"
+      ],
+      "answer": 0,
+      "explanation": "5xx means the server failed to cope."
+    },
+    {
+      "question": "After DELETE returns 204, what is a good extra check?",
+      "options": [
+        "Restart the test",
+        "Send DELETE to another host",
+        "Check the body has the item",
+        "GET the item and expect 404"
+      ],
+      "answer": 3,
+      "explanation": "Verify the effect."
+    },
+    {
+      "question": "Why give each test its own data?",
+      "options": [
+        "So the order of tests does not matter",
+        "So fewer assertions are needed",
+        "To make tests slower",
+        "Because APIs forbid reuse"
+      ],
+      "answer": 0,
+      "explanation": "Shared state makes tests depend on each other."
+    },
+    {
+      "question": "response.json() gives you",
+      "options": [
+        "The status code",
+        "The server's source code",
+        "The body turned into Python objects",
+        "The request headers you sent"
+      ],
+      "answer": 2,
+      "explanation": "It parses the JSON body."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Which status means the resource does not exist?",
+      "options": [
+        "201",
+        "404",
+        "401",
+        "400"
+      ],
+      "answer": 1,
+      "explanation": "Not found."
+    },
+    {
+      "question": "401 means",
+      "options": [
+        "The server crashed",
+        "You are not signed in or the token is bad",
+        "The item was created",
+        "The method is GET"
+      ],
+      "answer": 1,
+      "explanation": "Authentication is missing or wrong."
+    },
+    {
+      "question": "Which method is normally used to create something?",
+      "options": [
+        "OPTIONS",
+        "GET",
+        "POST",
+        "HEAD"
+      ],
+      "answer": 2,
+      "explanation": "POST submits new data."
+    },
+    {
+      "question": "A test only asserts status == 200. What can it miss?",
+      "options": [
+        "That a request was sent",
+        "A 404 status",
+        "A 500 status",
+        "A wrong or empty body"
+      ],
+      "answer": 3,
+      "explanation": "The body needs checks too."
+    },
+    {
+      "question": "Which check belongs to a refused request?",
+      "options": [
+        "The status is 201",
+        "A new record exists",
+        "Nothing was changed",
+        "The body holds the password"
+      ],
+      "answer": 2,
+      "explanation": "Refusal must have no side effect."
+    },
+    {
+      "question": "Creating a username that is taken should usually return",
+      "options": [
+        "204",
+        "409",
+        "500",
+        "200"
+      ],
+      "answer": 1,
+      "explanation": "It is a conflict."
+    },
+    {
+      "question": "A pytest fixture is",
+      "options": [
+        "A type of status code",
+        "A function that prepares what tests need",
+        "A broken test",
+        "A server setting"
+      ],
+      "answer": 1,
+      "explanation": "Tests receive it by naming it."
+    },
+    {
+      "question": "Where does a bearer token normally travel?",
+      "options": [
+        "In the status code",
+        "In the Authorization header",
+        "In the test name",
+        "In the method"
+      ],
+      "answer": 1,
+      "explanation": "Headers carry credentials."
+    }
+  ]
+}

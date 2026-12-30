@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "session": 20,
+  "module": "reliable-tests",
+  "title": "Opening hours",
+  "brief": "is_open(day, hour): days are 1 (Monday) to 7. Open Monday to Friday from hour 9 up to, not including, 17. Other days or hours closed. A day outside 1 to 7 raises ValueError.",
+  "signature": "is_open(day: int, hour: int) -> bool",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

@@ -1,0 +1,31 @@
+{
+  "order": 2,
+  "session": 7,
+  "module": "tdd",
+  "title": "Write the tests first: discount",
+  "brief": "total(prices) adds the prices. If the sum is 100 or more, 10 is taken off. A negative price raises ValueError.",
+  "signature": "total(prices: list[int]) -> int",
+  "hint": "Empty, below 100, exactly 100, above 100, and a negative price.",
+  "bug_notes": [
+    {
+      "clue": "What happens at exactly the discount amount?",
+      "explanation": "Edges are where rules change."
+    },
+    {
+      "clue": "Is a free item allowed?",
+      "explanation": "Zero is not negative."
+    },
+    {
+      "clue": "What should a wrong price do?",
+      "explanation": "Check that it is refused, not quietly ignored."
+    },
+    {
+      "clue": "Is the discount a fixed sum or a share?",
+      "explanation": "Pick a total where the two differ."
+    },
+    {
+      "clue": "Can the bad price be anywhere in the list?",
+      "explanation": "Do not always put it first."
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "order": 7,
+  "session": 6,
+  "title": "Test doubles",
+  "concepts": [
+    {
+      "title": "Why stand-ins are needed",
+      "text": "Some code talks to things a test cannot control: a clock, a payment service, an email server. A test double is a stand-in you pass in place of the real thing, so the test is fast, repeatable and harmless."
+    },
+    {
+      "title": "Stubs and fakes",
+      "text": "A stub returns a fixed answer, for example a rate service that always says 2. A fake is a small working version, for example a dictionary used in place of a database."
+    },
+    {
+      "title": "Spies and mocks",
+      "text": "A spy records how it was called so you can check it afterwards. Python's Mock does both jobs: set return_value to stub an answer, then use assert_called_once_with or call_args to inspect the call."
+    },
+    {
+      "title": "Check results and messages",
+      "text": "Test what the code returns and what it tells the outside world. A receipt sent twice, or to the wrong person, is a fault even when the return value is right. Also check that nothing is sent when nothing should be."
+    }
+  ],
+  "examples": [
+    {
+      "title": "A stub",
+      "note": "The stub always returns the same temperature, so the result never changes with the weather.",
+      "source": "def advice(weather):\n    return \"coat\" if weather.temperature() < 10 else \"no coat\"\n",
+      "test": "from solution import advice\n\n\nclass Cold:\n    def temperature(self):\n        return 3\n\n\ndef test_cold_day():\n    assert advice(Cold()) == \"coat\"\n"
+    },
+    {
+      "title": "A spy made by hand",
+      "note": "The spy keeps each message in a list. Change the expected list to see the difference pytest shows.",
+      "source": "def welcome(name, mailer):\n    mailer.send(f\"Welcome, {name}\")\n",
+      "test": "from solution import welcome\n\n\nclass SpyMailer:\n    def __init__(self):\n        self.sent = []\n\n    def send(self, text):\n        self.sent.append(text)\n\n\ndef test_sends_one_message():\n    mailer = SpyMailer()\n    welcome(\"Sam\", mailer)\n    assert mailer.sent == [\"Welcome, Sam\"]\n"
+    },
+    {
+      "title": "The same with Mock",
+      "note": "Mock stands in for any object and remembers every call.",
+      "source": "def charge(amount, bank):\n    if bank.pay(amount):\n        return \"paid\"\n    return \"declined\"\n",
+      "test": "from unittest.mock import Mock\n\nfrom solution import charge\n\n\ndef test_declined():\n    bank = Mock()\n    bank.pay.return_value = False\n    assert charge(20, bank) == \"declined\"\n    bank.pay.assert_called_once_with(20)\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which double returns a fixed answer and checks nothing?",
+      "options": [
+        "A mock with expectations",
+        "A spy",
+        "The real service",
+        "A stub"
+      ],
+      "answer": 3,
+      "explanation": "A stub only feeds values to the code under test."
+    },
+    {
+      "question": "You want to check that an email was sent exactly once. What do you need?",
+      "options": [
+        "A longer timeout",
+        "A fake database",
+        "A stub that returns True",
+        "A double that records calls"
+      ],
+      "answer": 3,
+      "explanation": "Counting calls needs something that remembers them."
+    },
+    {
+      "question": "Which is a fake?",
+      "options": [
+        "An in-memory dictionary used as the database",
+        "A test that is skipped",
+        "A record of calls made",
+        "A function that always returns 5"
+      ],
+      "answer": 0,
+      "explanation": "A fake really works, just in a simpler way."
+    },
+    {
+      "question": "Why not call the real payment service in a unit test?",
+      "options": [
+        "pytest cannot open connections",
+        "It is slow, unpredictable and may move real money",
+        "Payments cannot be tested",
+        "It would raise the coverage too much"
+      ],
+      "answer": 1,
+      "explanation": "Unit tests must be fast, repeatable and harmless."
+    },
+    {
+      "question": "Code takes the clock as a parameter. What is the benefit?",
+      "options": [
+        "The code runs faster",
+        "The clock becomes more accurate",
+        "A test can choose what time it is",
+        "No assertions are needed"
+      ],
+      "answer": 2,
+      "explanation": "Passing dependencies in makes them replaceable."
+    },
+    {
+      "question": "mailer = Mock(). What does mailer.send.assert_not_called() check?",
+      "options": [
+        "That mailer is not a Mock",
+        "That send was never called",
+        "That send raised no error",
+        "That send returned nothing"
+      ],
+      "answer": 1,
+      "explanation": "It fails if any call to send happened."
+    },
+    {
+      "question": "A test only checks the return value of an order function. What can it miss?",
+      "options": [
+        "A wrong return value",
+        "A syntax error",
+        "The wrong amount being sent to the payment service",
+        "A missing import"
+      ],
+      "answer": 2,
+      "explanation": "Messages to collaborators need their own checks."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Which is true of a spy?",
+      "options": [
+        "It records calls for later checks",
+        "It measures speed",
+        "It must connect to the real service",
+        "It always raises an error"
+      ],
+      "answer": 0,
+      "explanation": "A spy observes how it was used."
+    },
+    {
+      "question": "service.rate.return_value = 3 on a Mock does what?",
+      "options": [
+        "Calls rate three times",
+        "Makes rate() return 3",
+        "Limits rate to 3 calls",
+        "Checks rate was called with 3"
+      ],
+      "answer": 1,
+      "explanation": "return_value stubs the answer."
+    },
+    {
+      "question": "How do you make a Mock method raise an error?",
+      "options": [
+        "Call assert_raises on it",
+        "Set return_value to the exception",
+        "Delete the method",
+        "Set side_effect to the exception"
+      ],
+      "answer": 3,
+      "explanation": "side_effect raises when the method is called."
+    },
+    {
+      "question": "When is a double the wrong choice?",
+      "options": [
+        "For a random number source",
+        "For a slow web service",
+        "For an email sender",
+        "For the very function you are testing"
+      ],
+      "answer": 3,
+      "explanation": "Replacing the code under test means nothing is tested."
+    },
+    {
+      "question": "A test uses a stub and passes, but the real service now returns text instead of a number. What happened?",
+      "options": [
+        "The test was too slow",
+        "The stub was a fake",
+        "The stub no longer matches the real service",
+        "pytest cached the old result"
+      ],
+      "answer": 2,
+      "explanation": "Doubles can drift from reality, so some tests must use the real thing."
+    },
+    {
+      "question": "Which checks that send was called once with the text 'hi'?",
+      "options": [
+        "assert send == 'hi'",
+        "send.return_value = 'hi'",
+        "send.assert_called('hi', 2)",
+        "send.assert_called_once_with('hi')"
+      ],
+      "answer": 3,
+      "explanation": "That method checks both the count and the arguments."
+    },
+    {
+      "question": "No order should be sent when the basket is empty. What do you assert?",
+      "options": [
+        "That a Mock was created",
+        "The return value only",
+        "The send method was not called",
+        "That the test is fast"
+      ],
+      "answer": 2,
+      "explanation": "Absence of a message is a real requirement."
+    },
+    {
+      "question": "Why is dependency injection useful for testing?",
+      "options": [
+        "It makes mocks unnecessary",
+        "It removes the need for tests",
+        "It hides the code from testers",
+        "The test can pass in its own stand-in"
+      ],
+      "answer": 3,
+      "explanation": "Injected parts can be swapped."
+    }
+  ]
+}

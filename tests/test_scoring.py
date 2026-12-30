@@ -13,7 +13,7 @@ SLUGS = sorted(load_exercises(CONTENT))
 
 
 def test_there_are_three_tasks_per_module_with_at_least_four_bugs_each(exercises):
-    assert len(exercises) == 18
+    assert len(exercises) == 39
     assert all(len(e.bugs) >= 4 for e in exercises.values())
 
 
