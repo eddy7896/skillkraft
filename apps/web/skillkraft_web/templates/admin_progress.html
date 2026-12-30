@@ -1,0 +1,41 @@
+{% extends "admin_base.html" %}
+{% block title %}Learner progress{% endblock %}
+{% block admin %}
+<h1>Learner progress</h1>
+<dl class="stats">
+  <div class="card"><dt>Learners</dt><dd>{{ totals.learners }}</dd></div>
+  <div class="card"><dt>Active accounts</dt><dd>{{ totals.active }}</dd></div>
+  <div class="card"><dt>Have run a test</dt><dd>{{ totals.started }}</dd></div>
+</dl>
+{% if not rows %}
+<p class="card">No learners yet. <a href="/admin/users">Create accounts</a>.</p>
+{% else %}
+<div class="card scroll" role="region" aria-label="Best score per learner and exercise" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Learner</th>{% for e in exercises %}<th scope="col">{{ e.title.split(":")[0] }}<span class="muted block">Session {{ e.session }}</span></th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <th scope="row"><a href="/admin/learners/{{ row.id }}">{{ row.username }}</a>{% if row.disabled %} <span class="muted">(disabled)</span>{% endif %}</th>
+        {% for cell in row.cells %}
+        <td>
+          {% if not cell.attempts %}<span class="muted">Not tried</span>
+          {% else %}
+            {% if cell.best == 100 %}<span class="badge success">✓ 100%</span>
+            {% elif cell.best is none %}<span class="muted">No score yet</span>
+            {% else %}<span class="badge warning">{{ cell.best }}%</span>{% endif %}
+            <span class="muted block">{{ cell.attempts }} run{{ "" if cell.attempts == 1 else "s" }}</span>
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+<p class="row">
+  {% if number > 1 %}<a href="/admin/progress?number={{ number - 1 }}">Previous page</a>{% endif %}
+  {% if more %}<a href="/admin/progress?number={{ number + 1 }}">Next page</a>{% endif %}
+</p>
+{% endblock %}

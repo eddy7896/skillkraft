@@ -14,7 +14,7 @@ Releases target sessions; dates depend on the session calendar (open question).
 | P1-4 | First six Python exercises | S | E-SCR-1 | P1-3 | done |
 | P1-5 | Deploy, backup, load test | M | E-LOAD-1, restore drill | P1-3, server access | blocked: server access |
 | P2-1 | JavaScript runner and exercises | M | E-SCR-1 | P1-3 | todo |
-| P2-2 | Admin session release and progress view | M | role tests | P1-1 | todo |
+| P2-2 | Admin session release and progress view | M | role tests | P1-1 | done |
 | P3-1 | File drive and HR practice apps (API) | L | app tests | P2-1 | todo |
 | P3-2 | Postman upload and Newman scoring | M | reference collection scores full | P3-1 | todo |
 | P4-1 | AI platform practice app (web) | L | app tests | P3-1 | todo |

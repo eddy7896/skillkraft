@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block main %}
+<nav class="tabs" aria-label="Admin">
+  {% for href, label in [("/admin/progress", "Progress"), ("/admin/sessions", "Sessions"), ("/admin/users", "Accounts")] %}
+  <a href="{{ href }}" {% if request.url.path == href %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% block admin %}{% endblock %}
+{% endblock %}

@@ -33,25 +33,77 @@ def user_by_name(conn: Connection, username: str) -> RowMapping | None:
     return _one(conn, "SELECT id, username, password_hash, role, disabled FROM users WHERE username = :u", u=username)
 
 
-def list_users(conn: Connection, page: int) -> Sequence[RowMapping]:
-    sql = "SELECT id, username, role, disabled FROM users ORDER BY id LIMIT :n OFFSET :o"
+def list_users(conn: Connection, page: int, search: str = "") -> Sequence[RowMapping]:
+    # position() treats the search text literally, so "%" and "_" are not wildcards.
+    sql = (
+        "SELECT id, username, role, disabled FROM users "
+        "WHERE :q = '' OR position(:q IN username) > 0 ORDER BY id LIMIT :n OFFSET :o"
+    )
+    return _all(conn, sql, q=search, n=PAGE_SIZE, o=(page - 1) * PAGE_SIZE)
+
+
+def list_learners(conn: Connection, page: int) -> Sequence[RowMapping]:
+    sql = "SELECT id, username, disabled FROM users WHERE role = 'learner' ORDER BY username LIMIT :n OFFSET :o"
     return _all(conn, sql, n=PAGE_SIZE, o=(page - 1) * PAGE_SIZE)
 
 
-def last_username_number(conn: Connection, prefix: str) -> int:
-    sql = "SELECT max(substring(username FROM :pattern)::int) AS n FROM users"
-    row = _one(conn, sql, pattern=f"^{prefix}([0-9]+)$")
-    return int(row["n"] or 0) if row else 0
+def user_by_id(conn: Connection, user_id: int) -> RowMapping | None:
+    return _one(conn, "SELECT id, username, role, disabled FROM users WHERE id = :i", i=user_id)
+
+
+def learner_totals(conn: Connection) -> RowMapping:
+    sql = (
+        "SELECT count(*) AS learners, count(*) FILTER (WHERE NOT disabled) AS active, "
+        "count(*) FILTER (WHERE EXISTS (SELECT 1 FROM submissions s WHERE s.user_id = u.id)) AS started "
+        "FROM users u WHERE role = 'learner'"
+    )
+    return conn.execute(text(sql)).mappings().one()
+
+
+def scores_for(conn: Connection, user_ids: Sequence[int]) -> Sequence[RowMapping]:
+    sql = (
+        "SELECT user_id, exercise_slug, max(score) AS best, count(*) AS attempts FROM submissions "
+        "WHERE user_id = ANY(:ids) GROUP BY user_id, exercise_slug"
+    )
+    return _all(conn, sql, ids=list(user_ids))
+
+
+def submissions_of(conn: Connection, user_id: int, page: int) -> Sequence[RowMapping]:
+    sql = (
+        "SELECT id, exercise_slug, status, score, created_at FROM submissions "
+        "WHERE user_id = :u ORDER BY id DESC LIMIT :n OFFSET :o"
+    )
+    return _all(conn, sql, u=user_id, n=PAGE_SIZE, o=(page - 1) * PAGE_SIZE)
+
+
+def any_submission(conn: Connection, submission_id: int) -> RowMapping | None:
+    """For the trainer only (V2); learners go through own_submission."""
+    sql = (
+        "SELECT s.id, s.user_id, u.username, s.exercise_slug, s.code, s.status, s.score, s.survived, s.output, "
+        "s.created_at FROM submissions s JOIN users u ON u.id = s.user_id WHERE s.id = :i"
+    )
+    return _one(conn, sql, i=submission_id)
+
+
+def released_sessions(conn: Connection) -> set[int]:
+    return {row["session"] for row in _all(conn, "SELECT session FROM releases")}
+
+
+def set_released(conn: Connection, session: int, released: bool) -> None:
+    sql = (
+        "INSERT INTO releases (session) VALUES (:s) ON CONFLICT (session) DO NOTHING"
+        if released
+        else "DELETE FROM releases WHERE session = :s"
+    )
+    conn.execute(text(sql), {"s": session})
 
 
 def set_disabled(conn: Connection, user_id: int, disabled: bool) -> None:
     conn.execute(text("UPDATE users SET disabled = :d WHERE id = :i"), {"d": disabled, "i": user_id})
 
 
-def set_password(conn: Connection, user_id: int, password_hash: str) -> str | None:
-    sql = "UPDATE users SET password_hash = :p WHERE id = :i RETURNING username"
-    row = _one(conn, sql, p=password_hash, i=user_id)
-    return str(row["username"]) if row else None
+def set_password(conn: Connection, user_id: int, password_hash: str) -> None:
+    conn.execute(text("UPDATE users SET password_hash = :p WHERE id = :i"), {"p": password_hash, "i": user_id})
 
 
 def insert_session(conn: Connection, token_hash: str, user_id: int, csrf: str, hours: int) -> None:
