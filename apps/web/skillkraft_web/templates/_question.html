@@ -1,0 +1,9 @@
+<form id="question-{{ number }}" class="card stack" method="post" action="/modules/{{ module_slug }}/questions/{{ number }}"
+  hx-post="/modules/{{ module_slug }}/questions/{{ number }}" hx-target="this" hx-swap="outerHTML">
+  <input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <fieldset class="stack"><legend>{{ number + 1 }}. {{ q.question }}</legend>
+    {% for option in q.options %}<label class="check"><input type="radio" name="choice" value="{{ loop.index0 }}" required {% if chosen == loop.index0 %}checked{% endif %}> {{ option }}</label>{% endfor %}
+  </fieldset>
+  <div class="row"><button class="button">Check answer</button>
+    <span aria-live="polite">{% if chosen is not none %}{% if chosen == q.answer %}<span class="badge success">✓ Correct.</span>{% else %}<span class="badge warning">Not quite.</span>{% endif %} {{ q.explanation }}{% endif %}</span></div>
+</form>

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from sqlalchemy import Engine, RowMapping
 
 from skillkraft_core import repositories as repo
-from skillkraft_core.content import Exercise
+from skillkraft_core.content import Exercise, Module
 
 # Rule breaks. "joined" is also recorded, to show who has started.
 BREAKS = ("hidden", "blur", "fullscreen", "paste", "copy")
@@ -32,7 +32,31 @@ class Watched:
     breaks: dict[str, int]
     total: int
     work: list[RowMapping | None]
+    answered: int
+    right: int
     score: int
+
+
+def total_score(module: Module, chosen: dict[int, int], task_scores: list[int]) -> tuple[int, int]:
+    """(right answers, percentage). Each multiple-choice question and each task is worth the same."""
+    right = sum(chosen.get(i) == q.answer for i, q in enumerate(module.exam))
+    return right, (right * 100 + sum(task_scores)) // (len(module.exam) + len(task_scores))
+
+
+def chosen_answers(engine: Engine, evaluation_id: int, user_id: int) -> dict[int, int]:
+    with engine.connect() as conn:
+        rows = repo.evaluation_answers(conn, evaluation_id)
+    return {r["question"]: r["choice"] for r in rows if r["user_id"] == user_id}
+
+
+def answer(engine: Engine, modules: dict[str, Module], user_id: int, question: int, choice: int) -> None:
+    with engine.begin() as conn:
+        evaluation = repo.open_evaluation(conn)
+        if evaluation is None:
+            raise NotOpen
+        if not 0 <= question < len(modules[evaluation["module"]].exam):
+            raise NotOpen
+        repo.save_answer(conn, user_id, evaluation["module"], question, choice, evaluation["id"])
 
 
 def current(engine: Engine) -> RowMapping | None:
@@ -52,14 +76,18 @@ def tasks(engine: Engine, evaluation: RowMapping, unseen: dict[str, Exercise], u
     return found
 
 
-def released_results(engine: Engine, unseen: dict[str, Exercise], user_id: int) -> list[tuple[str, int]]:
-    """The learner's score for each released evaluation: the average over its exercises."""
+def released_results(engine: Engine, modules: dict[str, Module], user_id: int) -> list[tuple[str, int]]:
+    """The learner's score for each released evaluation."""
     results = []
     with engine.connect() as conn:
         for item in repo.evaluations(conn):
-            if item["released"] and not item["open"]:
-                mine = [r for r in repo.handed_in(conn, item["id"]) if r["user_id"] == user_id]
-                results.append((item["title"], sum(r["score"] or 0 for r in mine) // len(item["slugs"])))
+            if not item["released"] or item["open"] or item["module"] not in modules:
+                continue
+            sent = {r["exercise_slug"]: r for r in repo.handed_in(conn, item["id"]) if r["user_id"] == user_id}
+            answers = repo.evaluation_answers(conn, item["id"])
+            chosen = {r["question"]: r["choice"] for r in answers if r["user_id"] == user_id}
+            scores = [(sent[slug]["score"] or 0) if slug in sent else 0 for slug in item["slugs"]]
+            results.append((item["title"], total_score(modules[item["module"]], chosen, scores)[1]))
     return results
 
 
@@ -76,9 +104,9 @@ def listing(engine: Engine) -> list[RowMapping]:
         return list(repo.evaluations(conn))
 
 
-def create(engine: Engine, title: str, minutes: int, slugs: list[str]) -> None:
+def create(engine: Engine, title: str, minutes: int, module: str, slugs: list[str]) -> None:
     with engine.begin() as conn:
-        repo.insert_evaluation(conn, title, minutes, slugs)
+        repo.insert_evaluation(conn, title, minutes, module, slugs)
 
 
 def change(engine: Engine, evaluation_id: int, action: str) -> bool:
@@ -95,7 +123,7 @@ def change(engine: Engine, evaluation_id: int, action: str) -> bool:
     return True
 
 
-def watch(engine: Engine, evaluation_id: int) -> tuple[RowMapping, list[Watched]] | None:
+def watch(engine: Engine, modules: dict[str, Module], evaluation_id: int) -> tuple[RowMapping, list[Watched]] | None:
     with engine.connect() as conn:
         evaluation = repo.evaluation(conn, evaluation_id)
         if evaluation is None:
@@ -103,6 +131,7 @@ def watch(engine: Engine, evaluation_id: int) -> tuple[RowMapping, list[Watched]
         learners = repo.all_learners(conn)
         counts = repo.event_counts(conn, evaluation_id)
         work = {(r["user_id"], r["exercise_slug"]): r for r in repo.handed_in(conn, evaluation_id)}
+        answers = repo.evaluation_answers(conn, evaluation_id)
     events: dict[int, dict[str, int]] = {}
     for row in counts:
         events.setdefault(row["user_id"], {})[row["kind"]] = row["n"]
@@ -111,6 +140,9 @@ def watch(engine: Engine, evaluation_id: int) -> tuple[RowMapping, list[Watched]
         seen = events.get(person["id"], {})
         breaks = {kind: seen[kind] for kind in BREAKS if kind in seen}
         sent = [work.get((person["id"], slug)) for slug in evaluation["slugs"]]
-        score = sum((item["score"] or 0) if item else 0 for item in sent) // len(sent)
-        rows.append(Watched(person["username"], bool(seen), breaks, sum(breaks.values()), sent, score))
+        chosen = {r["question"]: r["choice"] for r in answers if r["user_id"] == person["id"]}
+        scores = [(item["score"] or 0) if item else 0 for item in sent]
+        right, score = total_score(modules[evaluation["module"]], chosen, scores)
+        watched = Watched(person["username"], bool(seen), breaks, sum(breaks.values()), sent, len(chosen), right, score)
+        rows.append(watched)
     return evaluation, rows

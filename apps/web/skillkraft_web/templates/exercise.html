@@ -9,8 +9,8 @@
 {% endblock %}
 {% block main %}
 <h1>{{ exercise.title }}</h1>
-{% set step = "practice" %}{% include "_steps.html" %}
-<div class="split" data-track="/activity" data-slug="{{ exercise.slug }}" data-stage="practice" data-csrf="{{ user.csrf }}">
+{% set step = "practice" %}{% set module_slug = exercise.module %}{% include "_steps.html" %}
+<div class="split" data-track="/activity" data-slug="{{ exercise.module }}" data-stage="practice" data-csrf="{{ user.csrf }}">
   <section class="stack">
     <div class="card">
       <h2>The task</h2>

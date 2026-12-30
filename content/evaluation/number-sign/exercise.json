@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 5,
+  "module": "data-driven",
+  "title": "Sign and parity",
+  "brief": "Return \"zero\" for 0. Otherwise the sign and parity, such as \"positive even\" or \"negative odd\".",
+  "signature": "describe(number: int) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

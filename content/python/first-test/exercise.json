@@ -5,11 +5,6 @@
   "brief": "A shop adds up the prices in a basket. An empty basket costs 0. Prices are whole numbers.",
   "signature": "total(prices: list[int]) -> int",
   "hint": "Try an empty list, one price, several different prices, and two prices that are the same.",
-  "lesson": [
-    "A unit test checks one small piece of code. It has three steps: arrange the input, act by calling the code, and assert that the result is what you expect.",
-    "One passing test proves only that one input works. Think about what else a caller could send: nothing, one item, several items, items that repeat."
-  ],
-  "example": "from calculator import double\n\n\ndef test_double():\n    number = 4            # arrange\n    answer = double(number)  # act\n    assert answer == 8    # assert",
   "bug_notes": [
     {
       "clue": "Is every price counted when there are several?",
@@ -27,5 +22,6 @@
       "clue": "What happens with more than one item?",
       "explanation": "If the list has one item, returning that item and adding the list give the same answer. A longer list tells them apart."
     }
-  ]
+  ],
+  "module": "first-test"
 }

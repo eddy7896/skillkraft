@@ -1,0 +1,212 @@
+{
+  "order": 2,
+  "session": 3,
+  "title": "Equivalence partitions",
+  "concepts": [
+    {
+      "title": "The idea",
+      "text": "Inputs that the program treats the same way form a group, called a partition. One value from a group stands for the whole group."
+    },
+    {
+      "title": "Valid and invalid",
+      "text": "Some groups are accepted and some must be refused. Test both kinds."
+    },
+    {
+      "title": "Finding partitions",
+      "text": "Read the description and look for words that split the inputs: ranges, types of user, kinds of file."
+    },
+    {
+      "title": "Expecting an error",
+      "text": "Use pytest.raises when refusing is the correct behaviour."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Three groups",
+      "note": "Below the range, inside it and above it. One value each.",
+      "source": "def seats(count):\n    if count < 1 or count > 6:\n        raise ValueError(\"1 to 6 seats\")\n    return count * 4\n",
+      "test": "import pytest\nfrom solution import seats\n\n\ndef test_accepted():\n    assert seats(3) == 12\n\n\n@pytest.mark.parametrize(\"count\", [-2, 20])\ndef test_refused(count):\n    with pytest.raises(ValueError):\n        seats(count)\n"
+    },
+    {
+      "title": "Groups by type",
+      "note": "Each kind of customer is a partition.",
+      "source": "def badge(kind):\n    badges = {\"member\": \"M\", \"guest\": \"G\"}\n    return badges.get(kind, \"?\")\n",
+      "test": "from solution import badge\n\n\ndef test_member():\n    assert badge(\"member\") == \"M\"\n\n\ndef test_guest():\n    assert badge(\"guest\") == \"G\"\n\n\ndef test_unknown():\n    assert badge(\"robot\") == \"?\"\n"
+    },
+    {
+      "title": "Text input",
+      "note": "Empty text is its own partition. Add a test for only spaces and see what happens.",
+      "source": "def greet(name):\n    if name == \"\":\n        return \"Hello, friend\"\n    return \"Hello, \" + name\n",
+      "test": "from solution import greet\n\n\ndef test_name():\n    assert greet(\"Sam\") == \"Hello, Sam\"\n\n\ndef test_empty():\n    assert greet(\"\") == \"Hello, friend\"\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is an equivalence partition?",
+      "options": [
+        "A list of bugs",
+        "A part of the hard disk",
+        "Two copies of a test",
+        "Inputs expected to be handled the same way"
+      ],
+      "answer": 3,
+      "explanation": "Values in one partition should behave alike."
+    },
+    {
+      "question": "Ages 18 to 65 are accepted. How many partitions for age as a number?",
+      "options": [
+        "48",
+        "Two",
+        "One",
+        "Three"
+      ],
+      "answer": 3,
+      "explanation": "Below, inside and above."
+    },
+    {
+      "question": "Which single set covers those three partitions?",
+      "options": [
+        "70, 80, 90",
+        "40, 41, 42",
+        "18, 19, 20",
+        "10, 40, 80"
+      ],
+      "answer": 3,
+      "explanation": "One value from each."
+    },
+    {
+      "question": "Why not test every value in a partition?",
+      "options": [
+        "Extra values rarely find new defects",
+        "Values cannot repeat",
+        "pytest forbids it",
+        "It is illegal"
+      ],
+      "answer": 0,
+      "explanation": "They exercise the same behaviour."
+    },
+    {
+      "question": "A field accepts only JPG and PNG. Which is an invalid-partition test?",
+      "options": [
+        "Upload two JPGs",
+        "Upload a JPG",
+        "Upload a PNG",
+        "Upload a PDF"
+      ],
+      "answer": 3,
+      "explanation": "PDF belongs to the refused group."
+    },
+    {
+      "question": "How do you expect an error in pytest?",
+      "options": [
+        "with pytest.raises(ValueError):",
+        "assert error == True",
+        "try nothing",
+        "pytest.error(ValueError)"
+      ],
+      "answer": 0,
+      "explanation": "pytest.raises passes only if the error happens."
+    },
+    {
+      "question": "Partitioning is which kind of technique?",
+      "options": [
+        "Black-box",
+        "White-box",
+        "Load",
+        "Installation"
+      ],
+      "answer": 0,
+      "explanation": "It is derived from the description, not the code."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Scores 0 to 100 are valid. Which value is in an invalid partition?",
+      "options": [
+        "100",
+        "0",
+        "130",
+        "55"
+      ],
+      "answer": 2,
+      "explanation": "130 is outside the range."
+    },
+    {
+      "question": "A shop has prices for children, adults and seniors. Minimum valid-partition tests?",
+      "options": [
+        "One",
+        "Two",
+        "Three",
+        "Six"
+      ],
+      "answer": 2,
+      "explanation": "One per group."
+    },
+    {
+      "question": "Which tests add the least after testing age 30 in the adult group?",
+      "options": [
+        "Age 5",
+        "Age -1",
+        "Age 200",
+        "Age 31"
+      ],
+      "answer": 3,
+      "explanation": "31 is in the same partition as 30."
+    },
+    {
+      "question": "Invalid partitions should be tested:",
+      "options": [
+        "Only by users",
+        "All in one call",
+        "One at a time",
+        "Never"
+      ],
+      "answer": 2,
+      "explanation": "One invalid thing per test shows which check works."
+    },
+    {
+      "question": "An empty text field is usually:",
+      "options": [
+        "A bug in pytest",
+        "Not testable",
+        "Its own partition",
+        "The same as any text"
+      ],
+      "answer": 2,
+      "explanation": "Programs often treat empty input differently."
+    },
+    {
+      "question": "What should a test of an invalid value check?",
+      "options": [
+        "The refusal the description promises",
+        "That it runs fast",
+        "That the file exists",
+        "That nothing is printed"
+      ],
+      "answer": 0,
+      "explanation": "Assert the specified behaviour."
+    },
+    {
+      "question": "Where do partitions come from?",
+      "options": [
+        "The requirement's rules",
+        "The length of the code",
+        "The computer's memory",
+        "The test names"
+      ],
+      "answer": 0,
+      "explanation": "Rules split the input space."
+    },
+    {
+      "question": "A discount applies to members only. The partitions for customer are:",
+      "options": [
+        "Member and not member",
+        "Morning and evening",
+        "Only member",
+        "Cheap and costly"
+      ],
+      "answer": 0,
+      "explanation": "Both sides of the condition."
+    }
+  ]
+}

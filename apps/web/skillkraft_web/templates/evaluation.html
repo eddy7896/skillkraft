@@ -20,10 +20,21 @@
 <div id="work" data-csrf="{{ user.csrf }}" data-seconds="{{ evaluation.seconds_left }}" hidden>
   <p class="card row"><strong>Time left</strong> <span id="clock" role="timer"></span>
     <span class="muted">The last thing you send for each task counts.</span></p>
+  <section data-track="/evaluation/activity" data-slug="{{ module.slug }}" data-csrf="{{ user.csrf }}">
+  <h2>Questions 1 to {{ module.exam | length }}</h2>
+  <p class="muted">Each answer is saved as you choose it.</p>
+  {% for q in module.exam %}{% set number = loop.index0 %}
+  <fieldset class="card stack answer" data-question="{{ number }}"><legend>{{ number + 1 }}. {{ q.question }}</legend>
+    {% for option in q.options %}<label class="check"><input type="radio" name="q{{ number }}" value="{{ loop.index0 }}" {% if chosen.get(number) == loop.index0 %}checked{% endif %}> {{ option }}</label>{% endfor %}
+    <span class="muted saved" aria-live="polite"></span>
+  </fieldset>
+  {% endfor %}
+  </section>
+  <h2>Test-writing tasks</h2>
   {% for task in tasks %}
-  <section class="split task" data-track="/evaluation/activity" data-slug="{{ task.slug }}" data-stage="evaluate" data-csrf="{{ user.csrf }}">
+  <section class="split task" data-track="/evaluation/activity" data-slug="{{ module.slug }}" data-csrf="{{ user.csrf }}">
     <div class="card">
-      <h2>{{ task.title }}</h2>
+      <h3>{{ module.exam | length + loop.index }}. {{ task.title }}</h3>
       <p>{{ task.brief }}</p>
       <pre class="code">{{ task.signature }}</pre>
     </div>

@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 
 from skillkraft_core import accounts
 from skillkraft_core import repositories as repo
-from skillkraft_core.content import Exercise
+from skillkraft_core.content import Exercise, Module
 
 MAX_BATCH = 40
 
@@ -18,8 +18,12 @@ class BadUserIds(Exception):
 
 @dataclass(frozen=True)
 class Cell:
-    best: int | None
-    attempts: int
+    """One learner in one module."""
+
+    answered_right: int
+    questions: int
+    tasks: list[int | None]
+    runs: int
 
 
 @dataclass(frozen=True)
@@ -37,16 +41,35 @@ class Session:
     released: bool
 
 
-def overview(engine: Engine, exercises: dict[str, Exercise], page: int) -> tuple[RowMapping, list[Row], bool]:
+def _cell(
+    module: Module, exercises: dict[str, Exercise], scores: dict[str, RowMapping], chosen: dict[int, int]
+) -> Cell:
+    tasks = [e.slug for e in exercises.values() if e.module == module.slug]
+    best = [scores[slug]["best"] if slug in scores else None for slug in tasks]
+    runs = sum(scores[slug]["attempts"] for slug in tasks if slug in scores)
+    right = sum(chosen.get(i) == q.answer for i, q in enumerate(module.quiz))
+    return Cell(right, len(module.quiz), best, runs)
+
+
+def overview(
+    engine: Engine, modules: dict[str, Module], exercises: dict[str, Exercise], page: int
+) -> tuple[RowMapping, list[Row], bool]:
     with engine.connect() as conn:
         totals = repo.learner_totals(conn)
         learners = repo.list_learners(conn, page)
-        scores = repo.scores_for(conn, [u["id"] for u in learners])
-    found = {(s["user_id"], s["exercise_slug"]): Cell(s["best"], s["attempts"]) for s in scores}
-    rows = [
-        Row(u["id"], u["username"], u["disabled"], [found.get((u["id"], slug), Cell(None, 0)) for slug in exercises])
-        for u in learners
-    ]
+        ids = [u["id"] for u in learners]
+        scores = repo.scores_for(conn, ids)
+        answers = repo.practice_answers(conn, ids)
+    rows = []
+    for u in learners:
+        mine = {s["exercise_slug"]: s for s in scores if s["user_id"] == u["id"]}
+        cells = []
+        for module in modules.values():
+            chosen = {
+                a["question"]: a["choice"] for a in answers if a["user_id"] == u["id"] and a["module"] == module.slug
+            }
+            cells.append(_cell(module, exercises, mine, chosen))
+        rows.append(Row(u["id"], u["username"], u["disabled"], cells))
     return totals, rows, len(learners) == repo.PAGE_SIZE
 
 
@@ -59,14 +82,14 @@ def learner(engine: Engine, user_id: int, page: int) -> tuple[RowMapping, list[R
     return user, history, len(history) == repo.PAGE_SIZE
 
 
-def time_spent(engine: Engine, user_id: int, exercises: dict[str, Exercise]) -> list[tuple[str, dict[str, int]]]:
-    """Seconds on each step, for every exercise the learner has spent time on."""
+def time_spent(engine: Engine, user_id: int, modules: dict[str, Module]) -> list[tuple[str, dict[str, int]]]:
+    """Seconds on each step, for every module the learner has spent time on."""
     with engine.connect() as conn:
         rows = repo.time_of(conn, user_id)
     found: dict[str, dict[str, int]] = {}
     for row in rows:
         found.setdefault(row["exercise_slug"], {})[row["stage"]] = row["seconds"]
-    return [(e.title, found[slug]) for slug, e in exercises.items() if slug in found]
+    return [(m.title, found[slug]) for slug, m in modules.items() if slug in found]
 
 
 def submission(engine: Engine, submission_id: int) -> RowMapping | None:
@@ -74,11 +97,11 @@ def submission(engine: Engine, submission_id: int) -> RowMapping | None:
         return repo.any_submission(conn, submission_id)
 
 
-def sessions(engine: Engine, exercises: dict[str, Exercise]) -> list[Session]:
+def sessions(engine: Engine, modules: dict[str, Module]) -> list[Session]:
     with engine.connect() as conn:
         released = repo.released_sessions(conn)
-    numbers = sorted({e.session for e in exercises.values()})
-    return [Session(n, [e.title for e in exercises.values() if e.session == n], n in released) for n in numbers]
+    numbers = sorted({m.session for m in modules.values()})
+    return [Session(n, [m.title for m in modules.values() if m.session == n], n in released) for n in numbers]
 
 
 def set_released(engine: Engine, number: int, released: bool) -> None:

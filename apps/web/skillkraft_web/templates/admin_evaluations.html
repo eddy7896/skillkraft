@@ -10,15 +10,15 @@
   <input id="title" name="title" maxlength="80" required>
   <label for="minutes">Time limit in minutes</label>
   <input id="minutes" name="minutes" type="number" min="5" max="180" value="30" required>
-  <fieldset><legend>Exercises learners have not seen</legend>
-    {% for e in unseen %}<label class="check"><input type="checkbox" name="slugs" value="{{ e.slug }}" checked> {{ e.title }}</label>{% endfor %}
-  </fieldset>
+  <label for="module">Module</label>
+  <select id="module" name="module">{% for m in modules.values() %}<option value="{{ m.slug }}">{{ m.title }}</option>{% endfor %}</select>
+  <p class="muted">10 unseen questions: 8 multiple choice and 2 test-writing tasks.</p>
   <button class="button primary">Create</button>
 </form>
 <ul class="list">
   {% for item in evaluations %}
   <li class="card row">
-    <div class="grow"><h2>{{ item.title }}</h2><span class="muted">{{ item.minutes }} minutes, {{ item.slugs | length }} exercise(s)</span></div>
+    <div class="grow"><h2>{{ item.title }}</h2><span class="muted">{{ modules[item.module].title if item.module in modules else "" }}, {{ item.minutes }} minutes</span></div>
     <span class="badge {{ 'success' if item.open else 'warning' }}">{{ "Open" if item.open else ("Not started" if not item.started_at else ("Released" if item.released else "Finished")) }}</span>
     <a href="/admin/evaluations/{{ item.id }}">Watch<span class="sr"> {{ item.title }}</span></a>
     {% for action, label, show in [("start", "Start", not item.started_at), ("close", "Close now", item.open), ("release", "Release scores", item.started_at and not item.open and not item.released)] %}

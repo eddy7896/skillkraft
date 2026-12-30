@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 2,
+  "module": "first-test",
+  "title": "Average score",
+  "brief": "Return the average of the scores, rounded down. An empty list gives 0.",
+  "signature": "average(scores: list[int]) -> int",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

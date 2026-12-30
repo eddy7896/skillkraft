@@ -79,8 +79,8 @@ def submissions_of(conn: Connection, user_id: int, page: int) -> Sequence[RowMap
 def any_submission(conn: Connection, submission_id: int) -> RowMapping | None:
     """For the trainer only (V2); learners go through own_submission."""
     sql = (
-        "SELECT s.id, s.user_id, u.username, s.exercise_slug, s.code, s.status, s.score, s.survived, s.output, "
-        "s.created_at FROM submissions s JOIN users u ON u.id = s.user_id WHERE s.id = :i"
+        "SELECT s.id, s.user_id, u.username, s.exercise_slug, s.code, s.source, s.status, s.score, "
+        "s.survived, s.output, s.created_at FROM submissions s JOIN users u ON u.id = s.user_id WHERE s.id = :i"
     )
     return _one(conn, sql, i=submission_id)
 
@@ -144,9 +144,14 @@ def recent_events(conn: Connection, kind: str, username: str, minutes: int) -> i
     return int(row["n"]) if row else 0
 
 
-def insert_submission(conn: Connection, user_id: int, slug: str, code: str, evaluation_id: int | None = None) -> int:
-    sql = "INSERT INTO submissions (user_id, exercise_slug, code, evaluation_id) VALUES (:u, :s, :c, :e) RETURNING id"
-    values = {"u": user_id, "s": slug, "c": code, "e": evaluation_id}
+def insert_submission(
+    conn: Connection, user_id: int, slug: str, code: str, evaluation_id: int | None = None, source: str | None = None
+) -> int:
+    sql = (
+        "INSERT INTO submissions (user_id, exercise_slug, code, evaluation_id, source) "
+        "VALUES (:u, :s, :c, :e, :src) RETURNING id"
+    )
+    values = {"u": user_id, "s": slug, "c": code, "e": evaluation_id, "src": source}
     return int(conn.execute(text(sql), values).scalar_one())
 
 
@@ -191,7 +196,7 @@ def claim_submission(conn: Connection) -> RowMapping | None:
     sql = (
         "UPDATE submissions SET status = 'running', started_at = now(), attempts = attempts + 1 WHERE id = ("
         "SELECT id FROM submissions WHERE status = 'queued' ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1"
-        ") RETURNING id, exercise_slug, code"
+        ") RETURNING id, exercise_slug, code, source"
     )
     return _one(conn, sql)
 
@@ -227,7 +232,7 @@ def time_of(conn: Connection, user_id: int) -> Sequence[RowMapping]:
 
 
 _EVALUATION = (
-    "SELECT id, title, minutes, slugs, released, started_at, closed_at, "
+    "SELECT id, title, minutes, module, slugs, released, started_at, closed_at, "
     "(started_at IS NOT NULL AND closed_at IS NULL AND now() < started_at + make_interval(mins => minutes)) AS open, "
     "greatest(0, floor(extract(epoch FROM started_at + make_interval(mins => minutes) - now())))::int AS seconds_left "
     "FROM evaluations "
@@ -250,9 +255,9 @@ def open_evaluation(conn: Connection) -> RowMapping | None:
     return _one(conn, sql)
 
 
-def insert_evaluation(conn: Connection, title: str, minutes: int, slugs: list[str]) -> None:
-    sql = "INSERT INTO evaluations (title, minutes, slugs) VALUES (:t, :m, :s)"
-    conn.execute(text(sql), {"t": title, "m": minutes, "s": slugs})
+def insert_evaluation(conn: Connection, title: str, minutes: int, module: str, slugs: list[str]) -> None:
+    sql = "INSERT INTO evaluations (title, minutes, module, slugs) VALUES (:t, :m, :mod, :s)"
+    conn.execute(text(sql), {"t": title, "m": minutes, "mod": module, "s": slugs})
 
 
 def start_evaluation(conn: Connection, evaluation_id: int) -> None:
@@ -291,3 +296,25 @@ def handed_in(conn: Connection, evaluation_id: int) -> Sequence[RowMapping]:
 def all_learners(conn: Connection) -> Sequence[RowMapping]:
     sql = "SELECT id, username FROM users WHERE role = 'learner' AND NOT disabled ORDER BY username LIMIT :n"
     return _all(conn, sql, n=200)
+
+
+def save_answer(
+    conn: Connection, user_id: int, module: str, question: int, choice: int, evaluation_id: int | None = None
+) -> None:
+    sql = (
+        "INSERT INTO quiz_answers (user_id, module, question, choice, evaluation_id) VALUES (:u, :m, :q, :c, :e) "
+        "ON CONFLICT (user_id, module, question, (coalesce(evaluation_id, 0))) DO UPDATE SET choice = excluded.choice"
+    )
+    conn.execute(text(sql), {"u": user_id, "m": module, "q": question, "c": choice, "e": evaluation_id})
+
+
+def practice_answers(conn: Connection, user_ids: Sequence[int]) -> Sequence[RowMapping]:
+    sql = (
+        "SELECT user_id, module, question, choice FROM quiz_answers WHERE user_id = ANY(:ids) AND evaluation_id IS NULL"
+    )
+    return _all(conn, sql, ids=list(user_ids))
+
+
+def evaluation_answers(conn: Connection, evaluation_id: int) -> Sequence[RowMapping]:
+    sql = "SELECT user_id, question, choice FROM quiz_answers WHERE evaluation_id = :e"
+    return _all(conn, sql, e=evaluation_id)

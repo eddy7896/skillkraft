@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Practise: {{ module.title }}{% endblock %}
+{% block head %}<script src="/static/track.js" defer></script>{% endblock %}
+{% block main %}
+<h1>{{ module.title }}</h1>
+{% set step = "practice" %}{% set module_slug = module.slug %}{% include "_steps.html" %}
+<div data-track="/activity" data-slug="{{ module.slug }}" data-stage="practice" data-csrf="{{ user.csrf }}">
+  <h2>Questions</h2>
+  {% for q in module.quiz %}{% set number = loop.index0 %}{% set chosen = answers.get(number) %}{% include "_question.html" %}{% endfor %}
+  <h2>Test-writing tasks</h2>
+  <ul class="list">
+    {% for e in tasks %}
+    <li class="card row"><a href="/exercises/{{ e.slug }}">{{ e.title }}</a>
+      {% if e.best is none %}<span class="muted">Not tried yet</span>
+      {% elif e.best == 100 %}<span class="badge success">✓ Complete, 100%</span>
+      {% else %}<span class="badge warning">Best {{ e.best }}%</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

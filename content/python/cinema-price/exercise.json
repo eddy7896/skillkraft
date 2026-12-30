@@ -1,0 +1,27 @@
+{
+  "order": 2,
+  "session": 4,
+  "module": "decision-table",
+  "title": "Cinema price",
+  "brief": "A ticket costs 10. Students pay 7. On a weekday the price drops by 2 more, for everyone.",
+  "signature": "price(student: bool, weekday: bool) -> int",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "Do people who are not students get the weekday price?",
+      "explanation": "Each combination of conditions is a separate rule. A rule with no test is not checked at all."
+    },
+    {
+      "clue": "Do students get the weekday price too?",
+      "explanation": "Each combination of conditions is a separate rule. A rule with no test is not checked at all."
+    },
+    {
+      "clue": "Is the student price given at the weekend?",
+      "explanation": "Each combination of conditions is a separate rule. A rule with no test is not checked at all."
+    },
+    {
+      "clue": "Check the price when both conditions are true.",
+      "explanation": "Each combination of conditions is a separate rule. A rule with no test is not checked at all."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "order": 2,
+  "session": 2,
+  "module": "first-test",
+  "title": "The largest number",
+  "brief": "Return the largest number in a list. An empty list gives None.",
+  "signature": "largest(numbers: list[int]) -> int | None",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "Does it work when the biggest is not first?",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    },
+    {
+      "clue": "Does it work when the biggest is not last?",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    },
+    {
+      "clue": "Try numbers below zero.",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    },
+    {
+      "clue": "What comes back when there is nothing to choose from?",
+      "explanation": "Limits are where 'or more' and 'more than' get confused. Test the limit itself and the value next to it."
+    }
+  ]
+}

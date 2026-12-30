@@ -1,0 +1,27 @@
+{
+  "order": 3,
+  "session": 2,
+  "module": "first-test",
+  "title": "Joining a name",
+  "brief": "Join a first and last name with one space. Extra spaces around either part are removed.",
+  "signature": "full_name(first: str, last: str) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "Which name comes first?",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    },
+    {
+      "clue": "Try spaces around the first name.",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    },
+    {
+      "clue": "Try spaces around the last name.",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    },
+    {
+      "clue": "Check exactly what sits between the two names.",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    }
+  ]
+}

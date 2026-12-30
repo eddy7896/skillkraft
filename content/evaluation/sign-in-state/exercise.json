@@ -1,8 +1,9 @@
 {
-  "order": 2,
-  "session": 15,
+  "order": 1,
+  "session": 4,
   "title": "Sign-in decision",
   "brief": "A sign-in check returns \"verify\" when the account is not verified. A verified account with 3 or more failed tries returns \"locked\". Otherwise it returns \"ok\".",
   "signature": "sign_in(failed: int, verified: bool) -> str",
-  "hint": ""
+  "hint": "",
+  "module": "decision-table"
 }

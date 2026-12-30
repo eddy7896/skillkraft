@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 3,
+  "module": "boundaries",
+  "title": "Upload size",
+  "brief": "A file may be uploaded when its size is from 1 to 500 kilobytes, both included.",
+  "signature": "allowed(kilobytes: int) -> bool",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

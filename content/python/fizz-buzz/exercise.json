@@ -1,0 +1,27 @@
+{
+  "order": 2,
+  "session": 5,
+  "module": "data-driven",
+  "title": "Fizz buzz",
+  "brief": "Numbers that divide by 15 give \"fizzbuzz\", by 3 \"fizz\", by 5 \"buzz\", otherwise the number as text.",
+  "signature": "say(number: int) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "Is 15 the only number with both words?",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    },
+    {
+      "clue": "Try another number that divides by 3.",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    },
+    {
+      "clue": "Try the smallest number that divides by 5.",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    },
+    {
+      "clue": "What about a number with no word?",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    }
+  ]
+}

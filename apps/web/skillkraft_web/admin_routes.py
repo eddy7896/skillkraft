@@ -12,10 +12,19 @@ router = APIRouter()
 PageNumber = Annotated[int, Query(ge=1, le=1000)]
 
 
+def _titles(request: Request) -> dict[str, str]:
+    """A readable name for every kind of run: practice task, evaluation task or playground example."""
+    state = request.app.state
+    titles = {slug: e.title for slug, e in {**state.exercises, **state.unseen}.items()}
+    for slug, module in state.modules.items():
+        titles.update({f"example:{slug}:{i}": f"Example: {x.title}" for i, x in enumerate(module.examples)})
+    return titles
+
+
 @router.get("/admin/progress")
 def progress(request: Request, number: PageNumber = 1) -> Response:
-    exercises = request.app.state.exercises
-    totals, rows, more = admin_service.overview(request.app.state.engine, exercises, number)
+    state = request.app.state
+    totals, rows, more = admin_service.overview(state.engine, state.modules, state.exercises, number)
     return page(
         request,
         "admin_progress.html",
@@ -23,7 +32,7 @@ def progress(request: Request, number: PageNumber = 1) -> Response:
         rows=rows,
         more=more,
         number=number,
-        exercises=list(exercises.values()),
+        modules=list(state.modules.values()),
     )
 
 
@@ -33,8 +42,8 @@ def learner(request: Request, user_id: int, number: PageNumber = 1) -> Response:
     if found is None:
         raise HTTPException(404, "There is no such account.")
     person, history, more = found
-    exercises = {**request.app.state.exercises, **request.app.state.unseen}
-    times = admin_service.time_spent(request.app.state.engine, user_id, exercises)
+    exercises = _titles(request)
+    times = admin_service.time_spent(request.app.state.engine, user_id, request.app.state.modules)
     return page(
         request,
         "admin_learner.html",
@@ -42,7 +51,7 @@ def learner(request: Request, user_id: int, number: PageNumber = 1) -> Response:
         history=history,
         more=more,
         number=number,
-        exercises=exercises,
+        titles=exercises,
         times=times,
     )
 
@@ -52,19 +61,18 @@ def submission(request: Request, submission_id: int) -> Response:
     found = admin_service.submission(request.app.state.engine, submission_id)
     if found is None:
         raise HTTPException(404, "There is no such submission.")
-    exercises = {**request.app.state.exercises, **request.app.state.unseen}
-    return page(request, "admin_submission.html", item=found, exercises=exercises)
+    return page(request, "admin_submission.html", item=found, titles=_titles(request))
 
 
 @router.get("/admin/sessions")
 def sessions(request: Request) -> Response:
-    found = admin_service.sessions(request.app.state.engine, request.app.state.exercises)
+    found = admin_service.sessions(request.app.state.engine, request.app.state.modules)
     return page(request, "admin_sessions.html", sessions=found)
 
 
 @router.post("/admin/sessions/{number}")
 def release(request: Request, number: int, released: Annotated[bool, Form()]) -> Response:
-    if number not in {e.session for e in request.app.state.exercises.values()}:
+    if number not in {m.session for m in request.app.state.modules.values()}:
         raise HTTPException(404, "That session has no exercises.")
     admin_service.set_released(request.app.state.engine, number, released)
     return RedirectResponse("/admin/sessions", status_code=303)

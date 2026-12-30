@@ -1,0 +1,212 @@
+{
+  "order": 3,
+  "session": 3,
+  "title": "Boundary values",
+  "concepts": [
+    {
+      "title": "Why edges",
+      "text": "Mistakes gather where someone had to choose between < and <=."
+    },
+    {
+      "title": "Two-value testing",
+      "text": "Test the value on the edge and the nearest value on the other side of it."
+    },
+    {
+      "title": "Words that matter",
+      "text": "'At least', 'up to' and 'including' decide which side the edge belongs to."
+    },
+    {
+      "title": "Both ends",
+      "text": "A range has two edges. Test each one."
+    }
+  ],
+  "examples": [
+    {
+      "title": "One edge",
+      "note": "Change >= to > in the code, run again and see which test catches it.",
+      "source": "def is_adult(age):\n    return age >= 18\n",
+      "test": "from solution import is_adult\n\n\ndef test_on_the_edge():\n    assert is_adult(18) is True\n\n\ndef test_just_below():\n    assert is_adult(17) is False\n"
+    },
+    {
+      "title": "Both ends of a range",
+      "note": "Four values cover two edges.",
+      "source": "def valid_seat(number):\n    return 1 <= number <= 30\n",
+      "test": "import pytest\nfrom solution import valid_seat\n\n\n@pytest.mark.parametrize(\"number,expected\", [(0, False), (1, True), (30, True), (31, False)])\ndef test_edges(number, expected):\n    assert valid_seat(number) is expected\n"
+    },
+    {
+      "title": "Length limits",
+      "note": "Boundaries apply to lengths and counts too.",
+      "source": "def fits(message):\n    return len(message) <= 10\n",
+      "test": "from solution import fits\n\n\ndef test_ten_fits():\n    assert fits(\"a\" * 10)\n\n\ndef test_eleven_does_not():\n    assert not fits(\"a\" * 11)\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A range is 5 to 10 inclusive. Which values are best?",
+      "options": [
+        "7, 8",
+        "5, 7, 10",
+        "0, 100",
+        "4, 5, 10, 11"
+      ],
+      "answer": 3,
+      "explanation": "Each edge and its outside neighbour."
+    },
+    {
+      "question": "'Free delivery over 50' means 50 itself:",
+      "options": [
+        "Is not free, unless the rule says otherwise",
+        "Is free",
+        "Cannot be tested",
+        "Is refused"
+      ],
+      "answer": 0,
+      "explanation": "'Over' excludes the limit; confirm if unclear."
+    },
+    {
+      "question": "Which bug does a test at the edge catch?",
+      "options": [
+        "A missing logo",
+        "< written instead of <=",
+        "A slow network",
+        "A spelling mistake in a comment"
+      ],
+      "answer": 1,
+      "explanation": "Only the edge value tells them apart."
+    },
+    {
+      "question": "Boundary analysis works best with:",
+      "options": [
+        "Colours",
+        "Ordered values such as numbers, lengths and dates",
+        "Images",
+        "Unordered names"
+      ],
+      "answer": 1,
+      "explanation": "Edges need an order."
+    },
+    {
+      "question": "A password needs at least 8 characters. Which lengths?",
+      "options": [
+        "1 and 100",
+        "0 and 8",
+        "8 and 9",
+        "7 and 8"
+      ],
+      "answer": 3,
+      "explanation": "Either side of the limit."
+    },
+    {
+      "question": "For whole numbers, the value just above 20 is:",
+      "options": [
+        "25",
+        "21",
+        "30",
+        "20.5"
+      ],
+      "answer": 1,
+      "explanation": "The nearest next value."
+    },
+    {
+      "question": "Boundary testing is usually combined with:",
+      "options": [
+        "Code formatting",
+        "Equivalence partitioning",
+        "Deployment",
+        "Installation testing"
+      ],
+      "answer": 1,
+      "explanation": "The edges are the edges of partitions."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Valid quantity is 1 to 99. Which value should be refused?",
+      "options": [
+        "100",
+        "1",
+        "99",
+        "50"
+      ],
+      "answer": 0,
+      "explanation": "100 is just outside."
+    },
+    {
+      "question": "Which pair tests the lower edge of 1 to 99?",
+      "options": [
+        "98 and 99",
+        "1 and 2",
+        "50 and 51",
+        "0 and 1"
+      ],
+      "answer": 3,
+      "explanation": "Edge and its outside neighbour."
+    },
+    {
+      "question": "A sale runs until 31 March inclusive. Which dates?",
+      "options": [
+        "1 January",
+        "1 March and 2 March",
+        "15 March only",
+        "31 March and 1 April"
+      ],
+      "answer": 3,
+      "explanation": "The last valid and first invalid day."
+    },
+    {
+      "question": "Why is a middle value not enough?",
+      "options": [
+        "It passes whether or not the edge is right",
+        "pytest ignores it",
+        "It is always invalid",
+        "It runs slowly"
+      ],
+      "answer": 0,
+      "explanation": "Off-by-one defects only show at edges."
+    },
+    {
+      "question": "An off-by-one defect is:",
+      "options": [
+        "One missing test file",
+        "A limit wrong by one step",
+        "A single slow request",
+        "A typo in a name"
+      ],
+      "answer": 1,
+      "explanation": "For example > instead of >=."
+    },
+    {
+      "question": "A file limit is 500 KB inclusive. 500 KB should be:",
+      "options": [
+        "Rounded to 501",
+        "Refused",
+        "Ignored",
+        "Accepted"
+      ],
+      "answer": 3,
+      "explanation": "Inclusive means the edge is allowed."
+    },
+    {
+      "question": "How many edges does the range 'up to 10, starting at 1' have?",
+      "options": [
+        "Two",
+        "Ten",
+        "None",
+        "One"
+      ],
+      "answer": 0,
+      "explanation": "A lower and an upper."
+    },
+    {
+      "question": "Three-value testing checks:",
+      "options": [
+        "Below, on and above each edge",
+        "Three random values",
+        "Three browsers",
+        "Only invalid values"
+      ],
+      "answer": 0,
+      "explanation": "It adds the other neighbour."
+    }
+  ]
+}
