@@ -9,6 +9,7 @@ import secrets
 import time
 from pathlib import Path
 
+import cloud
 from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
@@ -18,6 +19,7 @@ BUGS = os.environ.get("DRIVE_BUGS") == "1"
 PAGE = Path(__file__).with_name("index.html")
 
 app = FastAPI(title="SkillKraft Drive")
+cloud.install(app)
 tokens: dict[str, str] = {}
 files: dict[int, dict] = {}
 counter = [0]

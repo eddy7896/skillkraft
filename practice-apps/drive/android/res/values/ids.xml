@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="server" />
+    <item type="id" name="email" />
+    <item type="id" name="nickname" />
+    <item type="id" name="password" />
+    <item type="id" name="code" />
+    <item type="id" name="captcha" />
+    <item type="id" name="new_code" />
+    <item type="id" name="submit" />
+    <item type="id" name="show_login" />
+    <item type="id" name="show_register" />
+    <item type="id" name="show_reset" />
+    <item type="id" name="title" />
+    <item type="id" name="who" />
+    <item type="id" name="who_email" />
+    <item type="id" name="path" />
+    <item type="id" name="up" />
+    <item type="id" name="new_folder" />
+    <item type="id" name="upload" />
+    <item type="id" name="search" />
+    <item type="id" name="search_go" />
+    <item type="id" name="list" />
+    <item type="id" name="row_name" />
+    <item type="id" name="row_more" />
+    <item type="id" name="input" />
+    <item type="id" name="name" />
+    <item type="id" name="access" />
+    <item type="id" name="days" />
+    <item type="id" name="found" />
+    <item type="id" name="check" />
+    <item type="id" name="save" />
+    <item type="id" name="message" />
+    <item type="id" name="menu" />
+</resources>

@@ -8,4 +8,9 @@ The app used in the laptop sessions. Made-up data only. Run it on your own lapto
 5. Trainer only: set `DRIVE_BUGS=1` before starting to switch on the planted defects.
 
 From the Android emulator the laptop is at `http://10.0.2.2:8000`.
+## The larger project
+Open http://127.0.0.1:8000/cloud for accounts, folders, sharing and administration. Its interface is under `/v1/api`, and every endpoint is listed at http://127.0.0.1:8000/docs. Register your own user; the administrator is `admin@drive.test` / `admin-pass-1`. `POST /v1/api/reset/system` empties it.
+
+The Android app is in [android](android/README.md).
+
 Data is forgotten when the app stops; `POST /api/reset` empties it.
