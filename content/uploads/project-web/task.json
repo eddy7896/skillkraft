@@ -1,0 +1,53 @@
+{
+  "tool": "selenium",
+  "module": "web-timed",
+  "order": 1,
+  "title": "Project: the web page",
+  "brief": "Upload a pytest file that tests the Drive project's page at http://127.0.0.1:8000/cloud with Selenium: after registering, the page offers sign-in; after signing in it shows your email, and only the administrator sees Users; a new folder appears and the name box empties; renaming changes the name in the list; signing out hides your account. Reset first with POST /v1/api/reset/system.",
+  "hint": "Elements have ids such as email, code, submit, who-email, folder-name and list. Rename opens a browser prompt.",
+  "min_samples": 0,
+  "bugs": [
+    {
+      "file": "cloud.html",
+      "old": "if (mode !== \"login\") return showAccount(\"login\");",
+      "new": "if (mode !== \"login\") return;",
+      "clue": "What should the page show after registering?",
+      "explanation": "Assert the form's title afterwards."
+    },
+    {
+      "file": "cloud.html",
+      "old": "$(\"who-email\").textContent = answer.data.email;",
+      "new": "$(\"who-email\").textContent = answer.data.nickname;",
+      "clue": "Is the right email shown?",
+      "explanation": "Assert the exact email."
+    },
+    {
+      "file": "cloud.html",
+      "old": "$(\"nav-admin\").hidden = answer.data.role !== \"admin\";",
+      "new": "$(\"nav-admin\").hidden = false;",
+      "clue": "Who can see the Users button?",
+      "explanation": "Check it is hidden for a normal user."
+    },
+    {
+      "file": "cloud.html",
+      "old": "$(\"folder-name\").value = \"\";",
+      "new": "",
+      "clue": "Is the box ready for the next folder?",
+      "explanation": "Assert the box is empty after creating."
+    },
+    {
+      "file": "cloud.html",
+      "old": "if (name !== null) act(\"PUT\", \"/files/\" + f.id, { name });",
+      "new": "if (name !== null) refresh();",
+      "clue": "Does renaming really rename?",
+      "explanation": "Look for the new name in the list."
+    },
+    {
+      "file": "cloud.html",
+      "old": "$(\"signed-in\").hidden = true;",
+      "new": "$(\"signed-in\").hidden = false;",
+      "clue": "Is anything left after signing out?",
+      "explanation": "Assert your account is no longer shown."
+    }
+  ]
+}

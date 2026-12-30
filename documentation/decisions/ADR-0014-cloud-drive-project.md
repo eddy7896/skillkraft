@@ -22,12 +22,15 @@ The modules practise one tool at a time on a very small app. The competition tas
 ## Consequences
 - The fixed passwords and returned codes make this app unsafe on a public address.
 - `python-multipart` is now needed wherever Drive runs.
-- No scored exercise or lesson uses the new features yet.
+- Five uploads score the project: three Postman collections (session 13), one Selenium file (session 19) and one JMeter plan (session 24). The Android part is checked by the trainer.
+- Learners get a task sheet and one working test per tool in `practice-apps/drive/project`.
+- A Postman upload of a file always sends the server's own `sample.txt`.
 
 ## Enforcement
 | Rule | Check |
 |---|---|
 | The project behaves as described | `tests/test_cloud_drive.py` |
+| The project uploads are fair and the starters run | `tests/test_uploads.py` |
 | The first API is unchanged | `tests/test_practice_app.py`, `tests/test_uploads.py` |
 
 ## Status of the work

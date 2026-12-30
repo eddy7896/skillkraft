@@ -1,0 +1,53 @@
+{
+  "tool": "newman",
+  "module": "interface-timed",
+  "order": 1,
+  "title": "Project: sharing and administration",
+  "brief": "Upload a collection that tests sharing and administration: a share opens only with its access code; a cancelled share answers 404; only the owner reads a file or cancels a share; only the administrator (admin@drive.test, admin-pass-1) lists users; a disabled user's token stops working. Register two users of your own. To upload, use form-data with a field \"parent\" and a file field \"file\" set to sample.txt.",
+  "hint": "Keep one token each for two users and the administrator, then try every action with the wrong one.",
+  "min_samples": 0,
+  "bugs": [
+    {
+      "file": "cloud.py",
+      "old": "if share[\"access_code\"] != body.access_code:",
+      "new": "if body.access_code and share[\"access_code\"] != body.access_code:",
+      "clue": "What if the access code is left empty?",
+      "explanation": "Try no code as well as a wrong one."
+    },
+    {
+      "file": "cloud.py",
+      "old": "if share[\"owner\"] != user:",
+      "new": "if share[\"owner\"] is None:",
+      "clue": "Who may cancel a share?",
+      "explanation": "Cancel someone else's share and expect 403."
+    },
+    {
+      "file": "cloud.py",
+      "old": "own_share(share_id, user)\n    del shares[share_id]",
+      "new": "own_share(share_id, user)",
+      "clue": "Is the share gone after cancelling?",
+      "explanation": "Open the share again after cancelling it."
+    },
+    {
+      "file": "cloud.py",
+      "old": "if node[\"owner\"] != user:",
+      "new": "if node[\"owner\"] != user and node[\"type\"] == \"folder\":",
+      "clue": "Can another user read your file?",
+      "explanation": "Ask for someone else's file and expect 403."
+    },
+    {
+      "file": "cloud.py",
+      "old": "if users[number][\"role\"] != \"admin\":",
+      "new": "if users[number][\"role\"] == \"nobody\":",
+      "clue": "Who may list users?",
+      "explanation": "Call an admin address as a normal user."
+    },
+    {
+      "file": "cloud.py",
+      "old": " or users[number][\"disabled\"]:",
+      "new": ":",
+      "clue": "What can a disabled user still do?",
+      "explanation": "Use the old token after disabling."
+    }
+  ]
+}

@@ -273,6 +273,22 @@
       "owner": ""
     },
     {
+      "id": "P5-3",
+      "name": "Project task sheet, starters and scored uploads",
+      "phase": 5,
+      "phaseName": "Release 5: Performance",
+      "milestone": "",
+      "order": 14.7,
+      "status": "done",
+      "pct": 0,
+      "start": "",
+      "due": "",
+      "doneOn": "",
+      "pr": "",
+      "adr": "",
+      "owner": ""
+    },
+    {
       "id": "P6-1",
       "name": "Mobile target and upload checks",
       "phase": 6,
