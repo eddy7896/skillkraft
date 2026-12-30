@@ -4,7 +4,7 @@
   "gate": "5",
   "gateStatus": "waiting-for-owner",
   "passedGates": [{ "gate": "1", "by": "faheem", "on": "2026-12-30" }, { "gate": "2", "by": "faheem", "on": "2026-12-30" }, { "gate": "3", "by": "faheem", "on": "2026-12-30" }, { "gate": "3b", "by": "faheem", "on": "2026-12-30" }, { "gate": "4", "by": "faheem", "on": "2026-12-30" }],
-  "nextStep": "Owner reviews pull request 1 and approves Gate 5",
+  "nextStep": "Build release 1 (P0-1, P1-1 to P1-5), evals first; owner merges pull request 1",
   "interviewNotes": [
     "Idea: a playground to train a team on software testing in 30 days, experiential: 40-50 minutes of daily practice on a call, with code, setting up tests, running them, automated evaluation, then self-practice",
     "Source material: 'Software Testing Study Guide.pdf' in the project folder (18 topics, 55 review questions, a practice project)",

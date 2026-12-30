@@ -39,7 +39,7 @@ Status: passed, 2026-12-30.
 None for this gate.
 
 ## Gate 5 record
-Status: waiting for the owner, 2026-12-30.
+Status: passed, 2026-12-30.
 
 | Item | Result |
 |---|---|

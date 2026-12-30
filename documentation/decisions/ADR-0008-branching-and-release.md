@@ -1,6 +1,6 @@
 # ADR-0008: Branching and release
 
-- **Status:** Proposed
+- **Status:** Accepted, 2026-12-30, faheem
 - **Plan / module:** [implementation plan](../implementation_plan.md)
 - **Builds on:** ADR-0007
 - **Origin:** Proposed by the assistant
