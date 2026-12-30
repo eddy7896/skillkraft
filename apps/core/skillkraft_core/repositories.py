@@ -318,3 +318,8 @@ def practice_answers(conn: Connection, user_ids: Sequence[int]) -> Sequence[RowM
 def evaluation_answers(conn: Connection, evaluation_id: int) -> Sequence[RowMapping]:
     sql = "SELECT user_id, question, choice FROM quiz_answers WHERE evaluation_id = :e"
     return _all(conn, sql, e=evaluation_id)
+
+
+def examples_run(conn: Connection, user_id: int) -> set[str]:
+    sql = "SELECT DISTINCT exercise_slug FROM submissions WHERE user_id = :u AND exercise_slug LIKE 'example:%'"
+    return {row["exercise_slug"] for row in _all(conn, sql, u=user_id)}

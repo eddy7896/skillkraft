@@ -2,19 +2,20 @@
 {% block title %}Practise: {{ module.title }}{% endblock %}
 {% block head %}<script src="/static/track.js" defer></script>{% endblock %}
 {% block main %}
-<h1>{{ module.title }}</h1>
-{% set step = "practice" %}{% set module_slug = module.slug %}{% include "_steps.html" %}
+<div class="module-head"><h1>{{ module.title }}</h1>{% set step = "practice" %}{% set module_slug = module.slug %}{% include "_steps.html" %}</div>
+{% set label = "Question" %}{% include "_stepper.html" %}
 <div data-track="/activity" data-slug="{{ module.slug }}" data-stage="practice" data-csrf="{{ user.csrf }}">
-  <h2>Questions</h2>
-  {% for q in module.quiz %}{% set number = loop.index0 %}{% set chosen = answers.get(number) %}{% include "_question.html" %}{% endfor %}
-  <h2>Test-writing tasks</h2>
-  <ul class="list">
-    {% for e in tasks %}
-    <li class="card row"><a href="/exercises/{{ e.slug }}">{{ e.title }}</a>
-      {% if e.best is none %}<span class="muted">Not tried yet</span>
-      {% elif e.best == 100 %}<span class="badge success">✓ Complete, 100%</span>
-      {% else %}<span class="badge warning">Best {{ e.best }}%</span>{% endif %}</li>
-    {% endfor %}
-  </ul>
+  {% if question %}
+    {% set q = question %}{% include "_question.html" %}
+  {% else %}
+  <article class="card focus stack">
+    <p class="eyebrow">Test-writing task</p>
+    <h2>{{ task.title }}</h2>
+    <p class="lead">{{ task.brief }}</p>
+    <p>{% if task.best is none %}<span class="chip">Not tried yet</span>{% elif task.best == 100 %}<span class="chip done">✓ Complete, 100%</span>{% else %}<span class="chip warn">Best {{ task.best }}%</span>{% endif %}</p>
+    <p><a class="button primary" href="/exercises/{{ task.slug }}">Open the task →</a></p>
+  </article>
+  {% endif %}
+  {% set end_href = "/" %}{% set end_label = "Back to modules" %}{% include "_pager.html" %}
 </div>
 {% endblock %}

@@ -76,8 +76,8 @@ def tasks(engine: Engine, evaluation: RowMapping, unseen: dict[str, Exercise], u
     return found
 
 
-def released_results(engine: Engine, modules: dict[str, Module], user_id: int) -> list[tuple[str, int]]:
-    """The learner's score for each released evaluation."""
+def released_results(engine: Engine, modules: dict[str, Module], user_id: int) -> list[tuple[str, str, int]]:
+    """(module, title, score) for each released evaluation, newest first."""
     results = []
     with engine.connect() as conn:
         for item in repo.evaluations(conn):
@@ -87,7 +87,7 @@ def released_results(engine: Engine, modules: dict[str, Module], user_id: int) -
             answers = repo.evaluation_answers(conn, item["id"])
             chosen = {r["question"]: r["choice"] for r in answers if r["user_id"] == user_id}
             scores = [(sent[slug]["score"] or 0) if slug in sent else 0 for slug in item["slugs"]]
-            results.append((item["title"], total_score(modules[item["module"]], chosen, scores)[1]))
+            results.append((item["module"], item["title"], total_score(modules[item["module"]], chosen, scores)[1]))
     return results
 
 

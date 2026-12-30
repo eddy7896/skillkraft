@@ -53,7 +53,7 @@ def test_an_open_evaluation_locks_practice_and_hides_the_score(owner, room):
         response = learner.get(path, follow_redirects=False)
         assert response.headers.get("location") == "/evaluation", path
     paper = learner.get("/evaluation").text
-    assert UNSEEN[slug].brief in paper and paper.count('class="card stack answer"') == 8
+    assert UNSEEN[slug].brief in paper and paper.count('class="card focus stack answer"') == 8
     assert not [q for q in EXAM if q.explanation in paper]
     for number, question in enumerate(EXAM[:4]):
         sent = learner.post("/evaluation/answers", data={"csrf": token, "question": number, "choice": question.answer})

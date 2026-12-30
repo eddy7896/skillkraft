@@ -1,16 +1,36 @@
 {% extends "base.html" %}
 {% block title %}My modules{% endblock %}
 {% block main %}
-<h1>My modules</h1>
-{% if not modules %}<p class="card">No modules are open yet. Your trainer releases them session by session.</p>{% endif %}
-<ul class="list">
-  {% for m in modules %}
-  <li class="card row">
-    <a href="/modules/{{ m.slug }}/learn">{{ m.title }}</a>
-    <span class="muted">Session {{ m.session }}</span>
-    <span>Questions {{ m.answered_right }} of {{ m.questions }}</span>
-    <span>Tasks {{ m.tasks_done }} of {{ m.tasks }}</span>
-    {% if m.answered_right == m.questions and m.tasks_done == m.tasks %}<span class="badge success">✓ Complete</span>{% endif %}
+<section class="hero">
+  <div class="grow">
+    <p class="eyebrow">{{ board.heading }}</p>
+    <h1>{{ board.action or "My modules" }}</h1>
+  </div>
+  {% if board.href %}<a class="button primary large" href="{{ board.href }}">{{ "Start" if board.heading == "Start here" else "Continue" }} →</a>{% endif %}
+</section>
+<ul class="grid">
+  {% for m in board.cards %}
+  <li class="card module {{ 'locked' if m.locked }}">
+    <div class="row">
+      <span class="number" aria-hidden="true">{{ m.number }}</span>
+      <div class="grow">
+        <h2>{% if m.locked %}{{ m.title }}{% else %}<a href="/modules/{{ m.slug }}/learn">{{ m.title }}</a>{% endif %}</h2>
+        <span class="muted">Session {{ m.session }}</span>
+      </div>
+      {% if m.locked %}<span class="chip">Locked</span>{% elif m.complete %}<span class="chip done">✓ Done</span>{% endif %}
+    </div>
+    {% if m.locked %}
+    <p class="muted">Your trainer opens this in session {{ m.session }}.</p>
+    {% else %}
+    <dl class="meters">
+      <div><dt><a href="/modules/{{ m.slug }}/learn">Learn</a></dt>
+        <dd><progress max="{{ m.learn_total }}" value="{{ m.learn_done }}" aria-label="Examples run"></progress><span>{{ m.learn_done }} of {{ m.learn_total }}</span></dd></div>
+      <div><dt><a href="/modules/{{ m.slug }}/practise">Practise</a></dt>
+        <dd><progress max="{{ m.practice_total }}" value="{{ m.practice_done }}" aria-label="Questions complete"></progress><span>{{ m.practice_done }} of {{ m.practice_total }}</span></dd></div>
+      <div><dt><a href="/evaluation">Evaluate</a></dt>
+        <dd>{% if m.score is none %}<span class="muted">Not yet</span>{% else %}<progress max="100" value="{{ m.score }}" aria-label="Evaluation score"></progress><span>{{ m.score }}%</span>{% endif %}</dd></div>
+    </dl>
+    {% endif %}
   </li>
   {% endfor %}
 </ul>

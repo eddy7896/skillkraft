@@ -145,6 +145,22 @@
       "owner": ""
     },
     {
+      "id": "P2-3",
+      "name": "Learner screens: dashboard, one step per page, coding workspace",
+      "phase": 2,
+      "phaseName": "Release 2: JavaScript and admin",
+      "milestone": "",
+      "order": 9,
+      "status": "done",
+      "pct": 0,
+      "start": "",
+      "due": "",
+      "doneOn": "2026-12-30",
+      "pr": "",
+      "adr": "",
+      "owner": ""
+    },
+    {
       "id": "P3-1",
       "name": "File drive and HR practice apps (API)",
       "phase": 3,

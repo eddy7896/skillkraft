@@ -42,17 +42,6 @@ class ExerciseView:
     best: int | None
 
 
-@dataclass(frozen=True)
-class ModuleProgress:
-    slug: str
-    title: str
-    session: int
-    answered_right: int
-    questions: int
-    tasks_done: int
-    tasks: int
-
-
 def view_of(e: Exercise, best: int | None) -> ExerciseView:
     return ExerciseView(e.slug, e.module, e.title, e.session, e.brief, e.signature, e.hint, best)
 
@@ -64,27 +53,6 @@ def is_released(engine: Engine, session: int) -> bool:
 
 def right_answers(module: Module, chosen: dict[int, int]) -> int:
     return sum(chosen.get(i) == q.answer for i, q in enumerate(module.quiz))
-
-
-def progress(
-    engine: Engine, modules: dict[str, Module], exercises: dict[str, Exercise], user_id: int, see_all: bool
-) -> list[ModuleProgress]:
-    with engine.connect() as conn:
-        best = repo.best_scores(conn, user_id)
-        released = repo.released_sessions(conn)
-        answers = repo.practice_answers(conn, [user_id])
-    rows = []
-    for module in modules.values():
-        if not (see_all or module.session in released):
-            continue
-        chosen = {a["question"]: a["choice"] for a in answers if a["module"] == module.slug}
-        tasks = [e.slug for e in exercises.values() if e.module == module.slug]
-        done = sum(best.get(slug) == 100 for slug in tasks)
-        right = right_answers(module, chosen)
-        rows.append(
-            ModuleProgress(module.slug, module.title, module.session, right, len(module.quiz), done, len(tasks))
-        )
-    return rows
 
 
 def practice_of(
