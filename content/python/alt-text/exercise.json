@@ -1,0 +1,31 @@
+{
+  "order": 3,
+  "session": 25,
+  "module": "security-access",
+  "title": "Test an accessibility checker",
+  "brief": "missing_alt(images) takes a list of dicts with \"src\" and maybe \"alt\" and \"decorative\". It returns the src of each image that has no non-blank alt and is not decorative, in order.",
+  "signature": "missing_alt(images: list[dict]) -> list[str]",
+  "hint": "No alt, blank alt, decorative, good alt, and more than one bad image.",
+  "bug_notes": [
+    {
+      "clue": "Is a description of only spaces useful?",
+      "explanation": "A screen reader would say nothing."
+    },
+    {
+      "clue": "Do images that are only decoration need a description?",
+      "explanation": "Rules have exceptions; test them."
+    },
+    {
+      "clue": "What if decorative is set to false?",
+      "explanation": "Present is not the same as true."
+    },
+    {
+      "clue": "In what order are they reported?",
+      "explanation": "Check the whole list."
+    },
+    {
+      "clue": "Is an empty description enough?",
+      "explanation": "Test an alt that is present but empty."
+    }
+  ]
+}

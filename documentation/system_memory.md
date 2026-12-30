@@ -2,6 +2,7 @@
 Purpose: decisions and lessons, newest first.
 Status: active, 2026-12-30.
 
+- 2026-12-30: Content written for all 30 sessions for the 28 January 2027 event: 13 browser modules and 19 laptop modules with the SkillKraft Drive practice app (ADR-0012). Not yet reviewed by the trainer.
 - 2026-12-30: Learner screens rebuilt for a laptop beside the call: module dashboard with "continue where you left off", one step or question per page, full-height coding workspace, stepper in evaluations.
 - 2026-12-30: Content reorganised into six topic modules with runnable examples, 10 practice and 10 evaluation questions each (ADR-0011).
 - 2026-12-30: Learn, practise, evaluate added with clues, time per step and monitored evaluations (ADR-0010).

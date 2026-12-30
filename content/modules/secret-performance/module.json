@@ -1,0 +1,36 @@
+{
+  "order": 129,
+  "session": 29,
+  "title": "Secret challenge: performance with an AI helper",
+  "concepts": [
+    {
+      "title": "Using an AI helper",
+      "text": "Ask it for a first draft of a plan or script, then check every setting yourself. It can be confidently wrong."
+    },
+    {
+      "title": "Verify",
+      "text": "Run with one user and read each request and reply before trusting numbers."
+    },
+    {
+      "title": "Keep data safe",
+      "text": "Paste no passwords, real data or private task text into a public AI tool."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "40 minute challenge",
+      "goal": "Build a load test from a new scenario, with help you must check.",
+      "steps": [
+        "Your trainer gives the scenario and says which AI tool, if any, is allowed.",
+        "Ask for a draft outline of the JMeter plan.",
+        "Write down two things you had to correct.",
+        "Run it against your own laptop only and report."
+      ],
+      "check": "The plan, the report and your two corrections.",
+      "code": ""
+    }
+  ],
+  "quiz": [],
+  "exam": []
+}

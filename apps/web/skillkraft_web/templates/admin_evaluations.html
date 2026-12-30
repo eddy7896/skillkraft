@@ -11,8 +11,8 @@
   <label for="minutes">Time limit in minutes</label>
   <input id="minutes" name="minutes" type="number" min="5" max="180" value="30" required>
   <label for="module">Module</label>
-  <select id="module" name="module">{% for m in modules.values() %}<option value="{{ m.slug }}">{{ m.title }}</option>{% endfor %}</select>
-  <p class="muted">10 unseen questions: 8 multiple choice and 2 test-writing tasks.</p>
+  <select id="module" name="module">{% for m in modules.values() if m.exam %}<option value="{{ m.slug }}">{{ m.title }}</option>{% endfor %}</select>
+  <p class="muted">10 unseen questions. Browser modules: 8 multiple choice and 2 test-writing tasks. Laptop modules: 10 multiple choice.</p>
   <button class="button primary">Create</button>
 </form>
 <ul class="list">

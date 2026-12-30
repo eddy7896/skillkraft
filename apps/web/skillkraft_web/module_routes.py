@@ -42,9 +42,10 @@ def practise(request: Request, slug: str, step: Step = None) -> Response:
     module = module_or_404(request, slug)
     user = security.current_user(request)
     answers, tasks = services.practice_of(state.engine, module, state.exercises, user["id"])
-    total = len(module.quiz) + len(tasks)
+    before = len(module.labs) + len(tasks)
+    total = len(module.quiz) + before
     number = min(step or dashboard.practice_step(module, answers, tasks), total)
-    index = number - 1 - len(tasks)  # the question, once the tasks are passed
+    index = number - 1 - before  # the question, once the labs and tasks are passed
     return page(
         request,
         "module_practise.html",
@@ -54,7 +55,8 @@ def practise(request: Request, slug: str, step: Step = None) -> Response:
         index=index,
         question=module.quiz[index] if index >= 0 else None,
         chosen=answers.get(index),
-        task=tasks[number - 1] if index < 0 else None,
+        task=tasks[number - 1] if number <= len(tasks) else None,
+        lab=module.labs[number - 1] if number <= len(module.labs) else None,
     )
 
 

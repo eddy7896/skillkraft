@@ -59,9 +59,9 @@ def test_an_unreleased_exercise_is_invisible_until_released(owner, app, admin):
         assert learner.get("/exercises/boundaries").status_code == 404
 
 
-def test_only_sessions_with_exercises_can_be_released(admin):
+def test_only_sessions_with_content_can_be_released(admin):
     client, csrf = admin
-    assert client.post("/admin/sessions/29", data={"csrf": csrf, "released": "true"}).status_code == 404
+    assert client.post("/admin/sessions/31", data={"csrf": csrf, "released": "true"}).status_code == 404
 
 
 def test_the_trainer_can_choose_user_ids(owner, admin):

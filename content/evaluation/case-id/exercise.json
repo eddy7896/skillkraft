@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 8,
+  "module": "test-documents",
+  "title": "Test case IDs",
+  "brief": "next_id(ids) takes IDs such as \"TC-007\" and returns the one after the highest, padded to three digits. With no IDs it returns \"TC-001\".",
+  "signature": "next_id(ids: list[str]) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

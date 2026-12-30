@@ -1,0 +1,36 @@
+{
+  "order": 119,
+  "session": 19,
+  "title": "Web functional testing: timed practice",
+  "concepts": [
+    {
+      "title": "Plan the pages",
+      "text": "Write the page objects first; the tests then come quickly."
+    },
+    {
+      "title": "Cover the main path",
+      "text": "Sign in, create, search, delete. Then the refusals."
+    },
+    {
+      "title": "Leave it runnable",
+      "text": "Run everything from a clean start before you hand in."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "35 minute paper",
+      "goal": "Automate the web tests for SkillKraft Drive.",
+      "steps": [
+        "Defects are switched on. You have 35 minutes.",
+        "Write page objects and at least six tests from these rules: names unique ignoring case, search ignores case, deleted files disappear, wrong sign in shows a message.",
+        "Attach a screenshot to each failure.",
+        "Report each defect found."
+      ],
+      "check": "The test folder, the Allure report and your defect reports.",
+      "code": ""
+    }
+  ],
+  "quiz": [],
+  "exam": []
+}

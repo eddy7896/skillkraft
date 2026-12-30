@@ -1,0 +1,252 @@
+{
+  "order": 123,
+  "session": 23,
+  "title": "Scenarios and HTML reports",
+  "concepts": [
+    {
+      "title": "Realistic users",
+      "text": "Real people pause and do different things. Timers add think time; controllers mix actions in proportions."
+    },
+    {
+      "title": "Non-GUI runs",
+      "text": "Run load from the command line with -n. The window is for building the plan."
+    },
+    {
+      "title": "The HTML report",
+      "text": "-e -o makes a dashboard with percentiles, throughput and errors over time."
+    },
+    {
+      "title": "Reporting findings",
+      "text": "State the load, the conditions, the numbers, whether they pass, and what you would check next."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "A mixed journey",
+      "goal": "Make users behave like people.",
+      "steps": [
+        "Load test only the app on your own laptop, never a shared or public server.",
+        "Add a Constant Timer of 500 ms.",
+        "Use Throughput Controllers: 70 percent list files, 20 percent create, 10 percent delete.",
+        "Run 20 users for 2 minutes using the thread group's duration."
+      ],
+      "check": "The plan and its Aggregate Report.",
+      "code": ""
+    },
+    {
+      "title": "Run without the window",
+      "goal": "Produce the dashboard.",
+      "steps": [
+        "Save the plan as drive.jmx.",
+        "Run the command below with an empty report folder.",
+        "Open report/index.html and find the 95th percentile and error rate."
+      ],
+      "check": "The HTML report.",
+      "code": "jmeter -n -t drive.jmx -l results.jtl -e -o report"
+    },
+    {
+      "title": "Say what it means",
+      "goal": "Write five lines for a manager.",
+      "steps": [
+        "State the users and duration.",
+        "Give the 95th percentile, throughput and errors.",
+        "Say pass or fail against: 95th percentile under 1 s and errors under 1 percent.",
+        "Name one thing to check next."
+      ],
+      "check": "Your five lines.",
+      "code": ""
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does -n mean?",
+      "options": [
+        "Run without the window",
+        "New report",
+        "Name the plan",
+        "No requests"
+      ],
+      "answer": 0,
+      "explanation": "Non-GUI mode."
+    },
+    {
+      "question": "A timer adds",
+      "options": [
+        "More users",
+        "A CSV file",
+        "Assertions",
+        "Think time between requests"
+      ],
+      "answer": 3,
+      "explanation": "Pauses."
+    },
+    {
+      "question": "-l results.jtl",
+      "options": [
+        "Loads users",
+        "Limits threads",
+        "Sets a login",
+        "Saves the raw results"
+      ],
+      "answer": 3,
+      "explanation": "The log file."
+    },
+    {
+      "question": "A 70/20/10 mix is achieved with",
+      "options": [
+        "A JSON Extractor",
+        "Three laptops",
+        "Throughput Controllers",
+        "A longer ramp-up"
+      ],
+      "answer": 2,
+      "explanation": "Proportions."
+    },
+    {
+      "question": "Why remove think time carelessly is a problem",
+      "options": [
+        "Reports break",
+        "Assertions stop",
+        "Tests get shorter only",
+        "The load becomes far heavier than real users"
+      ],
+      "answer": 3,
+      "explanation": "Unrealistic load."
+    },
+    {
+      "question": "-e -o report",
+      "options": [
+        "Generates the HTML dashboard in that folder",
+        "Emails it",
+        "Deletes the report",
+        "Opens Postman"
+      ],
+      "answer": 0,
+      "explanation": "Report options."
+    },
+    {
+      "question": "A finding without the load level is",
+      "options": [
+        "Hard to interpret",
+        "A security issue",
+        "Complete",
+        "Always a pass"
+      ],
+      "answer": 0,
+      "explanation": "Numbers need context."
+    }
+  ],
+  "exam": [
+    {
+      "question": "The report folder for -o must be",
+      "options": [
+        "Empty or not yet there",
+        "The JMeter install folder",
+        "Full of old reports",
+        "A file"
+      ],
+      "answer": 0,
+      "explanation": "JMeter refuses a full folder."
+    },
+    {
+      "question": "Think time models",
+      "options": [
+        "Network cables",
+        "Server start up",
+        "Compiling",
+        "People reading before the next action"
+      ],
+      "answer": 3,
+      "explanation": "Human pauses."
+    },
+    {
+      "question": "Load from one laptop may be limited by",
+      "options": [
+        "The laptop itself",
+        "The CSV's name",
+        "The plan's age",
+        "The report colour"
+      ],
+      "answer": 0,
+      "explanation": "The generator can saturate."
+    },
+    {
+      "question": "Which graph shows degradation during a run?",
+      "options": [
+        "A pie of file names",
+        "The thread group icon",
+        "The toolbar",
+        "Response time over time"
+      ],
+      "answer": 3,
+      "explanation": "Trend."
+    },
+    {
+      "question": "Pass conditions should be set",
+      "options": [
+        "After seeing results",
+        "Before the run",
+        "Never",
+        "By the listener"
+      ],
+      "answer": 1,
+      "explanation": "Avoid moving the goal."
+    },
+    {
+      "question": "A run lasts 2 minutes using",
+      "options": [
+        "A header",
+        "The port number",
+        "The Thread Group duration setting",
+        "A response assertion"
+      ],
+      "answer": 2,
+      "explanation": "Scheduler."
+    },
+    {
+      "question": "Errors appear only above 40 users. You report",
+      "options": [
+        "Nothing until tomorrow",
+        "Only the average",
+        "That all is well",
+        "The level where errors begin and the kind of error"
+      ],
+      "answer": 3,
+      "explanation": "Actionable detail."
+    },
+    {
+      "question": "A .jmx file is",
+      "options": [
+        "The saved test plan",
+        "A Java update",
+        "A result picture",
+        "A password store"
+      ],
+      "answer": 0,
+      "explanation": "Plan file."
+    },
+    {
+      "question": "Use the window mode for",
+      "options": [
+        "Serving the app",
+        "Writing reports by hand",
+        "The measured heavy run",
+        "Building and debugging"
+      ],
+      "answer": 3,
+      "explanation": "GUI costs resources."
+    },
+    {
+      "question": "Two runs differ greatly. Before concluding",
+      "options": [
+        "Pick the better one",
+        "Delete both",
+        "Check the conditions were the same and repeat",
+        "Change the pass mark"
+      ],
+      "answer": 2,
+      "explanation": "Repeatability."
+    }
+  ]
+}

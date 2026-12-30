@@ -1,0 +1,252 @@
+{
+  "order": 122,
+  "session": 22,
+  "title": "Parameters, extractors and assertions",
+  "concepts": [
+    {
+      "title": "CSV Data Set Config",
+      "text": "Gives each virtual user its own values, such as name and password, from a file."
+    },
+    {
+      "title": "JSON Extractor",
+      "text": "Takes a value from a reply, such as the token, into a variable."
+    },
+    {
+      "title": "Header Manager",
+      "text": "Adds headers like Authorization: Bearer ${token} to requests."
+    },
+    {
+      "title": "Assertions",
+      "text": "A response assertion fails the sample when the status or text is wrong. Without one, an error page can look like success."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "Sign in under load",
+      "goal": "Two users from a file.",
+      "steps": [
+        "Load test only the app on your own laptop, never a shared or public server.",
+        "Create users.csv with the lines below.",
+        "Add CSV Data Set Config with variable names username,password.",
+        "Add POST /api/login with a JSON body using ${username} and ${password}.",
+        "Add a Header Manager with Content-Type: application/json."
+      ],
+      "check": "View Results Tree showing both users signed in.",
+      "code": "ana,ana-pass-1\nbo,bo-pass-1"
+    },
+    {
+      "title": "Pass the token on",
+      "goal": "Use a reply in the next request.",
+      "steps": [
+        "Add a JSON Extractor under sign in: variable token, expression $.token.",
+        "Add GET /api/files with Authorization: Bearer ${token}.",
+        "Add POST /api/files with a unique name such as file-${__threadNum}-${__time()}."
+      ],
+      "check": "Both requests succeed for 10 threads.",
+      "code": ""
+    },
+    {
+      "title": "Fail loudly",
+      "goal": "Add checks.",
+      "steps": [
+        "Add a Response Assertion on the response code for each request.",
+        "Change one password in the CSV and run.",
+        "Read the error rate and find the failed sample."
+      ],
+      "check": "The report showing the failures you caused.",
+      "code": ""
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which element gives users different data?",
+      "options": [
+        "Thread Group name",
+        "Summary label",
+        "CSV Data Set Config",
+        "Aggregate Report"
+      ],
+      "answer": 2,
+      "explanation": "It reads rows."
+    },
+    {
+      "question": "To reuse the token from a reply you use",
+      "options": [
+        "A bigger ramp-up",
+        "A second Thread Group only",
+        "A JSON Extractor",
+        "A new listener"
+      ],
+      "answer": 2,
+      "explanation": "It stores the value."
+    },
+    {
+      "question": "The expression $.token means",
+      "options": [
+        "The token field at the top of the JSON",
+        "All headers",
+        "A price in dollars",
+        "The request URL"
+      ],
+      "answer": 0,
+      "explanation": "JSONPath."
+    },
+    {
+      "question": "A variable named token is used as",
+      "options": [
+        "${token}",
+        "{{token}}",
+        "<token>",
+        "%token%"
+      ],
+      "answer": 0,
+      "explanation": "JMeter syntax."
+    },
+    {
+      "question": "Why add assertions?",
+      "options": [
+        "To start more users",
+        "To draw graphs",
+        "A wrong reply would otherwise count as success",
+        "To read the CSV"
+      ],
+      "answer": 2,
+      "explanation": "Correctness under load."
+    },
+    {
+      "question": "__threadNum helps make",
+      "options": [
+        "Errors disappear",
+        "The plan shorter",
+        "The server faster",
+        "Values differ between users"
+      ],
+      "answer": 3,
+      "explanation": "Unique data."
+    },
+    {
+      "question": "All requests after sign in give 401. First suspect",
+      "options": [
+        "The plan's name",
+        "The token was not extracted or sent",
+        "The loop count",
+        "The report listener"
+      ],
+      "answer": 1,
+      "explanation": "Check the variable."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Where is an Authorization header added?",
+      "options": [
+        "Thread Group",
+        "Aggregate Report",
+        "HTTP Header Manager",
+        "CSV Data Set Config"
+      ],
+      "answer": 2,
+      "explanation": "Headers live there."
+    },
+    {
+      "question": "A CSV with two rows and ten threads, recycling on, means",
+      "options": [
+        "Rows are reused",
+        "The test fails at once",
+        "Eight threads send nothing ever",
+        "Only two threads run"
+      ],
+      "answer": 0,
+      "explanation": "Recycle on end of file."
+    },
+    {
+      "question": "Correlation means",
+      "options": [
+        "Carrying a value from one reply to a later request",
+        "Comparing two charts",
+        "Running two tools",
+        "Sorting results"
+      ],
+      "answer": 0,
+      "explanation": "Dynamic values."
+    },
+    {
+      "question": "Recorded tokens hard coded into a plan",
+      "options": [
+        "Are required",
+        "Improve security",
+        "Make it faster",
+        "Stop working when they expire"
+      ],
+      "answer": 3,
+      "explanation": "Extract fresh values."
+    },
+    {
+      "question": "A Response Assertion can check",
+      "options": [
+        "The response code or text",
+        "The CSV encoding only",
+        "Your screen colour",
+        "The Java licence"
+      ],
+      "answer": 0,
+      "explanation": "Reply content."
+    },
+    {
+      "question": "Every user creating file 'a' would cause",
+      "options": [
+        "Conflicts that are a test data fault",
+        "Faster results",
+        "A better ramp-up",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explanation": "Use unique names."
+    },
+    {
+      "question": "Which variable set is defined by 'username,password'?",
+      "options": [
+        "${username} and ${password}",
+        "${csv} only",
+        "${user}",
+        "None"
+      ],
+      "answer": 0,
+      "explanation": "Named columns."
+    },
+    {
+      "question": "A JSON Extractor default value of NOTFOUND helps",
+      "options": [
+        "Hide errors",
+        "Add users",
+        "Shorten replies",
+        "See that extraction failed"
+      ],
+      "answer": 3,
+      "explanation": "Debugging."
+    },
+    {
+      "question": "Run debug plans with",
+      "options": [
+        "No listeners and no asserts",
+        "The live site",
+        "Few users and View Results Tree",
+        "Thousands of users"
+      ],
+      "answer": 2,
+      "explanation": "Check correctness first."
+    },
+    {
+      "question": "View Results Tree should be off in big runs because",
+      "options": [
+        "It uses a lot of memory",
+        "It sends more requests",
+        "It stops assertions",
+        "It changes the server"
+      ],
+      "answer": 0,
+      "explanation": "It stores every reply."
+    }
+  ]
+}

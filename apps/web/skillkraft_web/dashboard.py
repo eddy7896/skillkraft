@@ -21,9 +21,12 @@ class Card:
     practice_done: int
     practice_total: int
     score: int | None
+    lab_total: int
+    has_exam: bool
 
     @property
     def complete(self) -> bool:
+        """Laptop-only sessions have nothing to tick off: the trainer checks them."""
         return self.practice_done == self.practice_total
 
 
@@ -53,9 +56,11 @@ def learn_step(engine: Engine, module: Module, user_id: int) -> int:
 
 
 def practice_step(module: Module, answers: dict[int, int], tasks: list[ExerciseView]) -> int:
-    """The first task not yet complete, then the first question not yet right."""
+    """The first task not yet complete, then the first question not yet right. Labs come before both."""
+    if module.labs and not answers:
+        return 1
     open_tasks = [i + 1 for i, task in enumerate(tasks) if task.best != 100]
-    wrong = [len(tasks) + i + 1 for i, q in enumerate(module.quiz) if answers.get(i) != q.answer]
+    wrong = [len(module.labs) + len(tasks) + i + 1 for i, q in enumerate(module.quiz) if answers.get(i) != q.answer]
     return next(iter(open_tasks + wrong), 1)
 
 
@@ -92,6 +97,8 @@ def build(
                 practice_done=right_answers(module, chosen) + sum(best.get(slug) == 100 for slug in tasks),
                 practice_total=len(module.quiz) + len(tasks),
                 score=latest.get(module.slug),
+                lab_total=len(module.labs),
+                has_exam=bool(module.exam),
             )
         )
     return _next_action(cards, modules, run)
@@ -106,7 +113,8 @@ def _next_action(cards: list[Card], modules: dict[str, Module], run: set[str]) -
         done = "Everything open is complete" if open_cards else "Nothing is open yet"
         return Board(cards, done, "", "")
     base = f"/modules/{unfinished.slug}"
-    if unfinished.practice_done or unfinished.learn_done == unfinished.learn_total:
+    read_first = unfinished.learn_total == 0  # a laptop module: start with the reading
+    if unfinished.practice_done or (not read_first and unfinished.learn_done == unfinished.learn_total):
         return Board(cards, heading, f"Practise: {unfinished.title}", f"{base}/practise")
     step = _learn_step(modules[unfinished.slug], run)
     return Board(cards, heading, f"Learn: {unfinished.title}", f"{base}/learn?step={step}")

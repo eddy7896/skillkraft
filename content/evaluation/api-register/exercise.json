@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "session": 14,
+  "module": "api-tests",
+  "title": "Register a user",
+  "brief": "register(users, name) adds name to the list users. It answers 400 for a name shorter than 3, 409 if the name is taken (ignoring case), else adds it and answers 201.",
+  "signature": "register(users: list[str], name: str) -> int",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

@@ -1,0 +1,31 @@
+{
+  "order": 1,
+  "session": 25,
+  "module": "security-access",
+  "title": "Test a password rule",
+  "brief": "ok(password, name) is True when the password has at least 10 characters, at least one digit, and does not contain the user name (ignoring case).",
+  "signature": "ok(password: str, name: str) -> bool",
+  "hint": "Break one rule at a time and keep the others satisfied.",
+  "bug_notes": [
+    {
+      "clue": "What is the shortest allowed password?",
+      "explanation": "Test one below the limit."
+    },
+    {
+      "clue": "Is exactly ten long enough?",
+      "explanation": "Test the limit itself."
+    },
+    {
+      "clue": "Does the case of the name matter?",
+      "explanation": "Attackers try capitals."
+    },
+    {
+      "clue": "Is a password with no digit accepted?",
+      "explanation": "Break each rule on its own."
+    },
+    {
+      "clue": "Can the digit be anywhere?",
+      "explanation": "Move the digit to the start."
+    }
+  ]
+}

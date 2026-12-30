@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "session": 9,
+  "module": "coverage",
+  "title": "Shipping cost",
+  "brief": "cost(weight, express): weight under 1 raises ValueError; up to 2 costs 4, up to 10 costs 9, heavier costs 20. Express doubles the cost.",
+  "signature": "cost(weight: int, express: bool) -> int",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

@@ -14,16 +14,50 @@ PRACTICE = load_exercises(CONTENT)
 UNSEEN = load_evaluations(CONTENT)
 
 
-def test_every_module_has_the_agreed_shape():
-    assert len(MODULES) == 6
-    for slug, module in MODULES.items():
+def test_every_session_has_something_to_do():
+    assert {m.session for m in MODULES.values()} == set(range(1, 31))
+    assert [m.session for m in MODULES.values()] == sorted(m.session for m in MODULES.values())
+
+
+def _questions_are_sound(module):
+    questions = [*module.quiz, *module.exam]
+    assert len({q.question for q in questions}) == len(questions), "an evaluation must not repeat a practice question"
+    assert all(len(set(q.options)) == 4 and q.answer in range(4) for q in questions)
+    assert len({q.answer for q in questions}) > 1
+
+
+def test_every_browser_module_has_the_agreed_shape():
+    browser = [m for m in MODULES.values() if not m.labs]
+    assert len(browser) == 13
+    for module in browser:
         assert len(module.concepts) >= 3 and len(module.examples) >= 3
-        assert len(module.quiz) == 7 and sum(e.module == slug for e in PRACTICE.values()) == 3
-        assert len(module.exam) == 8 and sum(e.module == slug for e in UNSEEN.values()) == 2
-        questions = [*module.quiz, *module.exam]
-        assert len({q.question for q in questions}) == 15, "an evaluation must not repeat a practice question"
-        assert all(len(set(q.options)) == 4 and q.answer in range(4) for q in questions)
-        assert len({q.answer for q in questions}) > 1
+        assert len(module.quiz) == 7 and sum(e.module == module.slug for e in PRACTICE.values()) == 3
+        assert len(module.exam) == 8 and sum(e.module == module.slug for e in UNSEEN.values()) == 2
+        _questions_are_sound(module)
+
+
+def test_every_laptop_module_has_labs_and_either_a_full_quiz_or_none():
+    laptop = [m for m in MODULES.values() if m.labs]
+    assert len(laptop) == 19
+    for module in laptop:
+        assert len(module.concepts) >= 3 and not module.examples
+        assert all(lab.title and lab.goal and len(lab.steps) >= 3 and lab.check for lab in module.labs)
+        assert not any(e.module == module.slug for e in [*PRACTICE.values(), *UNSEEN.values()])
+        assert (len(module.quiz), len(module.exam)) in ((7, 10), (0, 0))
+        if module.quiz:
+            _questions_are_sound(module)
+
+
+def test_a_laptop_module_shows_its_labs_without_an_editor(owner, client):
+    sign_in(client, "l01", add_user(owner, "l01"))
+    with owner.begin() as conn:
+        conn.execute(text("INSERT INTO releases (session) VALUES (10)"))
+    module = next(m for m in MODULES.values() if m.session == 10)
+    learn = client.get(f"/modules/{module.slug}/learn").text
+    assert "Step 1 of 4" in learn
+    lab = client.get(f"/modules/{module.slug}/practise?step=1").text
+    assert module.labs[0].title in lab and "Open the task" not in lab
+    assert module.title in client.get("/").text
 
 
 @pytest.mark.parametrize("slug", sorted(MODULES))

@@ -1,0 +1,31 @@
+{
+  "order": 2,
+  "session": 20,
+  "module": "reliable-tests",
+  "title": "Test with a controlled dice",
+  "brief": "turn(dice) calls dice.randint(1, 6) once. A 6 returns \"again\", a 1 returns \"skip\", anything else \"move N\" with the number.",
+  "signature": "turn(dice) -> str",
+  "hint": "Pass a stand-in that returns the number you want, and check what it was asked.",
+  "bug_notes": [
+    {
+      "clue": "What numbers was the dice asked for?",
+      "explanation": "Check the arguments, not only the result."
+    },
+    {
+      "clue": "What does a five do?",
+      "explanation": "Test the neighbour of the special value."
+    },
+    {
+      "clue": "What does a two do?",
+      "explanation": "Test the neighbour of the special value."
+    },
+    {
+      "clue": "Is the right distance reported?",
+      "explanation": "Use more than one ordinary number."
+    },
+    {
+      "clue": "How many times is the dice thrown?",
+      "explanation": "A stand-in can count its calls."
+    }
+  ]
+}

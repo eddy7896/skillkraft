@@ -1,0 +1,7 @@
+from html import escape
+
+
+def render(name, text):
+    if not text.strip():
+        raise ValueError("empty comment")
+    return f"<li><b>{name}</b>: {escape(text)}</li>"

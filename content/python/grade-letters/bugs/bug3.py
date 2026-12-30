@@ -1,0 +1,10 @@
+def grade(score):
+    if score < 0 or score > 100:
+        raise ValueError("bad score")
+    if score >= 80:
+        return "A"
+    if score >= 65:
+        return "B"
+    if score >= 49:
+        return "C"
+    return "F"

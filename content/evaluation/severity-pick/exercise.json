@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "session": 8,
+  "module": "test-documents",
+  "title": "Pick a severity",
+  "brief": "severity(crashes, data_lost, workaround) returns \"critical\" if it crashes or loses data, otherwise \"minor\" if there is a workaround, otherwise \"major\".",
+  "signature": "severity(crashes: bool, data_lost: bool, workaround: bool) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

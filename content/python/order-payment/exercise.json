@@ -1,0 +1,31 @@
+{
+  "order": 2,
+  "session": 6,
+  "module": "test-doubles",
+  "title": "Paying for an order",
+  "brief": "checkout(amount, bank) returns \"nothing to pay\" for an amount of 0 or less, without calling the bank. Otherwise it calls bank.pay(amount) once and returns \"paid\" if that is true, else \"declined\".",
+  "signature": "checkout(amount: int, bank) -> str",
+  "hint": "Use Mock. Check the result, the amount the bank received, how often it was called, and that it is not called for nothing.",
+  "bug_notes": [
+    {
+      "clue": "What is paid for an empty order?",
+      "explanation": "Zero must not reach the bank."
+    },
+    {
+      "clue": "Can the smallest possible amount be paid?",
+      "explanation": "Test the first value above the edge."
+    },
+    {
+      "clue": "Is the bank asked for the right amount?",
+      "explanation": "The return value can look right while the message is wrong. Check the arguments."
+    },
+    {
+      "clue": "What happens when the bank says no?",
+      "explanation": "Stub the refusal too."
+    },
+    {
+      "clue": "How many times is the customer charged?",
+      "explanation": "A double that counts calls catches double charging."
+    }
+  ]
+}

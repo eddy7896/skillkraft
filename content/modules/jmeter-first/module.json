@@ -1,0 +1,252 @@
+{
+  "order": 121,
+  "session": 21,
+  "title": "Performance ideas and a first JMeter plan",
+  "concepts": [
+    {
+      "title": "What is measured",
+      "text": "Response time, throughput (requests a second), error rate, and resources on the server."
+    },
+    {
+      "title": "Kinds of test",
+      "text": "Load: expected traffic. Stress: beyond it until it breaks. Spike: a sudden jump. Soak: a long steady run."
+    },
+    {
+      "title": "A test plan in JMeter",
+      "text": "A Thread Group sets how many users, how fast they start and how often they repeat. Samplers send requests. Listeners show results."
+    },
+    {
+      "title": "Percentiles",
+      "text": "The 95th percentile is the time within which 95 percent of requests finished. It shows what slow users feel; an average hides it."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "First plan",
+      "goal": "Ten users call the health check.",
+      "steps": [
+        "Load test only the app on your own laptop, never a shared or public server.",
+        "Install Java and JMeter. Start SkillKraft Drive.",
+        "Add a Thread Group: 10 threads, ramp-up 5 seconds, loop 5.",
+        "Add an HTTP Request: localhost, port 8000, GET /api/health.",
+        "Add listeners View Results Tree and Aggregate Report, then run."
+      ],
+      "check": "The Aggregate Report with 50 samples and 0 percent errors.",
+      "code": ""
+    },
+    {
+      "title": "Watch it slow down",
+      "goal": "Find where time goes.",
+      "steps": [
+        "Point the request at /api/slow?ms=300.",
+        "Run with 1, 10 and 50 threads.",
+        "Note average, 95th percentile and throughput for each."
+      ],
+      "check": "A table of the three runs with one sentence on what changed.",
+      "code": ""
+    },
+    {
+      "title": "Name the test",
+      "goal": "Match test types to needs.",
+      "steps": [
+        "For a ticket sale, an exam platform and a night-long sensor feed, choose load, stress, spike or soak.",
+        "Give one measurable pass condition for each.",
+        "Say what you would measure on the server while it runs."
+      ],
+      "check": "Your three choices and conditions.",
+      "code": ""
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which sets the number of virtual users?",
+      "options": [
+        "The assertion",
+        "The listener",
+        "The Thread Group",
+        "The CSV file name"
+      ],
+      "answer": 2,
+      "explanation": "Threads are users."
+    },
+    {
+      "question": "Ramp-up of 10 seconds for 20 threads means",
+      "options": [
+        "Each request takes 10 seconds",
+        "Users start gradually over 10 seconds",
+        "Only 10 users start",
+        "The test lasts 10 seconds"
+      ],
+      "answer": 1,
+      "explanation": "It spreads the starts."
+    },
+    {
+      "question": "Throughput is",
+      "options": [
+        "The number of errors",
+        "The slowest request",
+        "The size of the script",
+        "Requests handled per unit of time"
+      ],
+      "answer": 3,
+      "explanation": "Rate of work."
+    },
+    {
+      "question": "A spike test applies",
+      "options": [
+        "No traffic",
+        "Only bad passwords",
+        "One user for a week",
+        "A sudden jump in traffic"
+      ],
+      "answer": 3,
+      "explanation": "Sudden change."
+    },
+    {
+      "question": "95th percentile of 800 ms means",
+      "options": [
+        "95 percent finished within 800 ms",
+        "The average is 800 ms",
+        "95 requests failed",
+        "The fastest took 800 ms"
+      ],
+      "answer": 0,
+      "explanation": "A distribution measure."
+    },
+    {
+      "question": "Who may you load test without asking?",
+      "options": [
+        "A company's live shop",
+        "Any public website",
+        "Your school's server",
+        "Only your own local copy"
+      ],
+      "answer": 3,
+      "explanation": "Load can harm others."
+    },
+    {
+      "question": "A sampler",
+      "options": [
+        "Creates users on the server",
+        "Sends a request",
+        "Draws the report",
+        "Stops the test"
+      ],
+      "answer": 1,
+      "explanation": "Samplers do the work."
+    }
+  ],
+  "exam": [
+    {
+      "question": "A soak test looks for",
+      "options": [
+        "Spelling mistakes",
+        "Problems that grow over a long run",
+        "The layout on phones",
+        "A single wrong status only"
+      ],
+      "answer": 1,
+      "explanation": "Leaks and slow decline."
+    },
+    {
+      "question": "A stress test",
+      "options": [
+        "Uses exactly one request",
+        "Checks colours",
+        "Pushes beyond expected load",
+        "Runs without a server"
+      ],
+      "answer": 2,
+      "explanation": "Find the limit."
+    },
+    {
+      "question": "Loop count 5 with 10 threads gives how many samples per request?",
+      "options": [
+        "50",
+        "5",
+        "15",
+        "10"
+      ],
+      "answer": 0,
+      "explanation": "Threads times loops."
+    },
+    {
+      "question": "An average of 200 ms with a 95th percentile of 3 s suggests",
+      "options": [
+        "The test did not run",
+        "There are no errors",
+        "Everyone waits 200 ms",
+        "Some users wait much longer than most"
+      ],
+      "answer": 3,
+      "explanation": "Averages hide the tail."
+    },
+    {
+      "question": "A listener is used to",
+      "options": [
+        "Collect and show results",
+        "Send requests",
+        "Set user numbers",
+        "Start the server"
+      ],
+      "answer": 0,
+      "explanation": "Results display."
+    },
+    {
+      "question": "Error rate means",
+      "options": [
+        "Number of threads",
+        "The share of requests that failed",
+        "Time to start",
+        "CSV rows"
+      ],
+      "answer": 1,
+      "explanation": "Failures over total."
+    },
+    {
+      "question": "Which is a measurable pass condition?",
+      "options": [
+        "95th percentile under 1 s at 30 users",
+        "Users are happy",
+        "The site feels quick",
+        "It is fine"
+      ],
+      "answer": 0,
+      "explanation": "Numbers and load."
+    },
+    {
+      "question": "JMeter itself needs",
+      "options": [
+        "Java",
+        "A GPU",
+        "An Android phone",
+        "Postman"
+      ],
+      "answer": 0,
+      "explanation": "It is a Java program."
+    },
+    {
+      "question": "Response time grows as users increase while throughput stops rising. This suggests",
+      "options": [
+        "The network is off",
+        "The test is too short to say anything ever",
+        "Too few assertions",
+        "The server has reached its limit"
+      ],
+      "answer": 3,
+      "explanation": "Saturation."
+    },
+    {
+      "question": "Before a load test you agree",
+      "options": [
+        "The font",
+        "The team lunch",
+        "Nothing",
+        "The target, the load and the pass conditions"
+      ],
+      "answer": 3,
+      "explanation": "Otherwise results mean little."
+    }
+  ]
+}

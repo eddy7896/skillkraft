@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 7,
+  "module": "tdd",
+  "title": "Parking fee",
+  "brief": "fee(hours): the first hour is free, each further hour costs 3, and the fee is never more than 20. Negative hours raise ValueError.",
+  "signature": "fee(hours: int) -> int",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

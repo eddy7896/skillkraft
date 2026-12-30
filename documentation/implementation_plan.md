@@ -16,6 +16,7 @@ Releases target sessions; dates depend on the session calendar (open question).
 | P2-1 | JavaScript runner and exercises | M | E-SCR-1 | P1-3 | todo |
 | P2-2 | Admin session release and progress view | M | role tests | P1-1 | done |
 | P2-3 | Learner screens: dashboard, one step per page, coding workspace | M | product tests | P2-2 | done |
+| P2-4 | Course content for 30 sessions and the Drive practice app | L | product tests | P2-3 | done |
 | P3-1 | File drive and HR practice apps (API) | L | app tests | P2-1 | todo |
 | P3-2 | Postman upload and Newman scoring | M | reference collection scores full | P3-1 | todo |
 | P4-1 | AI platform practice app (web) | L | app tests | P3-1 | todo |

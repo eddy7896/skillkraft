@@ -57,6 +57,17 @@ class Question:
 
 
 @dataclass(frozen=True)
+class Lab:
+    """A guided task done with tools on the learner's laptop. The trainer checks it."""
+
+    title: str
+    goal: str
+    steps: tuple[str, ...]
+    check: str
+    code: str = ""
+
+
+@dataclass(frozen=True)
 class Module:
     slug: str
     order: int
@@ -66,6 +77,7 @@ class Module:
     examples: tuple[Example, ...]
     quiz: tuple[Question, ...]
     exam: tuple[Question, ...]
+    labs: tuple[Lab, ...] = ()
 
 
 def _question(data: dict[str, object]) -> Question:
@@ -88,11 +100,12 @@ def load_modules(content_dir: Path) -> dict[str, Module]:
                 examples=tuple(Example(**e) for e in data["examples"]),
                 quiz=tuple(_question(q) for q in data["quiz"]),
                 exam=tuple(_question(q) for q in data["exam"]),
+                labs=tuple(Lab(**{**lab, "steps": tuple(lab["steps"])}) for lab in data.get("labs", ())),
             )
         )
     if not found:
         raise RuntimeError(f"no modules under {content_dir}")
-    return {m.slug: m for m in sorted(found, key=lambda m: m.order)}
+    return {m.slug: m for m in sorted(found, key=lambda m: (m.session, m.order))}
 
 
 def _load(folder: Path) -> Exercise:
