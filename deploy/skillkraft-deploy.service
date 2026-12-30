@@ -5,6 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-# Optional settings, such as DEPLOY_QUIET=17:00-21:00
+# APP_DIR, COMPOSE_OVERRIDE, DEPLOY_SERVICES, DEPLOY_QUIET, BACKUP_DIR
 EnvironmentFile=-/etc/skillkraft/deploy.env
-ExecStart=/bin/sh /opt/skillkraft/deploy/auto-deploy.sh
+# A copy installed outside the checkout, so a new commit does not change what runs as root.
+ExecStart=/bin/sh /usr/local/sbin/skillkraft-deploy

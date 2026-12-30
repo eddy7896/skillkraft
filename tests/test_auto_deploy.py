@@ -92,3 +92,9 @@ def test_the_database_is_backed_up_before_a_build(server):
     assert server.run(DB_UP="db", BACKUP_DIR="/somewhere").returncode == 0
     lines = server.log.read_text().splitlines()
     assert lines.index("backup /somewhere") < next(i for i, line in enumerate(lines) if "up -d --build" in line)
+
+
+def test_a_server_override_and_a_list_of_services_are_respected(server):
+    assert server.run(COMPOSE_OVERRIDE="/ops/local.yml", DEPLOY_SERVICES="web").returncode == 0
+    build = next(line for line in server.log.read_text().splitlines() if "up -d --build" in line)
+    assert "-f deploy/compose.yml -f /ops/local.yml" in build and build.endswith("up -d --build web")
