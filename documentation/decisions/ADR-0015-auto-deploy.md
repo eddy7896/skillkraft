@@ -29,4 +29,4 @@ The platform runs on one VPS. The owner releases by merging into `main`.
 | Builds once per commit, holds when told, backs up first | `tests/test_auto_deploy.py` |
 
 ## Status of the work
-Installed on the VPS, which builds the web app only (`DEPLOY_SERVICES=web`) until the runners have a safe Docker to use. It has not yet built a new commit there.
+Installed on the VPS for the web app and runners. The Python runner there uses a rootless Docker of its own, set up by `deploy/setup-rootless-docker.sh`: sandbox limits and the missing network were checked. It has not yet built a new commit there, and a restart of the server has not been tried.
