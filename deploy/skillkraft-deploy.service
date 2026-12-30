@@ -1,0 +1,11 @@
+[Unit]
+Description=Build SkillKraft when main has a new commit
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# APP_DIR, COMPOSE_OVERRIDE, DEPLOY_SERVICES, DEPLOY_QUIET, BACKUP_DIR
+EnvironmentFile=-/etc/skillkraft/deploy.env
+# A copy installed outside the checkout, so a new commit does not change what runs as root.
+ExecStart=/bin/sh /usr/local/sbin/skillkraft-deploy

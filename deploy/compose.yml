@@ -45,8 +45,12 @@ services:
       DATABASE_URL: postgresql+psycopg://skillkraft_runner:${RUNNER_DB_PASSWORD:?}@db:5432/skillkraft
       RUN_CAP: ${RUN_CAP:-2}
     volumes:
-      # On the server this must be the socket of a rootless Docker used by nothing else (ADR-0003).
-      - ${RUNNER_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
+      # On the server this is the socket of a rootless Docker used by nothing else (ADR-0003),
+      # set by deploy/setup-rootless-docker.sh. A missing socket must not be replaced by an empty folder.
+      - type: bind
+        source: ${RUNNER_DOCKER_SOCK:-/var/run/docker.sock}
+        target: /var/run/docker.sock
+        bind: { create_host_path: false }
     depends_on:
       setup: { condition: service_completed_successfully }
       sandbox-image: { condition: service_completed_successfully }
@@ -74,7 +78,11 @@ services:
       DATABASE_URL: postgresql+psycopg://skillkraft_runner:${RUNNER_DB_PASSWORD:?}@db:5432/skillkraft
       RUNNER_KIND: newman
       RUN_CAP: ${NEWMAN_CAP:-1}
-    volumes: [ "${RUNNER_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock" ]
+    volumes:
+      - type: bind
+        source: ${RUNNER_DOCKER_SOCK:-/var/run/docker.sock}
+        target: /var/run/docker.sock
+        bind: { create_host_path: false }
     depends_on:
       setup: { condition: service_completed_successfully }
       newman-image: { condition: service_completed_successfully }
