@@ -9,7 +9,31 @@
     },
     {
       "title": "Two-value testing",
-      "text": "Test the value on the edge and the nearest value on the other side of it."
+      "text": "Test the value on the edge and the nearest value on the other side of it.",
+      "picture": {
+        "kind": "line",
+        "title": "Adults are 18 or over: slide across the edge",
+        "unit": "years old",
+        "min": 0,
+        "max": 40,
+        "start": 15,
+        "zones": [
+          {
+            "from": 0,
+            "to": 17,
+            "name": "Not an adult",
+            "ok": false,
+            "detail": "17 is the last value on this side. Test it."
+          },
+          {
+            "from": 18,
+            "to": 40,
+            "name": "Adult",
+            "ok": true,
+            "detail": "18 is the first value on this side. Test it too."
+          }
+        ]
+      }
     },
     {
       "title": "Words that matter",
@@ -25,19 +49,52 @@
       "title": "One edge",
       "note": "Change >= to > in the code, run again and see which test catches it.",
       "source": "def is_adult(age):\n    return age >= 18\n",
-      "test": "from solution import is_adult\n\n\ndef test_on_the_edge():\n    assert is_adult(18) is True\n\n\ndef test_just_below():\n    assert is_adult(17) is False\n"
+      "test": "from solution import is_adult\n\n\ndef test_on_the_edge():\n    assert is_adult(18) is True\n\n\ndef test_just_below():\n    assert is_adult(17) is False\n",
+      "source_notes": [
+        "Define a function that takes an age.",
+        ">= means 'greater than or equal to'. 18 or more gives True."
+      ],
+      "test_notes": [
+        "Bring is_adult in from solution.py, so the test can use it.",
+        "Test the value exactly on the edge.",
+        "18 must count as an adult.",
+        "Test the nearest value on the other side.",
+        "17 must not count."
+      ]
     },
     {
       "title": "Both ends of a range",
       "note": "Four values cover two edges.",
       "source": "def valid_seat(number):\n    return 1 <= number <= 30\n",
-      "test": "import pytest\nfrom solution import valid_seat\n\n\n@pytest.mark.parametrize(\"number,expected\", [(0, False), (1, True), (30, True), (31, False)])\ndef test_edges(number, expected):\n    assert valid_seat(number) is expected\n"
+      "test": "import pytest\nfrom solution import valid_seat\n\n\n@pytest.mark.parametrize(\"number,expected\", [(0, False), (1, True), (30, True), (31, False)])\ndef test_edges(number, expected):\n    assert valid_seat(number) is expected\n",
+      "source_notes": [
+        "Define a function that takes a seat number.",
+        "True only when the number is at least 1 and at most 30."
+      ],
+      "test_notes": [
+        "Bring in pytest, the tool that runs the tests.",
+        "Bring valid_seat in from solution.py, so the test can use it.",
+        "Run the test four times. Each pair is a seat number and the expected answer: both edges and the value just outside each.",
+        "A test that receives one pair each time.",
+        "The answer from the code must match the expected one."
+      ]
     },
     {
       "title": "Length limits",
       "note": "Boundaries apply to lengths and counts too.",
       "source": "def fits(message):\n    return len(message) <= 10\n",
-      "test": "from solution import fits\n\n\ndef test_ten_fits():\n    assert fits(\"a\" * 10)\n\n\ndef test_eleven_does_not():\n    assert not fits(\"a\" * 11)\n"
+      "test": "from solution import fits\n\n\ndef test_ten_fits():\n    assert fits(\"a\" * 10)\n\n\ndef test_eleven_does_not():\n    assert not fits(\"a\" * 11)\n",
+      "source_notes": [
+        "Define a function that takes a message.",
+        "True when the message has 10 characters or fewer."
+      ],
+      "test_notes": [
+        "Bring fits in from solution.py, so the test can use it.",
+        "Test the longest message that is allowed.",
+        "\"a\" * 10 makes ten letters. They must fit.",
+        "Test one character too long.",
+        "Eleven letters must not fit: assert not expects False."
+      ]
     }
   ],
   "quiz": [

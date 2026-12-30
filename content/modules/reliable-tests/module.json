@@ -9,7 +9,49 @@
     },
     {
       "title": "Flaky tests",
-      "text": "A flaky test passes and fails without any change. Common causes: the real clock, random numbers, shared data, order of tests, and waiting a fixed time."
+      "text": "A flaky test passes and fails without any change. Common causes: the real clock, random numbers, shared data, order of tests, and waiting a fixed time.",
+      "picture": {
+        "kind": "table",
+        "title": "Will this test give the same answer every time?",
+        "conditions": [
+          "It reads the real clock",
+          "It shares data with other tests"
+        ],
+        "rules": [
+          {
+            "when": [
+              true,
+              true
+            ],
+            "then": "Very flaky",
+            "why": "It changes with the time of day and with test order."
+          },
+          {
+            "when": [
+              true,
+              false
+            ],
+            "then": "Flaky",
+            "why": "Pass the time in instead."
+          },
+          {
+            "when": [
+              false,
+              true
+            ],
+            "then": "Flaky",
+            "why": "Give each test its own data."
+          },
+          {
+            "when": [
+              false,
+              false
+            ],
+            "then": "Steady",
+            "why": "Same input, same result."
+          }
+        ]
+      }
     },
     {
       "title": "Make tests deterministic",
@@ -25,19 +67,51 @@
       "title": "Control the clock",
       "note": "The hour is passed in, so the result is the same at any time of day.",
       "source": "def greeting(hour):\n    return \"Good morning\" if hour < 12 else \"Hello\"\n",
-      "test": "from solution import greeting\n\n\ndef test_morning():\n    assert greeting(9) == \"Good morning\"\n\n\ndef test_noon():\n    assert greeting(12) == \"Hello\"\n"
+      "test": "from solution import greeting\n\n\ndef test_morning():\n    assert greeting(9) == \"Good morning\"\n\n\ndef test_noon():\n    assert greeting(12) == \"Hello\"\n",
+      "source_notes": [
+        "Define a function that takes the hour as an input instead of reading the clock.",
+        "Before 12 say Good morning, otherwise Hello."
+      ],
+      "test_notes": [
+        "Bring greeting in from solution.py, so the test can use it.",
+        "A morning test.",
+        "9 o'clock gives Good morning, whatever time it really is.",
+        "The edge test.",
+        "12 is no longer morning."
+      ]
     },
     {
       "title": "Control randomness",
       "note": "A Random with a seed, or a stand-in, makes the choice predictable.",
       "source": "def pick(names, rng):\n    return rng.choice(names)\n",
-      "test": "from solution import pick\n\n\nclass First:\n    def choice(self, items):\n        return items[0]\n\n\ndef test_pick():\n    assert pick([\"a\", \"b\"], First()) == \"a\"\n"
+      "test": "from solution import pick\n\n\nclass First:\n    def choice(self, items):\n        return items[0]\n\n\ndef test_pick():\n    assert pick([\"a\", \"b\"], First()) == \"a\"\n",
+      "source_notes": [
+        "Define a function that takes the names and a source of randomness.",
+        "Let that source choose one name."
+      ],
+      "test_notes": [
+        "Bring pick in from solution.py, so the test can use it.",
+        "A stand-in for the random source.",
+        "It has the same choice method.",
+        "It always picks the first item, so the result is predictable.",
+        "The test.",
+        "With the stand-in, the answer must be a."
+      ]
     },
     {
       "title": "A surviving mutant",
       "note": "Change >= to > in the code and run again. The test still passes: add the case that catches it.",
       "source": "def passed(mark):\n    return mark >= 50\n",
-      "test": "from solution import passed\n\n\ndef test_high_and_low():\n    assert passed(80) and not passed(20)\n"
+      "test": "from solution import passed\n\n\ndef test_high_and_low():\n    assert passed(80) and not passed(20)\n",
+      "source_notes": [
+        "Define a function that takes a mark.",
+        "50 or more is a pass."
+      ],
+      "test_notes": [
+        "Bring passed in from solution.py, so the test can use it.",
+        "Tests only marks far from 50.",
+        "Both checks pass, yet changing >= to > would go unnoticed."
+      ]
     }
   ],
   "quiz": [

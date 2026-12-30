@@ -9,7 +9,29 @@
     },
     {
       "title": "Breadth before depth",
-      "text": "Cover every requirement once, then add error cases."
+      "text": "Cover every requirement once, then add error cases.",
+      "picture": {
+        "kind": "steps",
+        "title": "Spending your time",
+        "steps": [
+          {
+            "name": "Read",
+            "detail": "First 5 minutes: list what must be tested."
+          },
+          {
+            "name": "Cover",
+            "detail": "One check for every requirement."
+          },
+          {
+            "name": "Deepen",
+            "detail": "Add the refusals and edge cases."
+          },
+          {
+            "name": "Run clean",
+            "detail": "Run it all from the start before handing in."
+          }
+        ]
+      }
     },
     {
       "title": "Hand in something that runs",

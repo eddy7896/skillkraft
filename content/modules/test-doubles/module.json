@@ -5,7 +5,25 @@
   "concepts": [
     {
       "title": "Why stand-ins are needed",
-      "text": "Some code talks to things a test cannot control: a clock, a payment service, an email server. A test double is a stand-in you pass in place of the real thing, so the test is fast, repeatable and harmless."
+      "text": "Some code talks to things a test cannot control: a clock, a payment service, an email server. A test double is a stand-in you pass in place of the real thing, so the test is fast, repeatable and harmless.",
+      "picture": {
+        "kind": "steps",
+        "title": "Swapping in a stand-in",
+        "steps": [
+          {
+            "name": "The real thing",
+            "detail": "advice() asks a weather service. You cannot make it cold when you want."
+          },
+          {
+            "name": "The stand-in",
+            "detail": "A small class with the same method that always says 3 degrees."
+          },
+          {
+            "name": "The test",
+            "detail": "Pass the stand-in to advice() and check for coat. Fast and the same every time."
+          }
+        ]
+      }
     },
     {
       "title": "Stubs and fakes",
@@ -25,19 +43,62 @@
       "title": "A stub",
       "note": "The stub always returns the same temperature, so the result never changes with the weather.",
       "source": "def advice(weather):\n    return \"coat\" if weather.temperature() < 10 else \"no coat\"\n",
-      "test": "from solution import advice\n\n\nclass Cold:\n    def temperature(self):\n        return 3\n\n\ndef test_cold_day():\n    assert advice(Cold()) == \"coat\"\n"
+      "test": "from solution import advice\n\n\nclass Cold:\n    def temperature(self):\n        return 3\n\n\ndef test_cold_day():\n    assert advice(Cold()) == \"coat\"\n",
+      "source_notes": [
+        "Define a function that takes something that can report the weather.",
+        "Below 10 degrees say coat, otherwise no coat."
+      ],
+      "test_notes": [
+        "Bring advice in from solution.py, so the test can use it.",
+        "A stub: a pretend weather service.",
+        "It has the same method the code calls.",
+        "It always answers 3 degrees.",
+        "The test.",
+        "Pass the stub in place of the real service. 3 is cold, so the advice is coat."
+      ]
     },
     {
       "title": "A spy made by hand",
       "note": "The spy keeps each message in a list. Change the expected list to see the difference pytest shows.",
       "source": "def welcome(name, mailer):\n    mailer.send(f\"Welcome, {name}\")\n",
-      "test": "from solution import welcome\n\n\nclass SpyMailer:\n    def __init__(self):\n        self.sent = []\n\n    def send(self, text):\n        self.sent.append(text)\n\n\ndef test_sends_one_message():\n    mailer = SpyMailer()\n    welcome(\"Sam\", mailer)\n    assert mailer.sent == [\"Welcome, Sam\"]\n"
+      "test": "from solution import welcome\n\n\nclass SpyMailer:\n    def __init__(self):\n        self.sent = []\n\n    def send(self, text):\n        self.sent.append(text)\n\n\ndef test_sends_one_message():\n    mailer = SpyMailer()\n    welcome(\"Sam\", mailer)\n    assert mailer.sent == [\"Welcome, Sam\"]\n",
+      "source_notes": [
+        "Define a function that takes a name and something that sends mail.",
+        "f\"...\" puts the name into the message, then it is sent."
+      ],
+      "test_notes": [
+        "Bring welcome in from solution.py, so the test can use it.",
+        "A spy: a pretend mailer that remembers what it was asked to send.",
+        "Runs when the spy is made.",
+        "Start with an empty list of sent messages.",
+        "The same method the real mailer has.",
+        "Instead of sending, write the message down.",
+        "The test.",
+        "Make a spy.",
+        "Call the code with the spy in place of a real mailer.",
+        "Check that exactly this one message was sent."
+      ]
     },
     {
       "title": "The same with Mock",
       "note": "Mock stands in for any object and remembers every call.",
       "source": "def charge(amount, bank):\n    if bank.pay(amount):\n        return \"paid\"\n    return \"declined\"\n",
-      "test": "from unittest.mock import Mock\n\nfrom solution import charge\n\n\ndef test_declined():\n    bank = Mock()\n    bank.pay.return_value = False\n    assert charge(20, bank) == \"declined\"\n    bank.pay.assert_called_once_with(20)\n"
+      "test": "from unittest.mock import Mock\n\nfrom solution import charge\n\n\ndef test_declined():\n    bank = Mock()\n    bank.pay.return_value = False\n    assert charge(20, bank) == \"declined\"\n    bank.pay.assert_called_once_with(20)\n",
+      "source_notes": [
+        "Define a function that takes an amount and a bank.",
+        "Ask the bank to pay. Did it say yes?",
+        "Yes: report paid.",
+        "No: report declined."
+      ],
+      "test_notes": [
+        "Bring in Mock, a ready-made stand-in from Python.",
+        "Bring charge in from solution.py, so the test can use it.",
+        "The test.",
+        "Make a pretend bank.",
+        "Tell it to answer False when pay is called.",
+        "The code must report declined.",
+        "Check that pay was called exactly once, with 20."
+      ]
     }
   ],
   "quiz": [

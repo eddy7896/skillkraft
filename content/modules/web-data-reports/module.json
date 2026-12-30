@@ -9,7 +9,29 @@
     },
     {
       "title": "Data outside the code",
-      "text": "A CSV file lets you add cases without editing the test."
+      "text": "A CSV file lets you add cases without editing the test.",
+      "picture": {
+        "kind": "steps",
+        "title": "From a data file to a report",
+        "steps": [
+          {
+            "name": "CSV file",
+            "detail": "Each row is a case: name, password."
+          },
+          {
+            "name": "Test",
+            "detail": "Runs once for each row."
+          },
+          {
+            "name": "Results",
+            "detail": "Each run passes or fails on its own."
+          },
+          {
+            "name": "Report",
+            "detail": "Allure shows them with steps and screenshots."
+          }
+        ]
+      }
     },
     {
       "title": "Reports",
@@ -31,7 +53,14 @@
         "Run pytest -v and read the case names."
       ],
       "check": "At least four passing cases.",
-      "code": "@pytest.mark.parametrize(\"name, password\", [(\"ana\", \"wrong\"), (\"\", \"\"), (\"nobody\", \"ana-pass-1\")])\ndef test_refused(driver, name, password):\n    LoginPage(driver).sign_in(name, password)\n    message = WebDriverWait(driver, 5).until(EC.visibility_of_element_located((By.ID, \"message\")))\n    assert \"wrong\" in message.text"
+      "code": "@pytest.mark.parametrize(\"name, password\", [(\"ana\", \"wrong\"), (\"\", \"\"), (\"nobody\", \"ana-pass-1\")])\ndef test_refused(driver, name, password):\n    LoginPage(driver).sign_in(name, password)\n    message = WebDriverWait(driver, 5).until(EC.visibility_of_element_located((By.ID, \"message\")))\n    assert \"wrong\" in message.text",
+      "code_notes": [
+        "Run the test once for each name and password pair. All of them should be refused.",
+        "A test that receives one pair each time.",
+        "Use the page object to try to sign in.",
+        "Wait up to 5 seconds for the message to appear.",
+        "The message must say something was wrong."
+      ]
     },
     {
       "title": "Data from a file",

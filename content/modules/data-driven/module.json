@@ -9,7 +9,25 @@
     },
     {
       "title": "parametrize",
-      "text": "pytest.mark.parametrize takes the parameter names and a list of rows. Each row runs as its own test."
+      "text": "pytest.mark.parametrize takes the parameter names and a list of rows. Each row runs as its own test.",
+      "picture": {
+        "kind": "steps",
+        "title": "One test, three rows: square(n)",
+        "steps": [
+          {
+            "name": "Row 1: (2, 4)",
+            "detail": "n is 2 and the test expects 4."
+          },
+          {
+            "name": "Row 2: (3, 9)",
+            "detail": "The same test runs again with 3 and expects 9."
+          },
+          {
+            "name": "Row 3: (-4, 16)",
+            "detail": "A negative input: a different kind of value, so it adds something."
+          }
+        ]
+      }
     },
     {
       "title": "Choosing rows",
@@ -25,19 +43,55 @@
       "title": "First table",
       "note": "Add a row for zero.",
       "source": "def square(n):\n    return n * n\n",
-      "test": "import pytest\nfrom solution import square\n\n\n@pytest.mark.parametrize(\"n,expected\", [(2, 4), (3, 9), (-4, 16)])\ndef test_square(n, expected):\n    assert square(n) == expected\n"
+      "test": "import pytest\nfrom solution import square\n\n\n@pytest.mark.parametrize(\"n,expected\", [(2, 4), (3, 9), (-4, 16)])\ndef test_square(n, expected):\n    assert square(n) == expected\n",
+      "source_notes": [
+        "Define a function that takes a number.",
+        "Give back the number multiplied by itself."
+      ],
+      "test_notes": [
+        "Bring in pytest, the tool that runs the tests.",
+        "Bring square in from solution.py, so the test can use it.",
+        "A table of rows: an input n and the expected answer. Each row is a separate test.",
+        "One test that works for every row.",
+        "The answer must match the row."
+      ]
     },
     {
       "title": "Names for rows",
       "note": "ids make a failure easier to read.",
       "source": "def initial(word):\n    return word[:1].upper()\n",
-      "test": "import pytest\nfrom solution import initial\n\n\n@pytest.mark.parametrize(\"word,expected\", [(\"ada\", \"A\"), (\"Bo\", \"B\"), (\"\", \"\")], ids=[\"lower\", \"already capital\", \"empty\"])\ndef test_initial(word, expected):\n    assert initial(word) == expected\n"
+      "test": "import pytest\nfrom solution import initial\n\n\n@pytest.mark.parametrize(\"word,expected\", [(\"ada\", \"A\"), (\"Bo\", \"B\"), (\"\", \"\")], ids=[\"lower\", \"already capital\", \"empty\"])\ndef test_initial(word, expected):\n    assert initial(word) == expected\n",
+      "source_notes": [
+        "Define a function that takes a word.",
+        "word[:1] takes the first letter (nothing if the word is empty), then makes it a capital."
+      ],
+      "test_notes": [
+        "Bring in pytest, the tool that runs the tests.",
+        "Bring initial in from solution.py, so the test can use it.",
+        "Three rows, each with a name in ids, so a failure says which case broke.",
+        "One test for all three rows.",
+        "The first letter must match the row."
+      ]
     },
     {
       "title": "A table of errors",
       "note": "Refused inputs can be a table too.",
       "source": "def half(n):\n    if n % 2:\n        raise ValueError(\"odd number\")\n    return n // 2\n",
-      "test": "import pytest\nfrom solution import half\n\n\n@pytest.mark.parametrize(\"n\", [1, 3, -5])\ndef test_odd_is_refused(n):\n    with pytest.raises(ValueError):\n        half(n)\n"
+      "test": "import pytest\nfrom solution import half\n\n\n@pytest.mark.parametrize(\"n\", [1, 3, -5])\ndef test_odd_is_refused(n):\n    with pytest.raises(ValueError):\n        half(n)\n",
+      "source_notes": [
+        "Define a function that halves a number.",
+        "n % 2 is the remainder after dividing by 2. It is not 0 for odd numbers.",
+        "Odd numbers are refused with an error.",
+        "// divides and keeps a whole number."
+      ],
+      "test_notes": [
+        "Bring in pytest, the tool that runs the tests.",
+        "Bring half in from solution.py, so the test can use it.",
+        "Three odd numbers, including a negative one.",
+        "A test that receives each of them.",
+        "Say that the next line must raise a ValueError.",
+        "Halving an odd number should be refused."
+      ]
     }
   ],
   "quiz": [

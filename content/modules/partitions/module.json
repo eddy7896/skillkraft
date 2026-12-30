@@ -5,7 +5,38 @@
   "concepts": [
     {
       "title": "The idea",
-      "text": "Inputs that the program treats the same way form a group, called a partition. One value from a group stands for the whole group."
+      "text": "Inputs that the program treats the same way form a group, called a partition. One value from a group stands for the whole group.",
+      "picture": {
+        "kind": "line",
+        "title": "Booking 1 to 6 seats: slide to try a number",
+        "unit": "seats",
+        "min": -3,
+        "max": 10,
+        "start": 3,
+        "zones": [
+          {
+            "from": -3,
+            "to": 0,
+            "name": "Too few",
+            "ok": false,
+            "detail": "Refused. Every number here is treated the same way, so one of them is enough to test."
+          },
+          {
+            "from": 1,
+            "to": 6,
+            "name": "Accepted",
+            "ok": true,
+            "detail": "Accepted. Testing 3 tells you about the whole group."
+          },
+          {
+            "from": 7,
+            "to": 10,
+            "name": "Too many",
+            "ok": false,
+            "detail": "Refused. This is a second invalid group and needs its own test."
+          }
+        ]
+      }
     },
     {
       "title": "Valid and invalid",
@@ -25,19 +56,62 @@
       "title": "Three groups",
       "note": "Below the range, inside it and above it. One value each.",
       "source": "def seats(count):\n    if count < 1 or count > 6:\n        raise ValueError(\"1 to 6 seats\")\n    return count * 4\n",
-      "test": "import pytest\nfrom solution import seats\n\n\ndef test_accepted():\n    assert seats(3) == 12\n\n\n@pytest.mark.parametrize(\"count\", [-2, 20])\ndef test_refused(count):\n    with pytest.raises(ValueError):\n        seats(count)\n"
+      "test": "import pytest\nfrom solution import seats\n\n\ndef test_accepted():\n    assert seats(3) == 12\n\n\n@pytest.mark.parametrize(\"count\", [-2, 20])\ndef test_refused(count):\n    with pytest.raises(ValueError):\n        seats(count)\n",
+      "source_notes": [
+        "Define a function that takes how many seats you want.",
+        "Is the count below 1 or above 6?",
+        "If so, refuse it: raise stops the function with an error.",
+        "Otherwise each seat costs 4, so give back the total."
+      ],
+      "test_notes": [
+        "Bring in pytest, the tool that runs the tests.",
+        "Bring seats in from solution.py, so the test can use it.",
+        "A test for a value that should be accepted.",
+        "3 is in the valid group, so the price is 3 times 4.",
+        "Run the next test once for each value in the list: one below the range and one above it.",
+        "A test that receives each of those values as count.",
+        "Say that the next line must raise a ValueError. The test fails if it does not.",
+        "Ask for that many seats. This should be refused."
+      ]
     },
     {
       "title": "Groups by type",
       "note": "Each kind of customer is a partition.",
       "source": "def badge(kind):\n    badges = {\"member\": \"M\", \"guest\": \"G\"}\n    return badges.get(kind, \"?\")\n",
-      "test": "from solution import badge\n\n\ndef test_member():\n    assert badge(\"member\") == \"M\"\n\n\ndef test_guest():\n    assert badge(\"guest\") == \"G\"\n\n\ndef test_unknown():\n    assert badge(\"robot\") == \"?\"\n"
+      "test": "from solution import badge\n\n\ndef test_member():\n    assert badge(\"member\") == \"M\"\n\n\ndef test_guest():\n    assert badge(\"guest\") == \"G\"\n\n\ndef test_unknown():\n    assert badge(\"robot\") == \"?\"\n",
+      "source_notes": [
+        "Define a function that takes a kind of person.",
+        "A dictionary: each kind on the left has a badge letter on the right.",
+        "Look the kind up. If it is not there, give back ?."
+      ],
+      "test_notes": [
+        "Bring badge in from solution.py, so the test can use it.",
+        "Test the member group.",
+        "A member gets M.",
+        "Test the guest group.",
+        "A guest gets G.",
+        "Test the group of everything else.",
+        "robot is not in the list, so the answer is ?."
+      ]
     },
     {
       "title": "Text input",
       "note": "Empty text is its own partition. Add a test for only spaces and see what happens.",
       "source": "def greet(name):\n    if name == \"\":\n        return \"Hello, friend\"\n    return \"Hello, \" + name\n",
-      "test": "from solution import greet\n\n\ndef test_name():\n    assert greet(\"Sam\") == \"Hello, Sam\"\n\n\ndef test_empty():\n    assert greet(\"\") == \"Hello, friend\"\n"
+      "test": "from solution import greet\n\n\ndef test_name():\n    assert greet(\"Sam\") == \"Hello, Sam\"\n\n\ndef test_empty():\n    assert greet(\"\") == \"Hello, friend\"\n",
+      "source_notes": [
+        "Define a function that greets a name.",
+        "Is the name empty, with no letters at all?",
+        "If so, greet a friend instead.",
+        "Otherwise join Hello, and the name."
+      ],
+      "test_notes": [
+        "Bring greet in from solution.py, so the test can use it.",
+        "Test the group of ordinary names.",
+        "Sam must be greeted by name.",
+        "Test the special group: empty text.",
+        "Empty text gets the friendly greeting."
+      ]
     }
   ],
   "quiz": [

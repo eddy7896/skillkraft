@@ -3,6 +3,7 @@
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -32,10 +33,16 @@ class Exercise:
     bug_notes: tuple[Note, ...] = ()
 
 
+def explain_lines(code: str, notes: tuple[str, ...]) -> list[tuple[str, str]]:
+    """Pair every non-blank line of code with its note."""
+    return list(zip((line for line in code.splitlines() if line.strip()), notes, strict=False))
+
+
 @dataclass(frozen=True)
 class Concept:
     title: str
     text: str
+    picture: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -46,6 +53,16 @@ class Example:
     note: str
     source: str
     test: str
+    source_notes: tuple[str, ...] = ()
+    test_notes: tuple[str, ...] = ()
+
+    @property
+    def explained(self) -> tuple[tuple[str, list[tuple[str, str]]], ...]:
+        """Each file with its lines beside their plain-words notes."""
+        return (
+            ("solution.py", explain_lines(self.source, self.source_notes)),
+            ("test_solution.py", explain_lines(self.test, self.test_notes)),
+        )
 
 
 @dataclass(frozen=True)
@@ -65,6 +82,11 @@ class Lab:
     steps: tuple[str, ...]
     check: str
     code: str = ""
+    code_notes: tuple[str, ...] = ()
+
+    @property
+    def explained(self) -> list[tuple[str, str]]:
+        return explain_lines(self.code, self.code_notes)
 
 
 @dataclass(frozen=True)
@@ -97,10 +119,16 @@ def load_modules(content_dir: Path) -> dict[str, Module]:
                 session=data["session"],
                 title=data["title"],
                 concepts=tuple(Concept(**c) for c in data["concepts"]),
-                examples=tuple(Example(**e) for e in data["examples"]),
+                examples=tuple(
+                    Example(**{**e, "source_notes": tuple(e["source_notes"]), "test_notes": tuple(e["test_notes"])})
+                    for e in data["examples"]
+                ),
                 quiz=tuple(_question(q) for q in data["quiz"]),
                 exam=tuple(_question(q) for q in data["exam"]),
-                labs=tuple(Lab(**{**lab, "steps": tuple(lab["steps"])}) for lab in data.get("labs", ())),
+                labs=tuple(
+                    Lab(**{**lab, "steps": tuple(lab["steps"]), "code_notes": tuple(lab.get("code_notes", ()))})
+                    for lab in data.get("labs", ())
+                ),
             )
         )
     if not found:

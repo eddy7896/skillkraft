@@ -17,7 +17,38 @@
     },
     {
       "title": "Percentiles",
-      "text": "The 95th percentile is the time within which 95 percent of requests finished. It shows what slow users feel; an average hides it."
+      "text": "The 95th percentile is the time within which 95 percent of requests finished. It shows what slow users feel; an average hides it.",
+      "picture": {
+        "kind": "line",
+        "title": "100 requests sorted by time: where do they fall?",
+        "unit": "percent of requests",
+        "min": 1,
+        "max": 100,
+        "start": 50,
+        "zones": [
+          {
+            "from": 1,
+            "to": 50,
+            "name": "Typical",
+            "ok": true,
+            "detail": "Half of all requests were at least this fast (the median)."
+          },
+          {
+            "from": 51,
+            "to": 95,
+            "name": "Slower",
+            "ok": true,
+            "detail": "The 95th percentile marks the end of this group."
+          },
+          {
+            "from": 96,
+            "to": 100,
+            "name": "Slowest",
+            "ok": false,
+            "detail": "The worst 5 percent. An average hides them."
+          }
+        ]
+      }
     }
   ],
   "examples": [],

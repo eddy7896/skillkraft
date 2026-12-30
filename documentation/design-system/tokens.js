@@ -2,17 +2,17 @@
 window.UNSLOP_TOKENS = {
   "meta": {
     "name": "SkillKraft",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "status": "proposed",
     "owner": "faheem",
-    "updated": "2026-12-30",
+    "updated": "2026-12-31",
     "personality": [
       "Clear",
       "Encouraging",
       "Focused"
     ],
     "promise": "Practise testing, catch the bugs.",
-    "decision": "ADR-0006"
+    "decision": "ADR-0017"
   },
   "color": {
     "light": {
@@ -208,15 +208,15 @@ window.UNSLOP_TOKENS = {
     },
     "body": {
       "role": "body",
-      "size": 16,
-      "line": 24,
+      "size": 18,
+      "line": 28,
       "weight": 400,
       "family": "sans"
     },
     "small": {
       "role": "body",
-      "size": 14,
-      "line": 21,
+      "size": 16,
+      "line": 24,
       "weight": 400,
       "family": "sans"
     },
@@ -231,8 +231,8 @@ window.UNSLOP_TOKENS = {
     },
     "code": {
       "role": "body",
-      "size": 14,
-      "line": 21,
+      "size": 16,
+      "line": 24,
       "weight": 400,
       "family": "mono"
     }
@@ -261,7 +261,7 @@ window.UNSLOP_TOKENS = {
     "control-height": 36,
     "focus-ring": 2,
     "icon": 20,
-    "card-padding": 16,
+    "card-padding": 20,
     "section-gap": 48,
     "content-max": 1200,
     "prose-ch": 68

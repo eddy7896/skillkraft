@@ -13,7 +13,39 @@
     },
     {
       "title": "Forbidden moves",
-      "text": "Every missing arrow is a move that must be refused."
+      "text": "Every missing arrow is a move that must be refused.",
+      "picture": {
+        "kind": "states",
+        "title": "A job: press an event and watch the state",
+        "states": [
+          "waiting",
+          "running",
+          "done"
+        ],
+        "events": [
+          "start",
+          "finish",
+          "reset"
+        ],
+        "start": "waiting",
+        "moves": [
+          {
+            "from": "waiting",
+            "event": "start",
+            "to": "running"
+          },
+          {
+            "from": "running",
+            "event": "finish",
+            "to": "done"
+          },
+          {
+            "from": "done",
+            "event": "reset",
+            "to": "waiting"
+          }
+        ]
+      }
     },
     {
       "title": "Sequences",
@@ -25,19 +57,65 @@
       "title": "A switch",
       "note": "Two states, one event.",
       "source": "def press(state):\n    return \"on\" if state == \"off\" else \"off\"\n",
-      "test": "from solution import press\n\n\ndef test_off_to_on():\n    assert press(\"off\") == \"on\"\n\n\ndef test_on_to_off():\n    assert press(\"on\") == \"off\"\n"
+      "test": "from solution import press\n\n\ndef test_off_to_on():\n    assert press(\"off\") == \"on\"\n\n\ndef test_on_to_off():\n    assert press(\"on\") == \"off\"\n",
+      "source_notes": [
+        "Define a function that takes the current state of a switch.",
+        "Give back the other state: off becomes on, anything else becomes off."
+      ],
+      "test_notes": [
+        "Bring press in from solution.py, so the test can use it.",
+        "Test the move from off.",
+        "Pressing when off gives on.",
+        "Test the move from on.",
+        "Pressing when on gives off."
+      ]
     },
     {
       "title": "Refusing a move",
       "note": "A finished download cannot start again.",
       "source": "def step(state, event):\n    moves = {(\"waiting\", \"start\"): \"running\", (\"running\", \"finish\"): \"done\"}\n    if (state, event) not in moves:\n        raise ValueError(\"not allowed\")\n    return moves[(state, event)]\n",
-      "test": "import pytest\nfrom solution import step\n\n\ndef test_start():\n    assert step(\"waiting\", \"start\") == \"running\"\n\n\ndef test_done_cannot_start():\n    with pytest.raises(ValueError):\n        step(\"done\", \"start\")\n"
+      "test": "import pytest\nfrom solution import step\n\n\ndef test_start():\n    assert step(\"waiting\", \"start\") == \"running\"\n\n\ndef test_done_cannot_start():\n    with pytest.raises(ValueError):\n        step(\"done\", \"start\")\n",
+      "source_notes": [
+        "Define a function that takes the current state and an event.",
+        "The table of allowed moves: (state, event) on the left, the new state on the right.",
+        "Is this move missing from the table?",
+        "If so, refuse it with an error.",
+        "Otherwise give back the new state."
+      ],
+      "test_notes": [
+        "Bring in pytest, the tool that runs the tests.",
+        "Bring step in from solution.py, so the test can use it.",
+        "Test an allowed move.",
+        "From waiting, start leads to running.",
+        "Test a forbidden move.",
+        "Say that the next line must raise a ValueError.",
+        "A finished job cannot be started again."
+      ]
     },
     {
       "title": "A whole journey",
       "note": "Feed each result into the next move.",
       "source": "class Counter:\n    def __init__(self):\n        self.tries = 0\n        self.locked = False\n\n    def wrong_password(self):\n        self.tries += 1\n        self.locked = self.tries >= 3\n",
-      "test": "from solution import Counter\n\n\ndef test_locks_on_the_third_try():\n    account = Counter()\n    account.wrong_password()\n    account.wrong_password()\n    assert not account.locked\n    account.wrong_password()\n    assert account.locked\n"
+      "test": "from solution import Counter\n\n\ndef test_locks_on_the_third_try():\n    account = Counter()\n    account.wrong_password()\n    account.wrong_password()\n    assert not account.locked\n    account.wrong_password()\n    assert account.locked\n",
+      "source_notes": [
+        "A class is a blueprint. Each Counter keeps its own values.",
+        "This runs when a new Counter is made.",
+        "No wrong tries yet.",
+        "The account starts unlocked.",
+        "Called each time someone types a wrong password.",
+        "Add 1 to the number of tries.",
+        "Lock the account once there are 3 tries or more."
+      ],
+      "test_notes": [
+        "Bring Counter in from solution.py, so the test can use it.",
+        "One test that follows a whole journey.",
+        "Make a fresh account.",
+        "First wrong password.",
+        "Second wrong password.",
+        "After two it must still be open.",
+        "Third wrong password.",
+        "Now it must be locked."
+      ]
     }
   ],
   "quiz": [
@@ -121,7 +199,7 @@
   ],
   "exam": [
     {
-      "question": "A ticket goes new \u2192 assigned \u2192 solved. 'Solve' on a new ticket should be:",
+      "question": "A ticket goes new → assigned → solved. 'Solve' on a new ticket should be:",
       "options": [
         "Ignored and marked solved",
         "Untested",
@@ -173,7 +251,7 @@
         "5"
       ],
       "answer": 1,
-      "explanation": "3 \u00d7 2."
+      "explanation": "3 × 2."
     },
     {
       "question": "A journey test is useful because:",

@@ -5,6 +5,7 @@
 <script src="/static/vendor/codemirror.js" defer></script>
 <script src="/static/vendor/python.js" defer></script>
 <script src="/static/editor.js" defer></script>
+<script src="/static/pictures.js" defer></script>
 <script src="/static/track.js" defer></script>
 {% endblock %}
 {% block main %}
@@ -16,12 +17,22 @@
     <p class="eyebrow">Concept</p>
     <h2>{{ concept.title }}</h2>
     <p class="lead">{{ concept.text }}</p>
+    {% if concept.picture %}{% include "_picture.html" %}{% endif %}
   </article>
   {% else %}
   <article class="card stack">
     <p class="eyebrow">Example {{ index + 1 }} of {{ module.examples | length }}</p>
     <h2>{{ example.title }}</h2>
     <p>{{ example.note }}</p>
+    <section aria-labelledby="explained">
+      <h3 id="explained">The code, line by line</h3>
+      <p class="muted">Tap a line to see what it does.</p>
+      {% for name, pairs in example.explained %}
+      <h4>{{ name }}</h4>
+      {% include "_lines.html" %}
+      {% endfor %}
+    </section>
+    <h3>Try it yourself</h3>
     <form method="post" action="/modules/{{ module.slug }}/examples/{{ index }}/run"
           hx-post="/modules/{{ module.slug }}/examples/{{ index }}/run" hx-target="#result-example-{{ index }}"
           hx-swap="outerHTML" hx-disabled-elt="find button" class="stack">

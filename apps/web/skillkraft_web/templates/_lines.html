@@ -1,0 +1,5 @@
+<ol class="lines">
+  {% for code, note in pairs %}
+  <li><details><summary><code>{{ code }}</code></summary><p>{{ note }}</p></details></li>
+  {% endfor %}
+</ol>

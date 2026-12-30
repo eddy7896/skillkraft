@@ -9,7 +9,33 @@
     },
     {
       "title": "JSON Extractor",
-      "text": "Takes a value from a reply, such as the token, into a variable."
+      "text": "Takes a value from a reply, such as the token, into a variable.",
+      "picture": {
+        "kind": "steps",
+        "title": "How values travel in a plan",
+        "steps": [
+          {
+            "name": "CSV Data Set Config",
+            "detail": "Gives this virtual user a name and password."
+          },
+          {
+            "name": "Sign-in sampler",
+            "detail": "Sends them."
+          },
+          {
+            "name": "JSON Extractor",
+            "detail": "Takes the token from the reply."
+          },
+          {
+            "name": "Header Manager",
+            "detail": "Sends the token with the next requests."
+          },
+          {
+            "name": "Assertion",
+            "detail": "Marks the sample as failed if the reply is wrong."
+          }
+        ]
+      }
     },
     {
       "title": "Header Manager",
@@ -33,7 +59,11 @@
         "Add a Header Manager with Content-Type: application/json."
       ],
       "check": "View Results Tree showing both users signed in.",
-      "code": "ana,ana-pass-1\nbo,bo-pass-1"
+      "code": "ana,ana-pass-1\nbo,bo-pass-1",
+      "code_notes": [
+        "First virtual user: name, then password.",
+        "Second virtual user."
+      ]
     },
     {
       "title": "Pass the token on",

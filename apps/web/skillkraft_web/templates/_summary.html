@@ -1,0 +1,5 @@
+<dl class="summary {{ 'right' if result.summary.good else 'wrong' }}">
+  <dt>{{ "✓ What happened" if result.summary.good else "What happened" }}</dt><dd>{{ result.summary.happened }}</dd>
+  <dt>What was expected</dt><dd>{{ result.summary.expected }}</dd>
+  <dt>Try next</dt><dd>{{ result.summary.next }}</dd>
+</dl>

@@ -295,8 +295,10 @@ nav.boards a[aria-current="true"] { background: var(--color-primary-soft); color
     <div class="body">
       <div><span class="label">Exercise 3 of 6</span><h4>Ticket ages: test the edges</h4></div>
       <p class="hint" style="margin:0">A child ticket is for ages 5 to 17. Write tests that catch a wrong boundary.</p>
-      <pre style="margin:0;padding:var(--space-micro-2);background:var(--color-surface);border-radius:var(--radius-md);overflow-x:auto"><code>def test_age_5_is_child():
-    assert ticket(5) == "child"</code></pre>
+      <details open><summary><code>assert ticket(5) == "child"</code></summary><p style="margin:var(--space-1) 0">Check that age 5 gives a child ticket.</p></details>
+      <label>Age: 5 <input type="range" min="0" max="20" value="5" style="width:100%;accent-color:var(--color-primary)"></label>
+      <div class="list"><div><span>✓ 5 to 17</span><span class="badge b-success">child ticket</span></div><div><span>✗ Under 5</span><span class="badge b-warning">no ticket</span></div></div>
+      <div><strong>What happened</strong><p style="margin:0">The code gave "adult" for ticket(17).</p><strong>Try next</strong><p style="margin:0">Decide which is right: the code or the test.</p></div>
       <button class="btn btn-primary" type="button" style="justify-content:center">Run my tests</button>
       <div class="list"><div><span>Passes on correct code</span><span class="badge b-success">✓ Yes</span></div><div><span>Bugs caught</span><span class="badge b-warning">! 2 of 4</span></div></div>
       <div class="alert"><span aria-hidden="true">i</span><div><strong>Two bugs survived</strong>Try the ages just outside the range.</div></div>

@@ -1,0 +1,53 @@
+{% set p = concept.picture %}
+<figure class="picture" data-picture="{{ p.kind }}">
+  <figcaption>{{ p.title }}</figcaption>
+  {% if p.kind == "steps" %}
+  <ol class="flow">
+    {% for s in p.steps %}
+    <li><details name="flow" {% if loop.first %}open{% endif %}><summary>{{ s.name }}</summary><p>{{ s.detail }}</p></details></li>
+    {% endfor %}
+  </ol>
+  {% elif p.kind == "line" %}
+  <div class="control" hidden>
+    <label for="value">Value: <output>{{ p.start }}</output> {{ p.unit }}</label>
+    <input id="value" type="range" min="{{ p.min }}" max="{{ p.max }}" value="{{ p.start }}" step="1">
+  </div>
+  <ul class="zones">
+    {% for z in p.zones %}
+    <li data-from="{{ z.from }}" data-to="{{ z.to }}" class="{{ 'yes' if z.ok else 'no' }}">
+      <strong>{{ "✓" if z.ok else "✗" }} {{ z.name }}</strong>
+      <span>{{ z.from }}{% if z.to != z.from %} to {{ z.to }}{% endif %} {{ p.unit }}</span>
+      <span>{{ z.detail }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% elif p.kind == "table" %}
+  <div class="control row" hidden>
+    {% for name in p.conditions %}
+    <label class="option"><input type="checkbox" checked> {{ name }}</label>
+    {% endfor %}
+  </div>
+  <div class="scroll">
+    <table>
+      <tr>{% for name in p.conditions %}<th scope="col">{{ name }}</th>{% endfor %}<th scope="col">Result</th><th scope="col">Why</th></tr>
+      {% for r in p.rules %}
+      <tr data-when="{% for w in r.when %}{{ 1 if w else 0 }}{% endfor %}">
+        {% for w in r.when %}<td>{{ "Yes" if w else "No" }}</td>{% endfor %}<td><strong>{{ r.then }}</strong></td><td>{{ r.why }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% else %}
+  <ul class="row states">
+    {% for s in p.states %}<li class="chip" data-state="{{ s }}" {% if s == p.start %}aria-current="true"{% endif %}>{{ s }}</li>{% endfor %}
+  </ul>
+  <div class="control stack" hidden>
+    <div class="row">{% for e in p.events %}<button type="button" class="button" data-event="{{ e }}">{{ e }}</button>{% endfor %}</div>
+    <p aria-live="polite" data-says>Now in {{ p.start }}. Press an event.</p>
+  </div>
+  <details>
+    <summary>All allowed moves</summary>
+    <ul>{% for m in p.moves %}<li data-from="{{ m.from }}" data-event="{{ m.event }}" data-to="{{ m.to }}">{{ m.from }}: {{ m.event }} goes to {{ m.to }}</li>{% endfor %}</ul>
+  </details>
+  {% endif %}
+</figure>
