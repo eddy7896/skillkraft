@@ -142,7 +142,7 @@ def load_evaluations(content_dir: Path) -> dict[str, Exercise]:
 UPLOAD_PREFIX = "upload:"
 # What each tool's submission is called, and the app files a fault may change.
 UPLOAD_FILES = {"newman": "json", "selenium": "py", "jmeter": "jmx"}
-APP_FILES = ("app.py", "index.html")
+APP_FILES = ("app.py", "cloud.py", "index.html", "cloud.html")
 
 
 @dataclass(frozen=True)

@@ -11,6 +11,7 @@ APP = Path(__file__).parents[1] / "practice-apps" / "drive" / "app.py"
 
 def drive(monkeypatch, bugs=False):
     monkeypatch.setenv("DRIVE_BUGS", "1" if bugs else "0")
+    monkeypatch.syspath_prepend(str(APP.parent))
     spec = importlib.util.spec_from_file_location("drive_app", APP)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
