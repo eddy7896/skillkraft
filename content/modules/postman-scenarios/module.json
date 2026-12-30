@@ -5,7 +5,29 @@
   "concepts": [
     {
       "title": "Scenario testing",
-      "text": "A scenario follows a user through several requests: sign in, create, rename, delete, and check after each step."
+      "text": "A scenario follows a user through several requests: sign in, create, rename, delete, and check after each step.",
+      "picture": {
+        "kind": "steps",
+        "title": "A scenario, one request at a time",
+        "steps": [
+          {
+            "name": "Sign in",
+            "detail": "Keep the token."
+          },
+          {
+            "name": "Create",
+            "detail": "Expect 201 and keep the id."
+          },
+          {
+            "name": "Rename",
+            "detail": "Expect 200, then read it back to see the new name."
+          },
+          {
+            "name": "Delete",
+            "detail": "Expect success, then check it is gone."
+          }
+        ]
+      }
     },
     {
       "title": "Negative tests",
@@ -55,7 +77,13 @@
         "Run with newman run ... -d names.csv."
       ],
       "check": "The run summary with one iteration per row.",
-      "code": "name,expected\nreport.txt,201\n\"   \",400\nreport.txt,409"
+      "code": "name,expected\nreport.txt,201\n\"   \",400\nreport.txt,409",
+      "code_notes": [
+        "The first row names the columns. Each later row is one run.",
+        "A good name: expect 201, created.",
+        "A name of only spaces: expect 400, bad input.",
+        "The same name again: expect 409, conflict."
+      ]
     }
   ],
   "quiz": [

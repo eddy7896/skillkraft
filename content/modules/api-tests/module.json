@@ -9,7 +9,52 @@
     },
     {
       "title": "Status codes",
-      "text": "200 OK, 201 created, 204 done with no body. 400 bad input, 401 not signed in, 403 not allowed, 404 not found, 409 conflict. 500 means the server failed."
+      "text": "200 OK, 201 created, 204 done with no body. 400 bad input, 401 not signed in, 403 not allowed, 404 not found, 409 conflict. 500 means the server failed.",
+      "picture": {
+        "kind": "line",
+        "title": "Status codes: slide to see each family",
+        "unit": "status",
+        "min": 100,
+        "max": 599,
+        "start": 200,
+        "zones": [
+          {
+            "from": 100,
+            "to": 199,
+            "name": "Information",
+            "ok": true,
+            "detail": "Rare in testing."
+          },
+          {
+            "from": 200,
+            "to": 299,
+            "name": "Success",
+            "ok": true,
+            "detail": "200 OK, 201 created, 204 done with no body."
+          },
+          {
+            "from": 300,
+            "to": 399,
+            "name": "Redirect",
+            "ok": true,
+            "detail": "Go and look somewhere else."
+          },
+          {
+            "from": 400,
+            "to": 499,
+            "name": "Your request was wrong",
+            "ok": false,
+            "detail": "400 bad input, 401 not signed in, 403 not allowed, 404 not found, 409 conflict."
+          },
+          {
+            "from": 500,
+            "to": 599,
+            "name": "The server failed",
+            "ok": false,
+            "detail": "500 means the server broke. Report it."
+          }
+        ]
+      }
     },
     {
       "title": "What to assert",
@@ -25,19 +70,69 @@
       "title": "Status and body",
       "note": "A tiny API as a function. Add a test for a missing user.",
       "source": "def get_user(user_id):\n    users = {1: \"Ana\"}\n    if user_id not in users:\n        return 404, {\"error\": \"not found\"}\n    return 200, {\"id\": user_id, \"name\": users[user_id]}\n",
-      "test": "from solution import get_user\n\n\ndef test_found():\n    status, body = get_user(1)\n    assert status == 200\n    assert body == {\"id\": 1, \"name\": \"Ana\"}\n"
+      "test": "from solution import get_user\n\n\ndef test_found():\n    status, body = get_user(1)\n    assert status == 200\n    assert body == {\"id\": 1, \"name\": \"Ana\"}\n",
+      "source_notes": [
+        "Define a function that finds a user by number.",
+        "Our pretend list of users.",
+        "Is that number missing?",
+        "Answer 404 (not found) with an error message.",
+        "Otherwise answer 200 (OK) with the user."
+      ],
+      "test_notes": [
+        "Bring get_user in from solution.py, so the test can use it.",
+        "The test for a user who exists.",
+        "Keep the two parts of the answer: the status code and the body.",
+        "First check the status.",
+        "Then check the whole body."
+      ]
     },
     {
       "title": "Create, then read back",
       "note": "The effect of a request matters as much as the reply.",
       "source": "class Api:\n    def __init__(self):\n        self.notes = []\n\n    def request(self, method, body=None):\n        if method == \"POST\":\n            self.notes.append(body[\"text\"])\n            return 201, {\"id\": len(self.notes)}\n        return 200, list(self.notes)\n",
-      "test": "from solution import Api\n\n\ndef test_create_then_list():\n    api = Api()\n    assert api.request(\"POST\", {\"text\": \"hi\"}) == (201, {\"id\": 1})\n    assert api.request(\"GET\") == (200, [\"hi\"])\n"
+      "test": "from solution import Api\n\n\ndef test_create_then_list():\n    api = Api()\n    assert api.request(\"POST\", {\"text\": \"hi\"}) == (201, {\"id\": 1})\n    assert api.request(\"GET\") == (200, [\"hi\"])\n",
+      "source_notes": [
+        "A pretend API for notes.",
+        "Runs when the API is made.",
+        "No notes yet.",
+        "One entry point, like sending a request.",
+        "POST means create something.",
+        "Save the new note.",
+        "Answer 201 (created) with its id.",
+        "Any other method: answer 200 with all the notes."
+      ],
+      "test_notes": [
+        "Bring Api in from solution.py, so the test can use it.",
+        "Create something, then read it back.",
+        "A fresh API for this test.",
+        "Creating must answer 201 and id 1.",
+        "Reading must now show the note."
+      ]
     },
     {
       "title": "A fixture",
       "note": "A fixture gives each test a fresh API, so tests do not depend on each other.",
       "source": "class Counter:\n    def __init__(self):\n        self.value = 0\n\n    def post(self):\n        self.value += 1\n        return 200, {\"value\": self.value}\n",
-      "test": "import pytest\nfrom solution import Counter\n\n\n@pytest.fixture\ndef api():\n    return Counter()\n\n\ndef test_first(api):\n    assert api.post() == (200, {\"value\": 1})\n\n\ndef test_starts_fresh(api):\n    assert api.post() == (200, {\"value\": 1})\n"
+      "test": "import pytest\nfrom solution import Counter\n\n\n@pytest.fixture\ndef api():\n    return Counter()\n\n\ndef test_first(api):\n    assert api.post() == (200, {\"value\": 1})\n\n\ndef test_starts_fresh(api):\n    assert api.post() == (200, {\"value\": 1})\n",
+      "source_notes": [
+        "A pretend service that counts.",
+        "Runs when it is made.",
+        "The count starts at 0.",
+        "Each POST request lands here.",
+        "Add 1.",
+        "Answer 200 with the new count."
+      ],
+      "test_notes": [
+        "Bring in pytest, the tool that runs the tests.",
+        "Bring Counter in from solution.py, so the test can use it.",
+        "A fixture: preparation that pytest does for a test.",
+        "Its name, api, is what tests ask for.",
+        "Each test gets a brand new Counter.",
+        "Asking for api gives this test its own copy.",
+        "The first call gives 1.",
+        "A second test.",
+        "It also gives 1, so nothing was left over from the first."
+      ]
     }
   ],
   "quiz": [

@@ -13,7 +13,29 @@
     },
     {
       "title": "On the day",
-      "text": "Your trainer opens an evaluation for one module, then gives the written part below."
+      "text": "Your trainer opens an evaluation for one module, then gives the written part below.",
+      "picture": {
+        "kind": "steps",
+        "title": "On the day",
+        "steps": [
+          {
+            "name": "Open",
+            "detail": "Your trainer opens the evaluation."
+          },
+          {
+            "name": "Read",
+            "detail": "Read every task before typing."
+          },
+          {
+            "name": "Write",
+            "detail": "Solve the easiest one first."
+          },
+          {
+            "name": "Send",
+            "detail": "Send before the time ends."
+          }
+        ]
+      }
     }
   ],
   "examples": [],

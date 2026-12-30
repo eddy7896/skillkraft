@@ -9,7 +9,49 @@
     },
     {
       "title": "Building it",
-      "text": "List the conditions, then every combination of their answers, then the result for each."
+      "text": "List the conditions, then every combination of their answers, then the result for each.",
+      "picture": {
+        "kind": "table",
+        "title": "Entry needs a ticket and an ID card",
+        "conditions": [
+          "Has a ticket",
+          "Has an ID card"
+        ],
+        "rules": [
+          {
+            "when": [
+              true,
+              true
+            ],
+            "then": "Enter",
+            "why": "Both conditions are met."
+          },
+          {
+            "when": [
+              true,
+              false
+            ],
+            "then": "Stop",
+            "why": "The ID card is missing."
+          },
+          {
+            "when": [
+              false,
+              true
+            ],
+            "then": "Stop",
+            "why": "The ticket is missing."
+          },
+          {
+            "when": [
+              false,
+              false
+            ],
+            "then": "Stop",
+            "why": "Both are missing."
+          }
+        ]
+      }
     },
     {
       "title": "Counting rules",
@@ -25,19 +67,62 @@
       "title": "Two conditions",
       "note": "Four rows, one test each.",
       "source": "def entry(has_ticket, has_id):\n    if has_ticket and has_id:\n        return \"enter\"\n    return \"stop\"\n",
-      "test": "import pytest\nfrom solution import entry\n\n\n@pytest.mark.parametrize(\"ticket,card,result\", [(True, True, \"enter\"), (True, False, \"stop\"), (False, True, \"stop\"), (False, False, \"stop\")])\ndef test_entry(ticket, card, result):\n    assert entry(ticket, card) == result\n"
+      "test": "import pytest\nfrom solution import entry\n\n\n@pytest.mark.parametrize(\"ticket,card,result\", [(True, True, \"enter\"), (True, False, \"stop\"), (False, True, \"stop\"), (False, False, \"stop\")])\ndef test_entry(ticket, card, result):\n    assert entry(ticket, card) == result\n",
+      "source_notes": [
+        "Define a function with two yes-or-no inputs.",
+        "and means both must be true.",
+        "Both true: let the person in.",
+        "In every other case, stop them."
+      ],
+      "test_notes": [
+        "Bring in pytest, the tool that runs the tests.",
+        "Bring entry in from solution.py, so the test can use it.",
+        "Four rows, one for each combination: ticket, ID card, expected result.",
+        "A test that receives one row each time.",
+        "The result for this combination must match the table."
+      ]
     },
     {
       "title": "Either condition",
       "note": "Here one yes is enough. Break the code with 'and' and run again.",
       "source": "def alert(too_hot, too_loud):\n    return too_hot or too_loud\n",
-      "test": "from solution import alert\n\n\ndef test_heat_only():\n    assert alert(True, False)\n\n\ndef test_noise_only():\n    assert alert(False, True)\n\n\ndef test_neither():\n    assert not alert(False, False)\n"
+      "test": "from solution import alert\n\n\ndef test_heat_only():\n    assert alert(True, False)\n\n\ndef test_noise_only():\n    assert alert(False, True)\n\n\ndef test_neither():\n    assert not alert(False, False)\n",
+      "source_notes": [
+        "Define a function with two yes-or-no inputs.",
+        "or means one true input is enough."
+      ],
+      "test_notes": [
+        "Bring alert in from solution.py, so the test can use it.",
+        "Only the first condition is true.",
+        "Too hot alone must raise the alert.",
+        "Only the second condition is true.",
+        "Too loud alone must raise the alert.",
+        "Neither is true.",
+        "No alert, so we assert not."
+      ]
     },
     {
       "title": "Order of rules",
       "note": "The first matching rule wins. Test the combination where both could match.",
       "source": "def label(sold_out, on_sale):\n    if sold_out:\n        return \"sold out\"\n    if on_sale:\n        return \"sale\"\n    return \"new\"\n",
-      "test": "from solution import label\n\n\ndef test_sold_out_wins():\n    assert label(True, True) == \"sold out\"\n\n\ndef test_sale():\n    assert label(False, True) == \"sale\"\n\n\ndef test_plain():\n    assert label(False, False) == \"new\"\n"
+      "test": "from solution import label\n\n\ndef test_sold_out_wins():\n    assert label(True, True) == \"sold out\"\n\n\ndef test_sale():\n    assert label(False, True) == \"sale\"\n\n\ndef test_plain():\n    assert label(False, False) == \"new\"\n",
+      "source_notes": [
+        "Define a function with two facts about a product.",
+        "Check sold out first.",
+        "If sold out, stop here with this label.",
+        "Only reached when not sold out.",
+        "On sale gets this label.",
+        "Neither: the product is new."
+      ],
+      "test_notes": [
+        "Bring label in from solution.py, so the test can use it.",
+        "Both are true, so the order of the rules decides.",
+        "Sold out must win over sale.",
+        "Only on sale.",
+        "The label is sale.",
+        "Neither.",
+        "The label is new."
+      ]
     }
   ],
   "quiz": [
@@ -50,7 +135,7 @@
         "3"
       ],
       "answer": 1,
-      "explanation": "2 \u00d7 2."
+      "explanation": "2 × 2."
     },
     {
       "question": "And three yes/no conditions?",
@@ -61,7 +146,7 @@
         "9"
       ],
       "answer": 2,
-      "explanation": "2 \u00d7 2 \u00d7 2."
+      "explanation": "2 × 2 × 2."
     },
     {
       "question": "A decision table lists:",
@@ -184,7 +269,7 @@
         "9 rules"
       ],
       "answer": 0,
-      "explanation": "3 \u00d7 2."
+      "explanation": "3 × 2."
     },
     {
       "question": "Testing only the all-yes rule would miss:",

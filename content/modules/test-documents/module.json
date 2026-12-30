@@ -13,7 +13,33 @@
     },
     {
       "title": "A defect report",
-      "text": "A clear title, steps to reproduce, expected result, actual result, environment and evidence. A developer should be able to see the fault without asking you."
+      "text": "A clear title, steps to reproduce, expected result, actual result, environment and evidence. A developer should be able to see the fault without asking you.",
+      "picture": {
+        "kind": "steps",
+        "title": "A defect report, part by part",
+        "steps": [
+          {
+            "name": "Title",
+            "detail": "Sign in refuses a correct password that ends with a space"
+          },
+          {
+            "name": "Steps to reproduce",
+            "detail": "1. Open sign in. 2. Type the user ID. 3. Type the password. 4. Press Sign in."
+          },
+          {
+            "name": "Expected",
+            "detail": "The home page opens."
+          },
+          {
+            "name": "Actual",
+            "detail": "The message 'wrong password' appears."
+          },
+          {
+            "name": "Environment and evidence",
+            "detail": "Browser and version, date, and a screenshot."
+          }
+        ]
+      }
     },
     {
       "title": "Severity and priority",
@@ -25,19 +51,53 @@
       "title": "A test case as data",
       "note": "Each row is one case: an ID, the input and the expected result.",
       "source": "def is_adult(age):\n    return age >= 18\n",
-      "test": "import pytest\nfrom solution import is_adult\n\n\n@pytest.mark.parametrize(\"age, expected\", [(17, False), (18, True)], ids=[\"TC-01 just under\", \"TC-02 just old enough\"])\ndef test_is_adult(age, expected):\n    assert is_adult(age) is expected\n"
+      "test": "import pytest\nfrom solution import is_adult\n\n\n@pytest.mark.parametrize(\"age, expected\", [(17, False), (18, True)], ids=[\"TC-01 just under\", \"TC-02 just old enough\"])\ndef test_is_adult(age, expected):\n    assert is_adult(age) is expected\n",
+      "source_notes": [
+        "Define a function that takes an age.",
+        "True for 18 or more."
+      ],
+      "test_notes": [
+        "Bring in pytest, the tool that runs the tests.",
+        "Bring is_adult in from solution.py, so the test can use it.",
+        "Two test cases. Their ids are the test case numbers and titles from the document.",
+        "One test that runs both cases.",
+        "The actual result must match the expected result."
+      ]
     },
     {
       "title": "Steps in a test",
       "note": "Precondition, step and expected result, written as comments.",
       "source": "class Basket:\n    def __init__(self):\n        self.items = []\n\n    def add(self, name):\n        self.items.append(name)\n",
-      "test": "from solution import Basket\n\n\ndef test_tc03_adding_an_item():\n    basket = Basket()  # precondition: an empty basket\n    basket.add(\"tea\")  # step\n    assert basket.items == [\"tea\"]  # expected result\n"
+      "test": "from solution import Basket\n\n\ndef test_tc03_adding_an_item():\n    basket = Basket()  # precondition: an empty basket\n    basket.add(\"tea\")  # step\n    assert basket.items == [\"tea\"]  # expected result\n",
+      "source_notes": [
+        "A class for a shopping basket.",
+        "Runs when a basket is made.",
+        "A new basket holds nothing.",
+        "The action of adding an item.",
+        "Put the name at the end of the list."
+      ],
+      "test_notes": [
+        "Bring Basket in from solution.py, so the test can use it.",
+        "The test's name carries the test case number, TC-03.",
+        "Precondition: what must be true before you start.",
+        "Step: the action being tested.",
+        "Expected result: decided before running."
+      ]
     },
     {
       "title": "A test that reproduces a defect",
       "note": "This test was written to reproduce defect 12 and passes on the fixed code. Change / back to // and run it: the output is the 'actual result' you would report.",
       "source": "def average(numbers):\n    return sum(numbers) / len(numbers)\n",
-      "test": "from solution import average\n\n\ndef test_bug_12_average_loses_the_half():\n    assert average([1, 2]) == 1.5\n"
+      "test": "from solution import average\n\n\ndef test_bug_12_average_loses_the_half():\n    assert average([1, 2]) == 1.5\n",
+      "source_notes": [
+        "Define a function that averages a list of numbers.",
+        "Add them up and divide by how many there are."
+      ],
+      "test_notes": [
+        "Bring average in from solution.py, so the test can use it.",
+        "The name says which defect this guards against.",
+        "The average of 1 and 2 is 1.5. A version that dropped the half would fail here."
+      ]
     }
   ],
   "quiz": [

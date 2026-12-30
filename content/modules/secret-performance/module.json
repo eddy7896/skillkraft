@@ -9,7 +9,29 @@
     },
     {
       "title": "Verify",
-      "text": "Run with one user and read each request and reply before trusting numbers."
+      "text": "Run with one user and read each request and reply before trusting numbers.",
+      "picture": {
+        "kind": "steps",
+        "title": "Checking a draft from an AI helper",
+        "steps": [
+          {
+            "name": "Ask",
+            "detail": "Request a first draft, with no passwords or private text."
+          },
+          {
+            "name": "Read",
+            "detail": "Check every setting yourself."
+          },
+          {
+            "name": "Try",
+            "detail": "Run with one user and read each reply."
+          },
+          {
+            "name": "Trust",
+            "detail": "Only now do the numbers mean something."
+          }
+        ]
+      }
     },
     {
       "title": "Keep data safe",

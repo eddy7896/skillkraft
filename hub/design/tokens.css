@@ -49,13 +49,13 @@
   --type-h3-weight: 600;
   --type-h3-family: var(--font-sans);
   --type-h3-tracking: normal;
-  --type-body-size: 16px;
-  --type-body-line: 24px;
+  --type-body-size: 18px;
+  --type-body-line: 28px;
   --type-body-weight: 400;
   --type-body-family: var(--font-sans);
   --type-body-tracking: normal;
-  --type-small-size: 14px;
-  --type-small-line: 21px;
+  --type-small-size: 16px;
+  --type-small-line: 24px;
   --type-small-weight: 400;
   --type-small-family: var(--font-sans);
   --type-small-tracking: normal;
@@ -64,8 +64,8 @@
   --type-label-weight: 600;
   --type-label-family: var(--font-sans);
   --type-label-tracking: 0.04em;
-  --type-code-size: 14px;
-  --type-code-line: 21px;
+  --type-code-size: 16px;
+  --type-code-line: 24px;
   --type-code-weight: 400;
   --type-code-family: var(--font-mono);
   --type-code-tracking: normal;
@@ -88,7 +88,7 @@
   --size-control-height: 36px;
   --size-focus-ring: 2px;
   --size-icon: 20px;
-  --size-card-padding: 16px;
+  --size-card-padding: 20px;
   --size-section-gap: 48px;
   --size-content-max: 1200px;
   --size-prose: 68ch;

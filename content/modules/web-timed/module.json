@@ -9,7 +9,33 @@
     },
     {
       "title": "Cover the main path",
-      "text": "Sign in, create, search, delete. Then the refusals."
+      "text": "Sign in, create, search, delete. Then the refusals.",
+      "picture": {
+        "kind": "steps",
+        "title": "The order to work in",
+        "steps": [
+          {
+            "name": "Sign in",
+            "detail": "Everything else depends on it."
+          },
+          {
+            "name": "Create",
+            "detail": "Add something."
+          },
+          {
+            "name": "Search",
+            "detail": "Find what you added."
+          },
+          {
+            "name": "Delete",
+            "detail": "Remove it."
+          },
+          {
+            "name": "Refusals",
+            "detail": "Wrong password, empty name, no permission."
+          }
+        ]
+      }
     },
     {
       "title": "Leave it runnable",

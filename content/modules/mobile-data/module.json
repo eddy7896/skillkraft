@@ -13,7 +13,29 @@
     },
     {
       "title": "Reset between cases",
-      "text": "Clear the app's data so one case cannot affect the next."
+      "text": "Clear the app's data so one case cannot affect the next.",
+      "picture": {
+        "kind": "steps",
+        "title": "One case, run cleanly",
+        "steps": [
+          {
+            "name": "Reset",
+            "detail": "Clear the app's data."
+          },
+          {
+            "name": "Run",
+            "detail": "Drive the case with your page object."
+          },
+          {
+            "name": "Capture",
+            "detail": "Screenshot and device name."
+          },
+          {
+            "name": "Repeat",
+            "detail": "Same case on another screen size."
+          }
+        ]
+      }
     },
     {
       "title": "Evidence",

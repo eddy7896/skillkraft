@@ -9,7 +9,25 @@
     },
     {
       "title": "Arrange, act, assert",
-      "text": "Arrange the data, act by calling the code, then assert the expected result. Keeping the three steps visible makes a test easy to read."
+      "text": "Arrange the data, act by calling the code, then assert the expected result. Keeping the three steps visible makes a test easy to read.",
+      "picture": {
+        "kind": "steps",
+        "title": "The three steps of a test",
+        "steps": [
+          {
+            "name": "Arrange",
+            "detail": "Get the input ready: word = \"go\""
+          },
+          {
+            "name": "Act",
+            "detail": "Run the code: result = shout(word)"
+          },
+          {
+            "name": "Assert",
+            "detail": "Check the answer: assert result == \"GO!\""
+          }
+        ]
+      }
     },
     {
       "title": "How pytest finds tests",
@@ -25,19 +43,50 @@
       "title": "One check",
       "note": "Run it. Then change 12 to 13 and run it again to see how a failure looks.",
       "source": "def double(number):\n    return number * 2\n",
-      "test": "from solution import double\n\n\ndef test_double():\n    assert double(6) == 12\n"
+      "test": "from solution import double\n\n\ndef test_double():\n    assert double(6) == 12\n",
+      "source_notes": [
+        "Define a function called double. It takes one input, called number.",
+        "Give back the number multiplied by 2."
+      ],
+      "test_notes": [
+        "Bring double in from solution.py, so the test can use it.",
+        "A test: a function whose name starts with test_, so pytest finds and runs it.",
+        "Check that double(6) gives 12. If it gives anything else, the test fails."
+      ]
     },
     {
       "title": "Three steps",
       "note": "Each line has one job. Add a second test for an empty word.",
       "source": "def shout(word):\n    return word.upper() + \"!\"\n",
-      "test": "from solution import shout\n\n\ndef test_shout():\n    word = \"go\"            # arrange\n    result = shout(word)    # act\n    assert result == \"GO!\"  # assert\n"
+      "test": "from solution import shout\n\n\ndef test_shout():\n    word = \"go\"            # arrange\n    result = shout(word)    # act\n    assert result == \"GO!\"  # assert\n",
+      "source_notes": [
+        "Define a function called shout. It takes one word.",
+        "Put the word in capital letters, add ! at the end and give it back."
+      ],
+      "test_notes": [
+        "Bring shout in from solution.py, so the test can use it.",
+        "A test for shout.",
+        "Arrange: prepare the input.",
+        "Act: call the code and keep what it gives back in result.",
+        "Assert: check that the result is what you expect."
+      ]
     },
     {
       "title": "Several tests",
       "note": "Each test checks one behaviour and has a name that says which.",
       "source": "def is_empty(items):\n    return len(items) == 0\n",
-      "test": "from solution import is_empty\n\n\ndef test_no_items_is_empty():\n    assert is_empty([]) is True\n\n\ndef test_one_item_is_not_empty():\n    assert is_empty([\"pen\"]) is False\n"
+      "test": "from solution import is_empty\n\n\ndef test_no_items_is_empty():\n    assert is_empty([]) is True\n\n\ndef test_one_item_is_not_empty():\n    assert is_empty([\"pen\"]) is False\n",
+      "source_notes": [
+        "Define a function that takes a list of items.",
+        "len counts the items. Give back True when the count is 0, otherwise False."
+      ],
+      "test_notes": [
+        "Bring is_empty in from solution.py, so the test can use it.",
+        "First test: the case with nothing in the list.",
+        "[] is an empty list, so the answer must be True.",
+        "Second test: the case with something in the list.",
+        "A list with one pen is not empty, so the answer must be False."
+      ]
     }
   ],
   "quiz": [

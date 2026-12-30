@@ -13,7 +13,25 @@
     },
     {
       "title": "Error, defect, failure",
-      "text": "A person makes an error, which leaves a defect in the code, which may cause a failure that someone sees."
+      "text": "A person makes an error, which leaves a defect in the code, which may cause a failure that someone sees.",
+      "picture": {
+        "kind": "steps",
+        "title": "From a mistake to a visible problem",
+        "steps": [
+          {
+            "name": "Error",
+            "detail": "A person makes a mistake, for example typing > where >= was meant."
+          },
+          {
+            "name": "Defect",
+            "detail": "The mistake is now in the code. It may sit there unnoticed."
+          },
+          {
+            "name": "Failure",
+            "detail": "Someone uses the product with just the value that hits it: an 18 year old is told they are too young."
+          }
+        ]
+      }
     }
   ],
   "examples": [],

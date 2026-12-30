@@ -9,6 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from skillkraft_core import accounts
 from skillkraft_core import repositories as repo
 from skillkraft_core.content import UPLOAD_PREFIX, Exercise, Module, Upload
+from skillkraft_web.plain import explain_result
 
 MAX_CODE_CHARS = 20_000
 # A Postman collection or JMeter plan is bigger than a test file.
@@ -128,7 +129,8 @@ def _view(row: RowMapping, exercises: dict[str, Any]) -> dict[str, Any]:
     notes = exercise.bug_notes if exercise and not sealed else ()
     clues = [notes[i] for i in row["survivors"] if i < len(notes)]
     playground = row["exercise_slug"].startswith(PLAYGROUND_PREFIX)
-    return {**row, **hidden, "sealed": sealed, "playground": playground, "clues": clues}
+    view = {**row, **hidden, "sealed": sealed, "playground": playground, "clues": clues}
+    return {**view, "summary": explain_result(view)}
 
 
 def submission(engine: Engine, exercises: dict[str, Any], submission_id: int, user_id: int) -> dict[str, Any] | None:

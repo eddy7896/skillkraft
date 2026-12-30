@@ -1,4 +1,5 @@
 <div class="stepper">
   <span class="eyebrow">{{ label }} {{ number }} of {{ total }}</span>
   <progress max="{{ total }}" value="{{ number }}" aria-label="Position"></progress>
+  <span class="cheer">{% if number >= total %}Last one!{% elif number == 1 %}Let's begin{% elif number * 2 >= total %}Over halfway{% else %}Good going{% endif %}</span>
 </div>
