@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillKraft Drive</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 1rem auto; padding: 0 1rem; }
+  input, button, select { font: inherit; padding: .5rem; margin: .25rem 0; min-height: 44px; }
+  label { display: block; }
+  input:not([type=file]) { width: 100%; box-sizing: border-box; }
+  nav, .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .row span { flex: 1; min-width: 12rem; }
+  ul { padding: 0; list-style: none; }
+  li { border-bottom: 1px solid; padding: .25rem 0; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<h1>SkillKraft Drive</h1>
+<p id="message" role="status"></p>
+
+<section id="signed-out">
+  <form id="account">
+    <h2 id="account-title">Sign in</h2>
+    <label>Email <input id="email" autocomplete="username"></label>
+    <label id="nickname-field" hidden>Nickname <input id="nickname"></label>
+    <label>Password <input id="password" type="password"></label>
+    <p>Verification code: <strong id="captcha"></strong> <button type="button" id="new-captcha">New code</button></p>
+    <label>Enter the code <input id="code" inputmode="numeric"></label>
+    <button id="submit">Sign in</button>
+  </form>
+  <nav>
+    <button id="show-login">Sign in</button>
+    <button id="show-register">Register</button>
+    <button id="show-reset">Forgot password</button>
+  </nav>
+</section>
+
+<section id="signed-in" hidden>
+  <p><strong id="who"></strong> <span id="who-email"></span></p>
+  <nav>
+    <button id="nav-files">My Files</button>
+    <button id="nav-image">Images</button>
+    <button id="nav-video">Videos</button>
+    <button id="nav-document">Documents</button>
+    <button id="nav-shares">My shares</button>
+    <button id="nav-open">Open a share</button>
+    <button id="nav-recycle">Recycle bin</button>
+    <button id="nav-password">Change password</button>
+    <button id="nav-admin" hidden>Users</button>
+    <button id="logout">Sign out</button>
+  </nav>
+  <h2 id="title">My Files</h2>
+  <div id="tools">
+    <nav><button id="up">Up</button></nav>
+    <label>Folder name <input id="folder-name"></label>
+    <button id="create-folder">New folder</button>
+    <label>Upload a file <input id="file" type="file"></label>
+    <label>Search <input id="search" type="search"></label>
+  </div>
+  <form id="open-share" hidden>
+    <label>Share code <input id="share-code"></label>
+    <label>Access code <input id="share-access"></label>
+    <button id="share-check">Check</button>
+    <button type="button" id="share-save">Save to My Files</button>
+    <p id="share-found"></p>
+  </form>
+  <form id="change-password" hidden>
+    <label>Current password <input id="old-password" type="password"></label>
+    <label>New password <input id="new-password" type="password"></label>
+    <button id="save-password">Change password</button>
+  </form>
+  <ul id="list"></ul>
+</section>
+
+<script>
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  let token = "", captchaId = "", mode = "login", view = "files", folder = { id: 0, path: "My Files", parent: 0 };
+
+  async function call(method, path, body) {
+    const form = body instanceof FormData;
+    const headers = { Authorization: "Bearer " + token };
+    if (body && !form) headers["Content-Type"] = "application/json";
+    const reply = await fetch("/v1/api" + path, { method, headers, body: form ? body : body && JSON.stringify(body) });
+    const answer = await reply.json();
+    // A successful read keeps the last message on screen.
+    if (method !== "GET" || !reply.ok) $("message").textContent = String(answer.message || "Request failed");
+    return reply.ok ? answer : undefined;
+  }
+
+  let asking = 0;
+  async function newCaptcha() {
+    const mine = ++asking;
+    $("captcha").textContent = "";
+    const { data } = await (await fetch("/v1/api/captcha")).json();
+    if (mine !== asking) return;  // a newer code was asked for meanwhile
+    captchaId = data.captcha_id;
+    $("captcha").textContent = data.code;
+    $("code").value = "";
+  }
+
+  function showAccount(next) {
+    mode = next;
+    const titles = { login: "Sign in", register: "Register", reset: "Reset password" };
+    $("account-title").textContent = $("submit").textContent = titles[mode];
+    $("nickname-field").hidden = mode === "login";
+    newCaptcha();
+  }
+
+  $("account").onsubmit = async (event) => {
+    event.preventDefault();
+    const body = { email: $("email").value, password: $("password").value, code: $("code").value,
+                   captcha_id: captchaId, nickname: $("nickname").value };
+    const path = { login: "/auth/login", register: "/auth/register", reset: "/auth/password/reset" }[mode];
+    const answer = await call("POST", path, body);
+    if (!answer) return newCaptcha();
+    if (mode !== "login") return showAccount("login");
+    token = answer.data.token;
+    $("who").textContent = answer.data.nickname;
+    $("who-email").textContent = answer.data.email;
+    $("nav-admin").hidden = answer.data.role !== "admin";
+    $("signed-out").hidden = true;
+    $("signed-in").hidden = false;
+    open("files");
+  };
+
+  function row(text, actions) {
+    const item = document.createElement("li"), box = document.createElement("div"), name = document.createElement("span");
+    box.className = "row";
+    name.textContent = text;
+    box.append(name);
+    for (const [label, id, run] of actions) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.dataset.testid = id;
+      button.onclick = run;
+      box.append(button);
+    }
+    item.append(box);
+    return item;
+  }
+
+  async function act(method, path, body) {
+    if (await call(method, path, body)) await refresh();
+  }
+
+  async function download(file) {
+    const reply = await fetch(`/v1/api/files/${file.id}/download`, { headers: { Authorization: "Bearer " + token } });
+    if (!reply.ok) return;
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(await reply.blob());
+    link.download = file.name;
+    link.click();
+  }
+
+  async function details(file) {
+    const answer = await call("GET", "/files/" + file.id);
+    if (!answer) return;
+    const d = answer.data;
+    const inside = d.type === "folder" ? `, contains ${d.folders} folders and ${d.files} files` : "";
+    alert(`${d.name}\nType: ${d.type === "folder" ? "Folder" : d.category}\nSize: ${d.size} B${inside}\nPath: ${d.path}`);
+  }
+
+  async function move(file) {
+    const answer = await call("GET", "/files?kind=folder");
+    if (!answer) return;
+    const paths = answer.data.map((f) => f.path);
+    const target = prompt("Move to which folder?\n" + ["My Files", ...paths].join("\n"), "My Files");
+    if (target === null) return;
+    const found = answer.data.find((f) => f.path === target);
+    if (target !== "My Files" && !found) return void ($("message").textContent = "No such folder");
+    act("PUT", `/files/${file.id}/move`, { parent: found ? found.id : 0 });
+  }
+
+  function share(file) {
+    const days = prompt("Valid for how many days? 1, 7, 30, or 0 for never", "7");
+    if (days === null) return;
+    const access = prompt("Access code, 4 letters or digits. Leave empty for a random one.", "");
+    if (access === null) return;
+    act("POST", "/shares", { file_id: file.id, days: Number(days), access_code: access }).then(() => open("shares"));
+  }
+
+  function fileRow(f) {
+    const actions = [];
+    if (f.type === "folder") actions.push(["Open", "open-" + f.id, () => { folder = f; open("files", true); }]);
+    else actions.push(["Download", "download-" + f.id, () => download(f)], ["Share", "share-" + f.id, () => share(f)]);
+    actions.push(
+      ["Details", "details-" + f.id, () => details(f)],
+      ["Rename", "rename-" + f.id, () => {
+        const name = prompt("New name", f.name);
+        if (name !== null) act("PUT", "/files/" + f.id, { name });
+      }],
+      ["Move", "move-" + f.id, () => move(f)],
+      ["Delete", "delete-" + f.id, () => act("DELETE", "/files/" + f.id)]);
+    return row(f.name + (f.type === "folder" ? "/" : ""), actions);
+  }
+
+  const views = {
+    async files() {
+      const q = $("search").value;
+      const answer = await call("GET", `/files?parent=${folder.id}&q=${encodeURIComponent(q)}`);
+      return answer && answer.data.map(fileRow);
+    },
+    async shares() {
+      const answer = await call("GET", "/shares");
+      return answer && answer.data.map((s) => row(
+        `${s.name}: code ${s.code}, access ${s.access_code}, expires ${s.expires}`, [
+          ["Change expiry", "expiry-" + s.id, () => {
+            const days = prompt("1, 7, 30, or 0 for never", "7");
+            if (days !== null) act("PUT", "/shares/" + s.id, { days: Number(days) });
+          }],
+          ["Cancel share", "cancel-" + s.id, () => act("DELETE", "/shares/" + s.id)]]));
+    },
+    async recycle() {
+      const answer = await call("GET", "/recycle");
+      return answer && answer.data.map((f) => row(f.path, [
+        ["Restore", "restore-" + f.id, () => act("POST", `/recycle/${f.id}/restore`)],
+        ["Delete for ever", "destroy-" + f.id, () => confirm("Delete for ever?") && act("DELETE", "/recycle/" + f.id)]]));
+    },
+    async admin() {
+      const answer = await call("GET", "/admin/users");
+      return answer && answer.data.map((u) => row(
+        `${u.nickname} (${u.email}), ${u.used} of ${u.quota} B${u.disabled ? ", disabled" : ""}`,
+        u.role === "admin" ? [] : [
+          [u.disabled ? "Enable" : "Disable", "toggle-" + u.id,
+           () => act("PUT", "/admin/users/" + u.id, { disabled: !u.disabled })],
+          ["Set space", "space-" + u.id, () => {
+            const quota = prompt("Space in bytes", u.quota);
+            if (quota !== null) act("PUT", "/admin/users/" + u.id, { quota: Number(quota) });
+          }],
+          ["Delete user", "remove-" + u.id, () => confirm("Delete this user?") && act("DELETE", "/admin/users/" + u.id)]]));
+    }
+  };
+
+  async function refresh() {
+    const kinds = ["image", "video", "document"];
+    let rows = [];
+    if (views[view]) rows = await views[view]();
+    else if (kinds.includes(view)) {
+      const answer = await call("GET", "/files?kind=" + view);
+      rows = answer && answer.data.map(fileRow);
+    }
+    if (rows) $("list").replaceChildren(...rows);
+  }
+
+  function open(next, keepFolder) {
+    view = next;
+    if (next === "files" && !keepFolder) folder = { id: 0, path: "My Files", parent: 0 };
+    const titles = { files: folder.path, image: "Images", video: "Videos", document: "Documents", shares: "My shares",
+                     open: "Open a share", recycle: "Recycle bin", password: "Change password", admin: "Users" };
+    $("title").textContent = titles[next];
+    $("tools").hidden = next !== "files";
+    $("open-share").hidden = next !== "open";
+    $("change-password").hidden = next !== "password";
+    $("list").replaceChildren();
+    refresh();
+  }
+
+  for (const name of ["files", "image", "video", "document", "shares", "open", "recycle", "password", "admin"]) {
+    $("nav-" + name).onclick = () => open(name);
+  }
+  $("up").onclick = async () => {
+    if (folder.parent) {
+      const answer = await call("GET", "/files/" + folder.parent);
+      if (!answer) return;
+      folder = answer.data;
+      open("files", true);
+    } else open("files");
+  };
+  $("create-folder").onclick = async () => {
+    if (await call("POST", "/files/folder", { name: $("folder-name").value, parent: folder.id })) {
+      $("folder-name").value = "";
+      refresh();
+    }
+  };
+  $("file").onchange = async () => {
+    const form = new FormData();
+    form.append("parent", folder.id);
+    form.append("file", $("file").files[0]);
+    $("file").value = "";
+    act("POST", "/files/upload", form);
+  };
+  $("search").oninput = refresh;
+  const asked = () => ({ code: $("share-code").value, access_code: $("share-access").value });
+  $("open-share").onsubmit = async (event) => {
+    event.preventDefault();
+    const answer = await call("POST", "/shares/check", asked());
+    $("share-found").textContent = answer ? `${answer.data.name}, ${answer.data.size} B` : "";
+  };
+  $("share-save").onclick = () => call("POST", "/shares/save", asked());
+  $("change-password").onsubmit = async (event) => {
+    event.preventDefault();
+    await call("PUT", "/auth/password",
+               { old_password: $("old-password").value, new_password: $("new-password").value });
+  };
+  $("logout").onclick = async () => {
+    await call("POST", "/auth/logout");
+    token = "";
+    $("signed-in").hidden = true;
+    $("signed-out").hidden = false;
+    showAccount("login");
+  };
+  $("show-login").onclick = () => showAccount("login");
+  $("show-register").onclick = () => showAccount("register");
+  $("show-reset").onclick = () => showAccount("reset");
+  $("new-captcha").onclick = newCaptcha;
+  showAccount("login");
+</script>
+</body>
+</html>

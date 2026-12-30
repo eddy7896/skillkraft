@@ -10,3 +10,5 @@ __pycache__/
 # Competition papers are copyrighted material; keep them out of the repository.
 Literature/
 learner-accounts.csv
+practice-apps/drive/android/build/
+.deploy/

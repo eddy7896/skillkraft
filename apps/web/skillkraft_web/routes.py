@@ -83,7 +83,7 @@ def home(request: Request) -> Response:
     user = security.current_user(request)
     see_all = user["role"] == "admin"
     results = evaluation_service.released_results(state.engine, state.modules, user["id"])
-    board = dashboard.build(state.engine, state.modules, state.exercises, user["id"], see_all, results)
+    board = dashboard.build(state.engine, state.modules, state.exercises, state.uploads, user["id"], see_all, results)
     return page(request, "progress.html", board=board)
 
 
@@ -93,7 +93,7 @@ def exercise_page(request: Request, slug: str) -> Response:
     user = security.current_user(request)
     view, code, latest = services.open_exercise(request.app.state.engine, exercise, user["id"])
     state = request.app.state
-    result = services.submission(state.engine, state.exercises, latest, user["id"]) if latest else None
+    result = services.submission(state.engine, state.scored, latest, user["id"]) if latest else None
     tasks = [e.slug for e in state.exercises.values() if e.module == exercise.module]
     return page(
         request,
@@ -117,16 +117,16 @@ def submit(request: Request, slug: str, code: Annotated[str, Form()] = "") -> Re
     except services.CodeTooLong:
         return page(request, "message.html", 413, message="Your test file is too long to run.")
     except services.AlreadyRunning:
-        active = services.active_submission(engine, request.app.state.exercises, user["id"])
+        active = services.active_submission(engine, request.app.state.scored, user["id"])
         return page(request, "result.html", 409, result=active, note="Your last run has not finished yet.")
-    found = services.submission(engine, request.app.state.exercises, submission_id, user["id"])
+    found = services.submission(engine, request.app.state.scored, submission_id, user["id"])
     return page(request, "result.html", result=found)
 
 
 @router.get("/submissions/{submission_id}")
 def result(request: Request, submission_id: int) -> Response:
     user = security.current_user(request)
-    found = services.submission(request.app.state.engine, request.app.state.exercises, submission_id, user["id"])
+    found = services.submission(request.app.state.engine, request.app.state.scored, submission_id, user["id"])
     if found is None:
         raise HTTPException(404, "There is no such result.")
     return page(request, "result.html", result=found)

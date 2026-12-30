@@ -45,11 +45,67 @@ services:
       DATABASE_URL: postgresql+psycopg://skillkraft_runner:${RUNNER_DB_PASSWORD:?}@db:5432/skillkraft
       RUN_CAP: ${RUN_CAP:-2}
     volumes:
-      # On the server this must be the socket of a rootless Docker used by nothing else (ADR-0003).
-      - ${RUNNER_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
+      # On the server this is the socket of a rootless Docker used by nothing else (ADR-0003),
+      # set by deploy/setup-rootless-docker.sh. A missing socket must not be replaced by an empty folder.
+      - type: bind
+        source: ${RUNNER_DOCKER_SOCK:-/var/run/docker.sock}
+        target: /var/run/docker.sock
+        bind: { create_host_path: false }
     depends_on:
       setup: { condition: service_completed_successfully }
       sandbox-image: { condition: service_completed_successfully }
+
+  # One worker per tool, so a slow load test never holds up Python or Postman runs (ADR-0013).
+  newman-image:
+    build: { context: ../apps/runner/tools, dockerfile: newman.Dockerfile }
+    image: skillkraft-tool-newman
+    command: ["true"]
+
+  selenium-image:
+    build: { context: ../apps/runner/tools, dockerfile: selenium.Dockerfile }
+    image: skillkraft-tool-selenium
+    command: ["true"]
+
+  jmeter-image:
+    build: { context: ../apps/runner/tools, dockerfile: jmeter.Dockerfile }
+    image: skillkraft-tool-jmeter
+    command: ["true"]
+
+  runner-newman: &tool-runner
+    build: { context: .., dockerfile: deploy/Dockerfile, target: runner }
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://skillkraft_runner:${RUNNER_DB_PASSWORD:?}@db:5432/skillkraft
+      RUNNER_KIND: newman
+      RUN_CAP: ${NEWMAN_CAP:-1}
+    volumes:
+      - type: bind
+        source: ${RUNNER_DOCKER_SOCK:-/var/run/docker.sock}
+        target: /var/run/docker.sock
+        bind: { create_host_path: false }
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      newman-image: { condition: service_completed_successfully }
+
+  runner-selenium:
+    <<: *tool-runner
+    environment:
+      DATABASE_URL: postgresql+psycopg://skillkraft_runner:${RUNNER_DB_PASSWORD:?}@db:5432/skillkraft
+      RUNNER_KIND: selenium
+      RUN_CAP: ${SELENIUM_CAP:-1}
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      selenium-image: { condition: service_completed_successfully }
+
+  runner-jmeter:
+    <<: *tool-runner
+    environment:
+      DATABASE_URL: postgresql+psycopg://skillkraft_runner:${RUNNER_DB_PASSWORD:?}@db:5432/skillkraft
+      RUNNER_KIND: jmeter
+      RUN_CAP: ${JMETER_CAP:-1}
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      jmeter-image: { condition: service_completed_successfully }
 
   caddy:
     image: caddy:2-alpine

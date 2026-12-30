@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block head %}<script src="/static/track.js" defer></script>{% endblock %}
+{% block main %}
+<div data-track="/activity" data-slug="{{ module.slug }}" data-stage="practice" data-csrf="{{ user.csrf }}">
+  <p><a href="/modules/{{ module.slug }}/practise?step={{ step_number }}">← {{ module.title }}</a></p>
+  <article class="card focus stack">
+    <p class="eyebrow">Upload task</p>
+    <h1>{{ task.title }}</h1>
+    <p>{{ task.brief }}</p>
+    {% include "_download.html" %}
+    <details><summary>Hint</summary><p>{{ task.hint }}</p></details>
+    <form class="stack" method="post" action="/uploads/{{ task.slug }}/submit" enctype="multipart/form-data"
+          hx-post="/uploads/{{ task.slug }}/submit" hx-encoding="multipart/form-data"
+          hx-target="#result-{{ task.slug }}" hx-swap="outerHTML" hx-disabled-elt="find button">
+      <input type="hidden" name="csrf" value="{{ user.csrf }}">
+      <label for="upload">Your .{{ extension }} file</label>
+      <input type="file" id="upload" name="upload" accept=".{{ extension }}" required>
+      <div class="row"><button class="button primary">Upload and score</button></div>
+    </form>
+    {% include "_result.html" %}
+  </article>
+</div>
+{% endblock %}

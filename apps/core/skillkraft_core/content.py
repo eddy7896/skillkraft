@@ -137,3 +137,59 @@ def load_exercises(content_dir: Path) -> dict[str, Exercise]:
 def load_evaluations(content_dir: Path) -> dict[str, Exercise]:
     """Tasks kept for official evaluations; they never appear in practice."""
     return _load_all(content_dir / "evaluation")
+
+
+UPLOAD_PREFIX = "upload:"
+# What each tool's submission is called, and the app files a fault may change.
+UPLOAD_FILES = {"newman": "json", "selenium": "py", "jmeter": "jmx"}
+APP_FILES = ("app.py", "cloud.py", "index.html", "cloud.html")
+
+
+@dataclass(frozen=True)
+class Mutant:
+    file: str
+    old: str
+    new: str
+
+
+@dataclass(frozen=True)
+class Upload:
+    """Work made with a tool on the laptop, uploaded and scored by the faults it catches."""
+
+    slug: str
+    tool: str
+    module: str
+    order: int
+    title: str
+    brief: str
+    hint: str
+    min_samples: int
+    starter: str
+    reference: str
+    mutants: tuple[Mutant, ...]
+    bug_notes: tuple[Note, ...]
+
+    @property
+    def job(self) -> str:
+        """The name a run is queued under. The tool in it decides which worker takes it."""
+        return f"{UPLOAD_PREFIX}{self.tool}:{self.slug}"
+
+
+def load_uploads(content_dir: Path) -> dict[str, Upload]:
+    found = []
+    for path in (content_dir / "uploads").glob("*/task.json"):
+        data = json.loads(path.read_text())
+        extension = UPLOAD_FILES[data["tool"]]
+        starter = path.parent / f"starter.{extension}"
+        bugs = data.pop("bugs")
+        found.append(
+            Upload(
+                slug=path.parent.name,
+                starter=starter.read_text() if starter.exists() else "",
+                reference=(path.parent / f"reference.{extension}").read_text(),
+                mutants=tuple(Mutant(b["file"], b["old"], b["new"]) for b in bugs),
+                bug_notes=tuple(Note(b["clue"], b["explanation"]) for b in bugs),
+                **data,
+            )
+        )
+    return {u.slug: u for u in sorted(found, key=lambda u: (u.module, u.order, u.slug))}

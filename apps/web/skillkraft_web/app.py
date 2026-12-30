@@ -9,9 +9,17 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from skillkraft_core import db
-from skillkraft_core.content import load_evaluations, load_exercises, load_modules
+from skillkraft_core.content import load_evaluations, load_exercises, load_modules, load_uploads
 from skillkraft_core.settings import Settings, from_environment
-from skillkraft_web import admin_routes, evaluation_routes, module_routes, routes, security
+from skillkraft_web import (
+    admin_routes,
+    download_routes,
+    evaluation_routes,
+    module_routes,
+    routes,
+    security,
+    upload_routes,
+)
 
 HERE = Path(__file__).parent
 
@@ -24,10 +32,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.exercises = load_exercises(settings.content_dir)
     app.state.unseen = load_evaluations(settings.content_dir)
     app.state.modules = load_modules(settings.content_dir)
+    app.state.uploads = load_uploads(settings.content_dir)
+    # Everything a run can be scored against, by the name it is queued under. Used for clues.
+    app.state.scored = {**app.state.exercises, **{u.job: u for u in app.state.uploads.values()}}
     app.include_router(routes.router)
     app.include_router(admin_routes.router)
     app.include_router(evaluation_routes.router)
     app.include_router(module_routes.router)
+    app.include_router(upload_routes.router)
+    app.include_router(download_routes.router)
     # Mounted files are style, script and fonts only; they hold nothing about any learner or answer.
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 

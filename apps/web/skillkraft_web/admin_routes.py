@@ -18,13 +18,14 @@ def _titles(request: Request) -> dict[str, str]:
     titles = {slug: e.title for slug, e in {**state.exercises, **state.unseen}.items()}
     for slug, module in state.modules.items():
         titles.update({f"example:{slug}:{i}": f"Example: {x.title}" for i, x in enumerate(module.examples)})
+    titles.update({u.job: u.title for u in state.uploads.values()})
     return titles
 
 
 @router.get("/admin/progress")
 def progress(request: Request, number: PageNumber = 1) -> Response:
     state = request.app.state
-    totals, rows, more = admin_service.overview(state.engine, state.modules, state.exercises, number)
+    totals, rows, more = admin_service.overview(state.engine, state.modules, state.exercises, state.uploads, number)
     return page(
         request,
         "admin_progress.html",

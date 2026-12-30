@@ -1,0 +1,614 @@
+{
+  "info": {
+    "name": "sharing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "reset",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/reset/system",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "register ana 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"ana@drive.test\", \"nickname\": \"ana\", \"password\": \"practice-pass-1\", \"captcha_id\": \"{{captcha_id}}\", \"code\": \"{{code}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/v1/api/captcha\"), (error, reply) => {",
+              "  const data = reply.json().data;",
+              "  pm.variables.set(\"captcha_id\", data.captcha_id);",
+              "  pm.variables.set(\"code\", data.code);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "register bo 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"bo@drive.test\", \"nickname\": \"bo\", \"password\": \"practice-pass-1\", \"captcha_id\": \"{{captcha_id}}\", \"code\": \"{{code}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/v1/api/captcha\"), (error, reply) => {",
+              "  const data = reply.json().data;",
+              "  pm.variables.set(\"captcha_id\", data.captcha_id);",
+              "  pm.variables.set(\"code\", data.code);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sign in ana@drive.test 200",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"ana@drive.test\", \"password\": \"practice-pass-1\", \"captcha_id\": \"{{captcha_id}}\", \"code\": \"{{code}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/v1/api/captcha\"), (error, reply) => {",
+              "  const data = reply.json().data;",
+              "  pm.variables.set(\"captcha_id\", data.captcha_id);",
+              "  pm.variables.set(\"code\", data.code);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"ana\", pm.response.json().data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sign in bo@drive.test 200",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"bo@drive.test\", \"password\": \"practice-pass-1\", \"captcha_id\": \"{{captcha_id}}\", \"code\": \"{{code}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/v1/api/captcha\"), (error, reply) => {",
+              "  const data = reply.json().data;",
+              "  pm.variables.set(\"captcha_id\", data.captcha_id);",
+              "  pm.variables.set(\"code\", data.code);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"bo\", pm.response.json().data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sign in admin@drive.test 200",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"admin@drive.test\", \"password\": \"admin-pass-1\", \"captcha_id\": \"{{captcha_id}}\", \"code\": \"{{code}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/v1/api/captcha\"), (error, reply) => {",
+              "  const data = reply.json().data;",
+              "  pm.variables.set(\"captcha_id\", data.captcha_id);",
+              "  pm.variables.set(\"code\", data.code);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"admin\", pm.response.json().data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "upload",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/files/upload",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ana}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "parent",
+              "type": "text",
+              "value": "0"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample.txt"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"file\", pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "share",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/shares",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ana}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"file_id\": {{file}}, \"days\": 1, \"access_code\": \"ab12\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"share\", pm.response.json().data.code);",
+              "pm.collectionVariables.set(\"shareId\", pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "wrong access code",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/shares/check",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{bo}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"{{share}}\", \"access_code\": \"zzzz\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "no access code",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/shares/check",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{bo}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"{{share}}\", \"access_code\": \"\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "right access code",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/shares/check",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{bo}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"{{share}}\", \"access_code\": \"ab12\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "read another's file",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/api/files/{{file}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{bo}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancel another's share",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/v1/api/shares/{{shareId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{bo}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancel",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/v1/api/shares/{{shareId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ana}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "after cancel",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/shares/check",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{bo}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"{{share}}\", \"access_code\": \"ab12\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "not an admin",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/api/admin/users",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{bo}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/api/admin/users",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"boId\", pm.response.json().data.find((u) => u.email === \"bo@drive.test\").id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "disable",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/v1/api/admin/users/{{boId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"disabled\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "disabled user",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/api/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{bo}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

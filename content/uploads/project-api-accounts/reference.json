@@ -1,0 +1,312 @@
+{
+  "info": {
+    "name": "accounts",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "reset",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/reset/system",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "register ana 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"ana@drive.test\", \"nickname\": \"ana\", \"password\": \"practice-pass-1\", \"captcha_id\": \"{{captcha_id}}\", \"code\": \"{{code}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/v1/api/captcha\"), (error, reply) => {",
+              "  const data = reply.json().data;",
+              "  pm.variables.set(\"captcha_id\", data.captcha_id);",
+              "  pm.variables.set(\"code\", data.code);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"message\", () => pm.expect(pm.response.json().message === \"Registered successfully\").to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "register ana 409",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"ana@drive.test\", \"nickname\": \"ana\", \"password\": \"practice-pass-1\", \"captcha_id\": \"{{captcha_id}}\", \"code\": \"{{code}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/v1/api/captcha\"), (error, reply) => {",
+              "  const data = reply.json().data;",
+              "  pm.variables.set(\"captcha_id\", data.captcha_id);",
+              "  pm.variables.set(\"code\", data.code);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "register short 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"short@drive.test\", \"nickname\": \"short\", \"password\": \"abc\", \"captcha_id\": \"{{captcha_id}}\", \"code\": \"{{code}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/v1/api/captcha\"), (error, reply) => {",
+              "  const data = reply.json().data;",
+              "  pm.variables.set(\"captcha_id\", data.captcha_id);",
+              "  pm.variables.set(\"code\", data.code);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "register nodot 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"nodot@drive\", \"nickname\": \"nodot\", \"password\": \"practice-pass-1\", \"captcha_id\": \"{{captcha_id}}\", \"code\": \"{{code}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/v1/api/captcha\"), (error, reply) => {",
+              "  const data = reply.json().data;",
+              "  pm.variables.set(\"captcha_id\", data.captcha_id);",
+              "  pm.variables.set(\"code\", data.code);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sign in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"ana@drive.test\", \"password\": \"practice-pass-1\", \"captcha_id\": \"{{captcha_id}}\", \"code\": \"{{code}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/v1/api/captcha\"), (error, reply) => {",
+              "  const data = reply.json().data;",
+              "  pm.variables.set(\"captcha_id\", data.captcha_id);",
+              "  pm.variables.set(\"code\", data.code);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"ana\", pm.response.json().data.token);",
+              "pm.collectionVariables.set(\"used_id\", pm.variables.get(\"captcha_id\"));",
+              "pm.collectionVariables.set(\"used_code\", pm.variables.get(\"code\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "code used twice",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"ana@drive.test\", \"password\": \"practice-pass-1\", \"captcha_id\": \"{{used_id}}\", \"code\": \"{{used_code}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sign out",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/api/auth/logout",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ana}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "me after sign out",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/api/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ana}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

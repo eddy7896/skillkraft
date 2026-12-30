@@ -4,6 +4,7 @@ import json
 import subprocess
 import threading
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import IO
 
@@ -52,8 +53,40 @@ def _remove(name: str) -> None:
 
 
 def run_tests(source: str, test: str, settings: Settings) -> RunOutcome:
+    payload = {"source": source, "test": test}
+    return _run(settings.sandbox_image, LIMITS, payload, settings.run_timeout_seconds)
+
+
+# Tool runs need more room than a unit test, and the same walls: no network, read-only, no rights.
+TOOL_SIZES = {
+    "newman": ("512m", "1.0", "256"),
+    "selenium": ("1g", "1.0", "512"),
+    "jmeter": ("1g", "1.0", "256"),
+}
+
+
+def tool_limits(tool: str) -> list[str]:
+    memory, cpus, pids = TOOL_SIZES[tool]
+    changed = {
+        "--tmpfs": "--tmpfs=/tmp:rw,size=256m,mode=1777",
+        "--memory": f"--memory={memory}",
+        "--memory-swap": f"--memory-swap={memory}",
+        "--cpus": f"--cpus={cpus}",
+        "--pids-limit": f"--pids-limit={pids}",
+        "--ulimit": "--ulimit=fsize=100000000",
+    }
+    return [changed.get(flag.split("=")[0], flag) for flag in LIMITS]
+
+
+def run_tool(tool: str, app: dict[str, str], work: str, min_samples: int, settings: Settings) -> RunOutcome:
+    """Run uploaded work against a private copy of the practice app inside one throwaway container."""
+    payload = {"tool": tool, "app": app, "work": work, "min_samples": min_samples}
+    return _run(f"skillkraft-tool-{tool}", tool_limits(tool), payload, settings.tool_timeout_seconds)
+
+
+def _run(image: str, limits: list[str], payload: Mapping[str, object], timeout: int) -> RunOutcome:
     name = f"sk-{uuid.uuid4().hex}"
-    command = ["docker", "run", "--rm", "-i", f"--name={name}", *LIMITS, settings.sandbox_image]
+    command = ["docker", "run", "--rm", "-i", f"--name={name}", *limits, image]
     process = subprocess.Popen(  # noqa: S603 - learner code goes in on standard input only
         command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
     )
@@ -62,9 +95,9 @@ def run_tests(source: str, test: str, settings: Settings) -> RunOutcome:
     reader = threading.Thread(target=_keep_head, args=(process.stdout, kept), daemon=True)
     reader.start()
     try:
-        process.stdin.write(json.dumps({"source": source, "test": test}).encode())
+        process.stdin.write(json.dumps(payload).encode())
         process.stdin.close()
-        code = process.wait(timeout=settings.run_timeout_seconds)
+        code = process.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         _remove(name)
         process.kill()
