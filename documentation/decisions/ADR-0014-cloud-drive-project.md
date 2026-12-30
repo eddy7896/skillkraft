@@ -31,4 +31,4 @@ The modules practise one tool at a time on a very small app. The competition tas
 | The first API is unchanged | `tests/test_practice_app.py`, `tests/test_uploads.py` |
 
 ## Status of the work
-API and web page built and checked. The Android app builds and installs; its screens have not been verified on an emulator, and it has not been run under Appium.
+Built. The web page was walked in headless Chrome, and the Android app under Appium on an Android emulator (API 37). Those walkthrough scripts are not in the repository. Not tried on other Android versions or on a physical phone.

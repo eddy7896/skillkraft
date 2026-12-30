@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Practice" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <!-- Dark status bar icons on the light background. -->
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

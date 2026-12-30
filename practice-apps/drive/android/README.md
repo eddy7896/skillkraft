@@ -19,6 +19,8 @@ Package `dev.skillkraft.cloud`, activity `.MainActivity`. Resource ids are `dev.
 | My Files | `path`, `up`, `new_folder`, `upload`, `search`, `search_go` |
 | Dialogs | `input`, and for a share `code`, `access`, `check`, `found`, `save` |
 
+- `menu` opens a list of places: tap an entry by its text.
 - The row menu button has the accessibility label `More <name>`.
+- Dialog buttons are Android's own: `android:id/button1` for OK or Close and `android:id/button2` for Cancel. Their text may show in capitals.
 - The server's messages appear as toasts, for example "Registered successfully".
 - The administrator is `admin@drive.test` with password `admin-pass-1`.

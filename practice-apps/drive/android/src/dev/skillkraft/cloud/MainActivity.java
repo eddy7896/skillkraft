@@ -15,7 +15,6 @@ import android.text.InputType;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -145,7 +144,7 @@ public class MainActivity extends Activity {
             api.server = server.getText().toString().trim();
             captcha.setText("");
             request(() -> api.call("GET", "/captcha", null), answer -> {
-                if (!captcha.isAttachedToWindow()) {
+                if (captcha.getParent() == null) {
                     return;  // the screen has changed meanwhile
                 }
                 captchaId = answer.getJSONObject("data").getString("captcha_id");
@@ -218,26 +217,26 @@ public class MainActivity extends Activity {
         refresh();
     }
 
+    /** A list in a dialog stays still, so a test can tap an entry reliably. */
     private void menu() {
-        HorizontalScrollView across = new HorizontalScrollView(this);
-        across.setId(R.id.menu);
-        LinearLayout bar = new LinearLayout(this);
-        across.addView(bar);
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
         String[][] places = {{"files", "My Files"}, {"image", "Images"}, {"video", "Videos"},
             {"document", "Documents"}, {"shares", "My shares"}, {"recycle", "Recycle bin"}};
         for (String[] place : places) {
-            button(bar, View.NO_ID, place[1], () -> open(place[0], null));
+            add(labels, actions, place[1], () -> open(place[0], null));
         }
-        button(bar, View.NO_ID, "Open a share", this::openShare);
-        button(bar, View.NO_ID, "Change password", this::changePassword);
+        add(labels, actions, "Open a share", this::openShare);
+        add(labels, actions, "Change password", this::changePassword);
         if ("admin".equals(user.optString("role"))) {
-            button(bar, View.NO_ID, "Users", () -> open("admin", null));
+            add(labels, actions, "Users", () -> open("admin", null));
         }
-        button(bar, View.NO_ID, "Sign out", () -> request(() -> api.call("POST", "/auth/logout", null), answer -> {
+        add(labels, actions, "Sign out", () -> request(() -> api.call("POST", "/auth/logout", null), answer -> {
             api.token = "";
             loginScreen();
         }));
-        screen.addView(across);
+        button(screen, R.id.menu, "Menu", () -> new AlertDialog.Builder(this).setTitle("Menu")
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> actions.get(which).run()).show());
     }
 
     private void up() {
