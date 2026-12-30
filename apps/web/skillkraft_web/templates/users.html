@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block main %}
+<h1>Accounts</h1>
+{% if created %}
+<section class="card" role="status">
+  <h2>New passwords</h2>
+  <p>Copy these now. They are not shown again.</p>
+  <table>
+    <thead><tr><th scope="col">User ID</th><th scope="col">Password</th></tr></thead>
+    <tbody>
+      {% for name, password in created %}
+      <tr data-username="{{ name }}" data-password="{{ password }}"><td><code>{{ name }}</code></td><td><code>{{ password }}</code></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+<form method="post" action="/admin/users" class="card row">
+  <input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <label for="count">How many new learners</label>
+  <input id="count" name="count" type="number" min="1" max="40" value="1" required>
+  <button class="button primary">Create accounts</button>
+</form>
+<table class="card">
+  <thead><tr><th scope="col">User ID</th><th scope="col">Role</th><th scope="col">State</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.username }}</td><td>{{ u.role }}</td><td>{{ "Disabled" if u.disabled else "Active" }}</td>
+      <td class="row">
+        <form method="post" action="/admin/users/{{ u.id }}/reset">
+          <input type="hidden" name="csrf" value="{{ user.csrf }}">
+          <button class="button quiet">New password<span class="sr"> for {{ u.username }}</span></button>
+        </form>
+        {% if u.id != user.id %}
+        <form method="post" action="/admin/users/{{ u.id }}/disabled">
+          <input type="hidden" name="csrf" value="{{ user.csrf }}">
+          <input type="hidden" name="disabled" value="{{ 'false' if u.disabled else 'true' }}">
+          <button class="button quiet">{{ "Enable" if u.disabled else "Disable" }}<span class="sr"> {{ u.username }}</span></button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="row">
+  {% if number > 1 %}<a href="/admin/users?number={{ number - 1 }}">Previous page</a>{% endif %}
+  {% if more %}<a href="/admin/users?number={{ number + 1 }}">Next page</a>{% endif %}
+</p>
+{% endblock %}

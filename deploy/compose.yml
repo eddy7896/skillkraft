@@ -1,0 +1,67 @@
+# Run from the project root: docker compose --env-file .env -f deploy/compose.yml up -d --build
+name: skillkraft
+x-owner-url: &owner-url postgresql+psycopg://postgres:${POSTGRES_PASSWORD:?}@db:5432/skillkraft
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: skillkraft
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "skillkraft"]
+      interval: 3s
+      retries: 20
+
+  setup:
+    build: { context: .., dockerfile: deploy/Dockerfile, target: web }
+    command: ["python", "-m", "skillkraft_core.cli", "setup", "admin"]
+    environment:
+      DATABASE_URL: *owner-url
+      WEB_DB_PASSWORD: ${WEB_DB_PASSWORD:?}
+      RUNNER_DB_PASSWORD: ${RUNNER_DB_PASSWORD:?}
+      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:?}
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    build: { context: .., dockerfile: deploy/Dockerfile, target: web }
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://skillkraft_web:${WEB_DB_PASSWORD:?}@db:5432/skillkraft
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  sandbox-image:
+    build: ../apps/runner/sandbox
+    image: skillkraft-sandbox-python
+    command: ["true"]
+
+  runner:
+    build: { context: .., dockerfile: deploy/Dockerfile, target: runner }
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://skillkraft_runner:${RUNNER_DB_PASSWORD:?}@db:5432/skillkraft
+      RUN_CAP: ${RUN_CAP:-2}
+    volumes:
+      # On the server this must be the socket of a rootless Docker used by nothing else (ADR-0003).
+      - ${RUNNER_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      sandbox-image: { condition: service_completed_successfully }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME:-localhost}
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [web]
+
+volumes:
+  db-data:
+  caddy-data:

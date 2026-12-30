@@ -1,0 +1,8 @@
+{
+  "order": 1,
+  "session": 2,
+  "title": "Your first test: adding up a basket",
+  "brief": "A shop adds up the prices in a basket. An empty basket costs 0. Prices are whole numbers.",
+  "signature": "total(prices: list[int]) -> int",
+  "hint": "Try an empty list, one price, several different prices, and two prices that are the same."
+}

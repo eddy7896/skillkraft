@@ -1,0 +1,8 @@
+{
+  "order": 4,
+  "session": 4,
+  "title": "Decision tables: shipping cost",
+  "brief": "Members with an order of 50 or more ship free. Members with a smaller order pay 3. Others pay 5 for an order of 50 or more, and 8 for a smaller order.",
+  "signature": "shipping(member: bool, amount: int) -> int",
+  "hint": "Two conditions make four rules. Test every rule, and think about an amount of exactly 50."
+}

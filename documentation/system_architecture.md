@@ -2,7 +2,7 @@
 Purpose: apps, boundaries and deployment.
 Status: draft for Gate 3, 2026-12-30.
 
-Decisions: [ADR-0001](decisions/ADR-0001-stack-and-boundaries.md), [ADR-0003](decisions/ADR-0003-sandbox-for-learner-code.md), [ADR-0005](decisions/ADR-0005-practice-apps-and-laptop-tools.md). Everything here is **planned; nothing is built**.
+Decisions: [ADR-0001](decisions/ADR-0001-stack-and-boundaries.md), [ADR-0003](decisions/ADR-0003-sandbox-for-learner-code.md), [ADR-0005](decisions/ADR-0005-practice-apps-and-laptop-tools.md). The web app, runner, exercises and deployment files exist for release 1; practice apps are **planned**. Shared code is in `apps/core` ([ADR-0009](decisions/ADR-0009-release-1-build-choices.md)).
 
 | Part | Planned folder | Purpose | Called by |
 |---|---|---|---|

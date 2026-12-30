@@ -1,0 +1,6 @@
+{$PUBLIC_HOSTNAME} {
+	request_body {
+		max_size 64KB
+	}
+	reverse_proxy web:8000
+}

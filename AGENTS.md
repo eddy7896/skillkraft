@@ -16,7 +16,7 @@ If code and documents disagree, stop and say so.
 ## Current reality
 | Exists | Planned (do not assume it exists) |
 |---|---|
-| Documents, design system, Project Hub (`hub/`, run locally), `tools/checks`, `evals`, git repository, CI workflow, `Literature/` (not in git) | `apps/web`, `apps/runner`, `practice-apps`, `content`, `deploy` |
+| Documents, design system, Project Hub (`hub/`, run locally), `tools/checks`, `evals`, git repository, CI workflow, release 1 in `apps/` (`core`, `web`, `runner`), six Python exercises in `content`, `deploy`, `tests`, `Literature/` (not in git). Not yet deployed to any server | `practice-apps`, JavaScript, mobile, performance and web-automation modules |
 
 ## Commands
 - Open the Project Hub: `python3 -m http.server 8765 -d hub`, then visit http://localhost:8765
@@ -30,7 +30,11 @@ If code and documents disagree, stop and say so.
 - Regenerate design tokens: `node tools/checks/design-check.mjs build`
 - Grade golden-set answers: `node evals/grade-answers.mjs evals/hallucination-golden.json evals/golden-ideal.json`
 
-Lint, type checks and the local stack command arrive with release 1.
+- Product tests (need Docker and a PostgreSQL on port 55432): `uv run pytest`
+- Test database: `docker run -d --name skillkraft-test-db -p 127.0.0.1:55432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=skillkraft_test postgres:17-alpine`
+- Sandbox image: `docker build -t skillkraft-sandbox-python apps/runner/sandbox`
+- Lint and types: `uv run ruff check apps tests deploy`, `uv run mypy`
+- Local stack (fill `.env` from `.env.example`): `docker compose --env-file .env -f deploy/compose.yml up -d --build`
 
 ## Non-negotiable rules
 1. Learner code runs only in a throwaway, limited, offline sandbox (E-SBX-1, E-SBX-2).

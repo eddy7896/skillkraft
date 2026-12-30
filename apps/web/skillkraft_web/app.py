@@ -1,0 +1,50 @@
+"""Application factory."""
+
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, Request, Response
+from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from skillkraft_core import db
+from skillkraft_core.content import load_exercises
+from skillkraft_core.settings import Settings, from_environment
+from skillkraft_web import routes, security
+
+HERE = Path(__file__).parent
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or from_environment()
+    app = FastAPI(dependencies=[Depends(security.guard)], docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.settings = settings
+    app.state.engine = db.make_engine(settings.database_url)
+    app.state.exercises = load_exercises(settings.content_dir)
+    app.include_router(routes.router)
+    # Mounted files are style, script and fonts only; they hold nothing about any learner or answer.
+    app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+
+    @app.exception_handler(security.SignInRequired)
+    async def to_sign_in(_: Request, __: Exception) -> Response:
+        return RedirectResponse("/login", status_code=303)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def explain(request: Request, error: StarletteHTTPException) -> Response:
+        return routes.page(request, "message.html", error.status_code, message=str(error.detail))
+
+    @app.middleware("http")
+    async def protect(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        length = request.headers.get("content-length", "0")
+        chunked = "transfer-encoding" in request.headers
+        if chunked or not length.isdigit() or int(length) > security.MAX_BODY_BYTES:
+            response: Response = PlainTextResponse("That is too large to send.", status_code=413)
+        else:
+            response = await call_next(request)
+        response.headers.update(security.HEADERS)
+        if not request.url.path.startswith("/static"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    return app

@@ -1,0 +1,8 @@
+{
+  "order": 2,
+  "session": 3,
+  "title": "Equivalence partitions: ticket prices",
+  "brief": "A cinema charges by age. Ages 0 to 12 pay 5. Ages 13 to 64 pay 10. Ages 65 to 120 pay 7. Any other age raises ValueError.",
+  "signature": "ticket_price(age: int) -> int",
+  "hint": "Pick one value from each group of ages, including the two groups that are not allowed."
+}
