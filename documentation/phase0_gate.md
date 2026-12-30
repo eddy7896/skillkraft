@@ -37,3 +37,17 @@ Status: passed, 2026-12-30.
 
 ## Owner actions
 None for this gate.
+
+## Gate 5 record
+Status: waiting for the owner, 2026-12-30.
+
+| Item | Result |
+|---|---|
+| Private repository `eddy7896/skillkraft` | created; `Literature/` not uploaded |
+| [Pull request 1](https://github.com/eddy7896/skillkraft/pull/1) into `staging` | branch policy, checks, secret scan passed |
+| First CI run | branch policy failed (needed a branch CI had not fetched); fixed with a test that failed first |
+| Branch protection | not available on the current GitHub plan |
+
+Not proven: nothing blocks a direct push or a merge with failing checks.
+
+Owner actions: review and merge pull request 1; decide later whether to pay for branch protection.

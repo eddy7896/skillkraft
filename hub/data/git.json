@@ -30,7 +30,7 @@
   ],
   "ownerActions": [
     "Review and merge the first pull request into staging.",
-    "Switch on protection for main and staging if the GitHub plan allows it.",
+    "Branch protection needs a paid GitHub plan; until then do not push directly or merge with failing checks.",
     "Provide server access and a domain before release 1.",
     "Choose a backup destination."
   ]

@@ -20,7 +20,7 @@ One builder and one approver. The separate branch per app of the full model adds
 - **Only `main`:** no place to try a release before learners use it.
 
 ## Consequences
-- Until branch protection is on, the rules are enforced by checks and habit, not by GitHub.
+- Branch protection is not available for this private repository on the current GitHub plan (API answered 403, 2026-12-30). The rules are enforced by checks and habit, not by GitHub.
 
 ## Enforcement
 | Rule | Check |
@@ -28,4 +28,4 @@ One builder and one approver. The separate branch per app of the full model adds
 | Allowed merges and names | E-BRANCH-1 and the branch-policy job |
 
 ## Status of the work
-Workflow files written; not yet run on GitHub.
+Running on [pull request 1](https://github.com/eddy7896/skillkraft/pull/1): branch policy, checks and secret scan passed on 2026-12-30.
