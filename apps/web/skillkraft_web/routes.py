@@ -103,7 +103,7 @@ def exercise_page(request: Request, slug: str) -> Response:
         result=result,
         box=f"result-{slug}",
         module=state.modules[exercise.module],
-        step_number=len(state.modules[exercise.module].quiz) + tasks.index(slug) + 1,
+        step_number=tasks.index(slug) + 1,
     )
 
 

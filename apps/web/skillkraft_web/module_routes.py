@@ -37,23 +37,24 @@ def learn(request: Request, slug: str, step: Step = None) -> Response:
 
 @router.get("/modules/{slug}/practise")
 def practise(request: Request, slug: str, step: Step = None) -> Response:
-    """One question per page: the multiple-choice ones first, then the test-writing tasks."""
+    """One item per page: the test-writing tasks first, then the multiple-choice questions."""
     state = request.app.state
     module = module_or_404(request, slug)
     user = security.current_user(request)
     answers, tasks = services.practice_of(state.engine, module, state.exercises, user["id"])
     total = len(module.quiz) + len(tasks)
     number = min(step or dashboard.practice_step(module, answers, tasks), total)
-    index = number - 1 - len(module.quiz)
+    index = number - 1 - len(tasks)  # the question, once the tasks are passed
     return page(
         request,
         "module_practise.html",
         module=module,
         number=number,
         total=total,
-        question=module.quiz[number - 1] if index < 0 else None,
-        chosen=answers.get(number - 1),
-        task=tasks[index] if index >= 0 else None,
+        index=index,
+        question=module.quiz[index] if index >= 0 else None,
+        chosen=answers.get(index),
+        task=tasks[number - 1] if index < 0 else None,
     )
 
 

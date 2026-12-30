@@ -6,7 +6,7 @@
 {% set label = "Question" %}{% include "_stepper.html" %}
 <div data-track="/activity" data-slug="{{ module.slug }}" data-stage="practice" data-csrf="{{ user.csrf }}">
   {% if question %}
-    {% set q = question %}{% set index = number - 1 %}{% include "_question.html" %}
+    {% set q = question %}{% include "_question.html" %}
   {% else %}
   <article class="card focus stack">
     <p class="eyebrow">Test-writing task</p>

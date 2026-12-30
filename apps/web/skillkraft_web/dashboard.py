@@ -53,10 +53,10 @@ def learn_step(engine: Engine, module: Module, user_id: int) -> int:
 
 
 def practice_step(module: Module, answers: dict[int, int], tasks: list[ExerciseView]) -> int:
-    """The first question not yet right, then the first task not yet complete."""
-    wrong = [i + 1 for i, q in enumerate(module.quiz) if answers.get(i) != q.answer]
-    open_tasks = [len(module.quiz) + i + 1 for i, task in enumerate(tasks) if task.best != 100]
-    return next(iter(wrong + open_tasks), 1)
+    """The first task not yet complete, then the first question not yet right."""
+    open_tasks = [i + 1 for i, task in enumerate(tasks) if task.best != 100]
+    wrong = [len(tasks) + i + 1 for i, q in enumerate(module.quiz) if answers.get(i) != q.answer]
+    return next(iter(open_tasks + wrong), 1)
 
 
 def build(

@@ -53,7 +53,7 @@ def test_an_example_can_be_edited_and_run_without_being_scored(owner, client):
 def test_practice_questions_explain_only_after_an_answer(owner, client):
     csrf = sign_in(client, "l01", add_user(owner, "l01"))
     question = MODULES["first-test"].quiz[0]
-    page = client.get("/modules/first-test/practise").text
+    page = client.get("/modules/first-test/practise?step=4").text
     assert question.options[0] in page.replace("&#39;", "'") and question.explanation not in page
     wrong = (question.answer + 1) % 4
     sent = client.post("/modules/first-test/questions/0", data={"csrf": csrf, "choice": str(wrong)})
@@ -75,16 +75,17 @@ def test_learn_shows_one_thing_at_a_time(owner, client):
     assert "Step 7 of 7" in client.get("/modules/first-test/learn?step=99").text
 
 
-def test_practise_shows_one_question_at_a_time_and_resumes(owner, client):
+def test_practise_shows_the_writing_tasks_first_then_the_questions(owner, client):
     csrf = sign_in(client, "l01", add_user(owner, "l01"))
     quiz = MODULES["first-test"].quiz
     first = client.get("/modules/first-test/practise").text
-    assert "Question 1 of 10" in first and first.count('name="choice"') == 4
+    assert "Question 1 of 10" in first and "Open the task" in first and 'name="choice"' not in first
+    question = client.get("/modules/first-test/practise?step=4").text
+    assert "Question 4 of 10" in question and question.count('name="choice"') == 4
+    assert "/modules/first-test/questions/0" in question
     reply = client.post("/modules/first-test/questions/0", data={"csrf": csrf, "choice": str(quiz[0].answer)}).text
     assert 'id="question-0"' in reply and "/modules/first-test/questions/0" in reply
-    assert "Question 2 of 10" in client.get("/modules/first-test/practise").text
-    task = client.get("/modules/first-test/practise?step=8").text
-    assert "Question 8 of 10" in task and "Open the task" in task
+    assert "practise?step=1" in client.get("/exercises/first-test").text
 
 
 def test_the_dashboard_says_what_to_do_next_and_locks_unreleased_modules(owner, client):
