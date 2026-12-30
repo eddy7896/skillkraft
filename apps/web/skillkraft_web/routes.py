@@ -44,7 +44,7 @@ def health() -> Response:
 
 @router.get("/login")
 def login_form(request: Request) -> Response:
-    return page(request, "login.html", message="")
+    return page(request, "login.html", message="", username="")
 
 
 @router.post("/login")
@@ -57,9 +57,9 @@ def login(
     try:
         token = services.sign_in(request.app.state.engine, username.strip().lower(), password, address)
     except accounts.TooManyAttempts:
-        return page(request, "login.html", 429, message="Too many wrong passwords. Wait 15 minutes.")
+        return page(request, "login.html", 429, message="Too many wrong passwords. Wait 15 minutes.", username=username)
     if token is None:
-        return page(request, "login.html", 401, message="That user ID and password do not match.")
+        return page(request, "login.html", 401, message="That user ID and password do not match.", username=username)
     response = RedirectResponse("/", status_code=303)
     secure = request.app.state.settings.cookie_secure
     response.set_cookie(
