@@ -1,8 +1,9 @@
 {
   "order": 1,
-  "session": 15,
+  "session": 3,
   "title": "Order discount",
   "brief": "A shop gives a percentage discount on an order total in whole pounds. Under 100 gives 0. From 100 to 499 gives 5. 500 or more gives 10. A negative total raises ValueError.",
   "signature": "discount(total: int) -> int",
-  "hint": ""
+  "hint": "",
+  "module": "boundaries"
 }

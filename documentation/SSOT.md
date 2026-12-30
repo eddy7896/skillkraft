@@ -25,6 +25,7 @@ Marks: `[OWNER]` decided by the owner, `[ADR-n]` decided in an ADR, `[DESIGN]` t
 
 ## Learning and evaluation
 - L1 Each exercise follows Learn, Practise, Evaluate. `[OWNER]`
+- L4 A module is one topic: concepts and runnable examples, 10 practice questions, 10 unseen evaluation questions. `[OWNER]`
 - L2 Each surviving bug gets a clue and an explanation, without any code from the bug. `[OWNER]`
 - L3 The trainer sees the time each learner spent on each step. Time counts only while the page is visible and in use. `[DESIGN]`
 - E1 Only the trainer creates, starts and closes an evaluation, on exercises never used in practice. `[OWNER]`

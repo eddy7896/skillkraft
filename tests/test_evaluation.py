@@ -8,10 +8,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from skillkraft_core import db
-from skillkraft_core.content import load_evaluations, load_exercises
+from skillkraft_core.content import load_evaluations, load_exercises, load_modules
 from skillkraft_runner.worker import process_one, score_code
 
 UNSEEN = load_evaluations(CONTENT)
+TASKS = sorted(slug for slug, e in UNSEEN.items() if e.module == "boundaries")
+EXAM = load_modules(CONTENT)["boundaries"].exam
 
 
 @pytest.mark.parametrize("slug", sorted(UNSEEN))
@@ -32,7 +34,7 @@ def room(owner, app) -> Iterator[tuple]:
     ):
         admin = sign_in(boss, "boss", add_user(owner, "boss", "admin"))
         token = sign_in(learner, "l01", add_user(owner, "l01"))
-        data = {"csrf": admin, "title": "Week one", "minutes": "30", "slugs": sorted(UNSEEN)}
+        data = {"csrf": admin, "title": "Week one", "minutes": "30", "module": "boundaries"}
         assert boss.post("/admin/evaluations", data=data).status_code == 200
         yield boss, admin, learner, token
 
@@ -45,12 +47,17 @@ def test_nothing_unseen_shows_before_the_start(room):
 
 def test_an_open_evaluation_locks_practice_and_hides_the_score(owner, room):
     boss, admin, learner, token = room
-    slug = sorted(UNSEEN)[0]
+    slug = TASKS[0]
     boss.post("/admin/evaluations/1/start", data={"csrf": admin})
-    for path in ("/", "/exercises/first-test", "/exercises/first-test/learn", "/submissions/1"):
+    for path in ("/", "/exercises/first-test", "/modules/first-test/learn", "/submissions/1"):
         response = learner.get(path, follow_redirects=False)
         assert response.headers.get("location") == "/evaluation", path
-    assert UNSEEN[slug].brief in learner.get("/evaluation").text
+    paper = learner.get("/evaluation").text
+    assert UNSEEN[slug].brief in paper and paper.count('class="card stack answer"') == 8
+    assert not [q for q in EXAM if q.explanation in paper]
+    for number, question in enumerate(EXAM[:4]):
+        sent = learner.post("/evaluation/answers", data={"csrf": token, "question": number, "choice": question.answer})
+        assert sent.status_code == 204
 
     sent = learner.post(f"/evaluation/{slug}/submit", data={"csrf": token, "code": UNSEEN[slug].reference_test})
     assert sent.status_code == 200
@@ -60,7 +67,8 @@ def test_an_open_evaluation_locks_practice_and_hides_the_score(owner, room):
     shown = learner.get("/submissions/1/sealed").text
     assert "Sent" in shown and "Score" not in shown and 'class="clue"' not in shown
     assert "%</span>" not in learner.get("/evaluation").text
-    assert "100%" in boss.get("/admin/evaluations/1").text
+    watch = boss.get("/admin/evaluations/1").text
+    assert "100%" in watch and "4 right" in watch
 
     boss.post("/admin/evaluations/1/close", data={"csrf": admin})
     assert "%</span>" not in learner.get("/evaluation").text
@@ -84,13 +92,13 @@ def test_late_work_is_refused(owner, room):
     boss.post("/admin/evaluations/1/start", data={"csrf": admin})
     with owner.begin() as conn:
         conn.execute(text("UPDATE evaluations SET started_at = now() - interval '31 minutes'"))
-    late = learner.post(f"/evaluation/{sorted(UNSEEN)[0]}/submit", data={"csrf": token, "code": "x"})
+    late = learner.post(f"/evaluation/{TASKS[0]}/submit", data={"csrf": token, "code": "x"})
     assert late.status_code == 409
 
 
 def test_each_task_can_be_sent_while_another_is_still_running(room):
     boss, admin, learner, token = room
     boss.post("/admin/evaluations/1/start", data={"csrf": admin})
-    first, second = sorted(UNSEEN)[:2]
+    first, second = TASKS
     for slug, status in ((first, 200), (second, 200), (first, 409)):
         assert learner.post(f"/evaluation/{slug}/submit", data={"csrf": token, "code": "x"}).status_code == status

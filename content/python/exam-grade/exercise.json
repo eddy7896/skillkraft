@@ -1,0 +1,31 @@
+{
+  "order": 2,
+  "session": 3,
+  "module": "partitions",
+  "title": "Exam grades",
+  "brief": "A mark from 0 to 100. 70 and above is \"distinction\", 40 to 69 is \"pass\", below 40 is \"fail\". Other marks raise ValueError.",
+  "signature": "grade(mark: int) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "Have you checked the top group?",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    },
+    {
+      "clue": "Have you checked the bottom group?",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    },
+    {
+      "clue": "What happens below the allowed marks?",
+      "explanation": "Refusing bad input is behaviour too. Assert that the error is raised."
+    },
+    {
+      "clue": "What happens above the allowed marks?",
+      "explanation": "Refusing bad input is behaviour too. Assert that the error is raised."
+    },
+    {
+      "clue": "Have you checked the middle group?",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    }
+  ]
+}

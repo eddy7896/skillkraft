@@ -53,6 +53,17 @@
   });
   document.addEventListener("contextmenu", function (event) { event.preventDefault(); });
 
+  document.querySelectorAll("fieldset.answer").forEach(function (set) {
+    set.addEventListener("change", function (event) {
+      const note = set.querySelector(".saved");
+      const body = new URLSearchParams({ csrf: work.dataset.csrf, question: set.dataset.question, choice: event.target.value });
+      fetch("/evaluation/answers", { method: "POST", body: body, signal: AbortSignal.timeout(5000) }).then(
+        function (response) { note.textContent = response.ok ? "Saved." : "Not saved. Choose it again."; },
+        function () { note.textContent = "Not saved. Choose it again."; }
+      );
+    });
+  });
+
   const clock = document.getElementById("clock");
   const end = Date.now() + Number(work.dataset.seconds) * 1000;
   let sentAtEnd = false;

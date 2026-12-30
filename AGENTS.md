@@ -16,7 +16,7 @@ If code and documents disagree, stop and say so.
 ## Current reality
 | Exists | Planned (do not assume it exists) |
 |---|---|
-| Documents, design system, Project Hub (`hub/`, run locally), `tools/checks`, `evals`, git repository, CI workflow, release 1 in `apps/` (`core`, `web`, `runner`), six Python exercises in `content`, `deploy`, `tests`, `Literature/` (not in git). Not yet deployed to any server | `practice-apps`, JavaScript, mobile, performance and web-automation modules |
+| Documents, design system, Project Hub (`hub/`, run locally), `tools/checks`, `evals`, git repository, CI workflow, release 1 in `apps/` (`core`, `web`, `runner`), six topic modules in `content`, `deploy`, `tests`, `Literature/` (not in git). Not yet deployed to any server | `practice-apps`, JavaScript, mobile, performance and web-automation modules |
 
 ## Commands
 - Open the Project Hub: `python3 -m http.server 8765 -d hub`, then visit http://localhost:8765

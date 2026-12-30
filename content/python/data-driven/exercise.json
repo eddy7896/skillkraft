@@ -1,15 +1,10 @@
 {
-  "order": 6,
+  "order": 1,
   "session": 5,
   "title": "Data-driven tests: leap years",
   "brief": "A year is a leap year when it divides by 4, except years that divide by 100, unless they also divide by 400.",
   "signature": "is_leap(year: int) -> bool",
   "hint": "Use pytest.mark.parametrize with a table of years and expected answers. Cover all three rules, and more than one kind of ordinary year, odd and even.",
-  "lesson": [
-    "A data-driven test runs the same check over a table of inputs and expected answers, using pytest.mark.parametrize.",
-    "Choose rows for every rule and every exception to a rule. Adding a case is then one line."
-  ],
-  "example": "@pytest.mark.parametrize(\"number,even\", [(2, True), (3, False)])\ndef test_even(number, even):\n    assert is_even(number) is even",
   "bug_notes": [
     {
       "clue": "There is an exception to the four-year rule. Is it in your table?",
@@ -27,5 +22,6 @@
       "clue": "Try more kinds of ordinary year.",
       "explanation": "A table with one odd ordinary year misses mistakes that only affect even ones."
     }
-  ]
+  ],
+  "module": "data-driven"
 }

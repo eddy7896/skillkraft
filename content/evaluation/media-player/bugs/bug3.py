@@ -1,0 +1,11 @@
+def press(state: str, button: str) -> str:
+    moves = {
+        ("stopped", "play"): "playing",
+        ("paused", "play"): "playing",
+        ("playing", "pause"): "paused",
+        ("playing", "stop"): "stopped",
+        ("paused", "stop"): "stopped",
+    }
+    if (state, button) not in moves:
+        return state
+    return moves[(state, button)]

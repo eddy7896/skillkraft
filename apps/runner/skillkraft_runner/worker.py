@@ -46,6 +46,16 @@ def score_code(exercise: Exercise, test: str, settings: Settings) -> Result:
     return Result(caught * 100 // len(exercise.bugs), survivors, shown)
 
 
+PLAYGROUND = {"passed": "All tests passed.", "failed": "Some tests failed.", "timeout": "Stopped: it took too long."}
+
+
+def play(source: str, test: str, settings: Settings) -> str:
+    """A playground run: the learner's own code and test. Nothing is scored."""
+    outcome = run_tests(source, test, settings)
+    shown = "\n".join(line for line in outcome.output.splitlines() if "generated xml file" not in line)
+    return f"{PLAYGROUND[outcome.status]}\n\n{shown}"
+
+
 def _requeue_after(settings: Settings, bug_count: int) -> int:
     return settings.run_timeout_seconds * (bug_count + 1) + 60
 
@@ -58,9 +68,13 @@ def process_one(engine: Engine, exercises: dict[str, Exercise], settings: Settin
         job = repo.claim_submission(conn)
     if job is None:
         return False
+    status, score, survivors = "done", None, []
     try:
-        result = score_code(exercises[job["exercise_slug"]], job["code"], settings)
-        status, score, survivors, output = "done", result.score, result.survivors, result.output
+        if job["source"] is not None:
+            output = play(job["source"], job["code"], settings)
+        else:
+            result = score_code(exercises[job["exercise_slug"]], job["code"], settings)
+            score, survivors, output = result.score, result.survivors, result.output
     except Exception:
         log.exception(json.dumps({"event": "run_failed", "submission": job["id"]}))
         status, score, survivors = "failed", None, []

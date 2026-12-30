@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "session": 5,
+  "module": "data-driven",
+  "title": "Kind of triangle",
+  "brief": "Three side lengths. All equal is \"equilateral\", two equal \"isosceles\", none equal \"scalene\". A side of 0 or less raises ValueError.",
+  "signature": "kind(a: int, b: int, c: int) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

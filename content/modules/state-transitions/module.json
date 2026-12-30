@@ -1,0 +1,212 @@
+{
+  "order": 5,
+  "session": 4,
+  "title": "State transitions",
+  "concepts": [
+    {
+      "title": "States and events",
+      "text": "Some things behave differently depending on their state. An event moves them from one state to another."
+    },
+    {
+      "title": "Allowed moves",
+      "text": "Draw the states and the arrows between them. Each arrow needs a test."
+    },
+    {
+      "title": "Forbidden moves",
+      "text": "Every missing arrow is a move that must be refused."
+    },
+    {
+      "title": "Sequences",
+      "text": "A test can walk through several moves to check a whole journey."
+    }
+  ],
+  "examples": [
+    {
+      "title": "A switch",
+      "note": "Two states, one event.",
+      "source": "def press(state):\n    return \"on\" if state == \"off\" else \"off\"\n",
+      "test": "from solution import press\n\n\ndef test_off_to_on():\n    assert press(\"off\") == \"on\"\n\n\ndef test_on_to_off():\n    assert press(\"on\") == \"off\"\n"
+    },
+    {
+      "title": "Refusing a move",
+      "note": "A finished download cannot start again.",
+      "source": "def step(state, event):\n    moves = {(\"waiting\", \"start\"): \"running\", (\"running\", \"finish\"): \"done\"}\n    if (state, event) not in moves:\n        raise ValueError(\"not allowed\")\n    return moves[(state, event)]\n",
+      "test": "import pytest\nfrom solution import step\n\n\ndef test_start():\n    assert step(\"waiting\", \"start\") == \"running\"\n\n\ndef test_done_cannot_start():\n    with pytest.raises(ValueError):\n        step(\"done\", \"start\")\n"
+    },
+    {
+      "title": "A whole journey",
+      "note": "Feed each result into the next move.",
+      "source": "class Counter:\n    def __init__(self):\n        self.tries = 0\n        self.locked = False\n\n    def wrong_password(self):\n        self.tries += 1\n        self.locked = self.tries >= 3\n",
+      "test": "from solution import Counter\n\n\ndef test_locks_on_the_third_try():\n    account = Counter()\n    account.wrong_password()\n    account.wrong_password()\n    assert not account.locked\n    account.wrong_password()\n    assert account.locked\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What moves a system from one state to another?",
+      "options": [
+        "An event or action",
+        "A colour",
+        "The test name",
+        "A comment"
+      ],
+      "answer": 0,
+      "explanation": "Transitions are triggered."
+    },
+    {
+      "question": "A diagram has 4 allowed arrows. Covering every arrow needs:",
+      "options": [
+        "Only forbidden moves",
+        "One test of one arrow",
+        "No tests",
+        "Each arrow exercised at least once"
+      ],
+      "answer": 3,
+      "explanation": "That is transition coverage."
+    },
+    {
+      "question": "An invalid transition test checks that:",
+      "options": [
+        "The move succeeds",
+        "The state is random",
+        "The system is fast",
+        "The forbidden move is refused"
+      ],
+      "answer": 3,
+      "explanation": "Refusal is the expected result."
+    },
+    {
+      "question": "Which is a state?",
+      "options": [
+        "'Click'",
+        "'Submit'",
+        "'Locked'",
+        "'Pay'"
+      ],
+      "answer": 2,
+      "explanation": "The others are events."
+    },
+    {
+      "question": "State testing suits:",
+      "options": [
+        "Spell checking",
+        "Orders, logins and workflows",
+        "Image compression",
+        "Adding two numbers"
+      ],
+      "answer": 1,
+      "explanation": "Behaviour depends on history."
+    },
+    {
+      "question": "After a refused move the state should normally be:",
+      "options": [
+        "Unchanged",
+        "Reset to the start",
+        "The requested one",
+        "Deleted"
+      ],
+      "answer": 0,
+      "explanation": "Refusing means nothing happens."
+    },
+    {
+      "question": "An end state is one that:",
+      "options": [
+        "Is visited first",
+        "Has the most arrows",
+        "Cannot be reached",
+        "Allows no further moves"
+      ],
+      "answer": 3,
+      "explanation": "Nothing leads out."
+    }
+  ],
+  "exam": [
+    {
+      "question": "A ticket goes new \u2192 assigned \u2192 solved. 'Solve' on a new ticket should be:",
+      "options": [
+        "Ignored and marked solved",
+        "Untested",
+        "Refused",
+        "Accepted"
+      ],
+      "answer": 2,
+      "explanation": "There is no such arrow."
+    },
+    {
+      "question": "Which is an event?",
+      "options": [
+        "'Cancelled'",
+        "'Closed'",
+        "'Cancel'",
+        "'Paid'"
+      ],
+      "answer": 2,
+      "explanation": "The others are states."
+    },
+    {
+      "question": "Testing every valid transition but no invalid one can miss:",
+      "options": [
+        "Extra moves the system wrongly allows",
+        "Only typos",
+        "Nothing",
+        "Only load problems"
+      ],
+      "answer": 0,
+      "explanation": "Forbidden moves are unchecked."
+    },
+    {
+      "question": "A state table lists:",
+      "options": [
+        "Build times",
+        "Test authors",
+        "The result of each event in each state",
+        "Server costs"
+      ],
+      "answer": 2,
+      "explanation": "It exposes every combination."
+    },
+    {
+      "question": "3 states and 2 events give how many state-event pairs?",
+      "options": [
+        "2",
+        "6",
+        "3",
+        "5"
+      ],
+      "answer": 1,
+      "explanation": "3 \u00d7 2."
+    },
+    {
+      "question": "A journey test is useful because:",
+      "options": [
+        "Defects can appear only after a sequence of moves",
+        "It replaces all other tests",
+        "It runs without code",
+        "It needs no assertions"
+      ],
+      "answer": 0,
+      "explanation": "History matters."
+    },
+    {
+      "question": "An account locks after 3 wrong tries. Which count is the key check?",
+      "options": [
+        "Only the first",
+        "The hundredth",
+        "None",
+        "Just after the second and third"
+      ],
+      "answer": 3,
+      "explanation": "The boundary of the transition."
+    },
+    {
+      "question": "The starting state of a system should be:",
+      "options": [
+        "Always 'closed'",
+        "Assumed",
+        "Random",
+        "Checked by a test"
+      ],
+      "answer": 3,
+      "explanation": "It is behaviour too."
+    }
+  ]
+}

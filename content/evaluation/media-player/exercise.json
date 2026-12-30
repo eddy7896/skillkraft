@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "session": 4,
+  "module": "state-transitions",
+  "title": "Media player",
+  "brief": "A player is \"stopped\", \"playing\" or \"paused\". play: stopped or paused to playing. pause: playing to paused. stop: playing or paused to stopped. Anything else raises ValueError.",
+  "signature": "press(state: str, button: str) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

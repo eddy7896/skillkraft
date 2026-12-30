@@ -10,6 +10,8 @@
   {% elif result.status == "failed" %}
     <p class="notice danger">{{ result.output }}</p>
   {% else %}
+    {% if result.playground %}<pre class="code">{{ result.output }}</pre>
+    {% else %}
     {% if result.sealed %}<p class="badge success">✓ Sent. Your trainer releases the score later.</p>
     {% elif result.score == 100 %}<p class="badge success">✓ Score 100%: every broken version was caught.</p>
     {% else %}<p class="badge warning">Score {{ result.score }}%: {{ result.survived }} broken version(s) got past your tests.</p>{% endif %}
@@ -23,5 +25,6 @@
     {% endif %}
     <h3>Output on the correct code</h3>
     <pre class="code">{{ result.output }}</pre>
+    {% endif %}
   {% endif %}
 </div>

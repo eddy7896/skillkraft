@@ -1,17 +1,16 @@
 {% extends "base.html" %}
-{% block title %}My progress{% endblock %}
+{% block title %}My modules{% endblock %}
 {% block main %}
-<h1>My progress</h1>
-<p>{{ exercises | selectattr("best", "equalto", 100) | list | length }} of {{ exercises | length }} exercises complete.</p>
-{% if not exercises %}<p class="card">No exercises are open yet. Your trainer releases them session by session.</p>{% endif %}
+<h1>My modules</h1>
+{% if not modules %}<p class="card">No modules are open yet. Your trainer releases them session by session.</p>{% endif %}
 <ul class="list">
-  {% for e in exercises %}
+  {% for m in modules %}
   <li class="card row">
-    <a href="/exercises/{{ e.slug }}/learn">{{ e.title }}</a>
-    <span class="muted">Session {{ e.session }}</span>
-    {% if e.best is none %}<span class="muted">Not tried yet</span>
-    {% elif e.best == 100 %}<span class="badge success">✓ Complete, 100%</span>
-    {% else %}<span class="badge warning">Best {{ e.best }}%</span>{% endif %}
+    <a href="/modules/{{ m.slug }}/learn">{{ m.title }}</a>
+    <span class="muted">Session {{ m.session }}</span>
+    <span>Questions {{ m.answered_right }} of {{ m.questions }}</span>
+    <span>Tasks {{ m.tasks_done }} of {{ m.tasks }}</span>
+    {% if m.answered_right == m.questions and m.tasks_done == m.tasks %}<span class="badge success">✓ Complete</span>{% endif %}
   </li>
   {% endfor %}
 </ul>

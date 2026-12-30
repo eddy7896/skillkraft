@@ -5,7 +5,7 @@
 <div id="watch" class="card scroll" role="region" aria-label="Learners in this evaluation" tabindex="0"
   {% if evaluation.open %}hx-get="/admin/evaluations/{{ evaluation.id }}" hx-trigger="every 3s" hx-select="#watch" hx-target="this" hx-swap="outerHTML"{% endif %}>
   <table>
-    <thead><tr><th scope="col">Learner</th><th scope="col">Rule breaks</th>
+    <thead><tr><th scope="col">Learner</th><th scope="col">Rule breaks</th><th scope="col">Multiple choice</th>
       {% for slug in evaluation.slugs %}<th scope="col">{{ unseen[slug].title }}</th>{% endfor %}<th scope="col">Total</th></tr></thead>
     <tbody>
       {% for row in rows %}
@@ -18,6 +18,7 @@
             <span class="muted block">{% for kind, n in row.breaks.items() %}{{ {"hidden": "left the tab", "blur": "left the window", "fullscreen": "left full screen", "paste": "tried to paste", "copy": "tried to copy"}[kind] }} {{ n }}×{{ ", " if not loop.last }}{% endfor %}</span>
           {% endif %}
         </td>
+        <td>{{ row.right }} right<span class="muted block">{{ row.answered }} of {{ questions }} answered</span></td>
         {% for item in row.work %}
         <td>{% if not item %}<span class="muted">Nothing sent</span>{% else %}<a href="/admin/submissions/{{ item.id }}">{% if item.score is none %}{{ item.status | capitalize }}{% else %}{{ item.score }}%{% endif %}</a>{% endif %}</td>
         {% endfor %}

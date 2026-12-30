@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 3,
+  "module": "partitions",
+  "title": "Water state",
+  "brief": "Temperature in whole degrees: 0 or lower is \"ice\", 1 to 99 \"water\", 100 or higher \"steam\". Below -273 raises ValueError.",
+  "signature": "state(degrees: int) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

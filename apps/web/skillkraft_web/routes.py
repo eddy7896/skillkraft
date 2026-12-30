@@ -8,7 +8,7 @@ from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from skillkraft_core import accounts
-from skillkraft_core.content import Exercise
+from skillkraft_core.content import Exercise, Module
 from skillkraft_web import security, services
 
 router = APIRouter()
@@ -20,12 +20,20 @@ def page(request: Request, name: str, status: int = 200, **values: Any) -> Respo
     return templates.TemplateResponse(request, name, {"user": user, **values}, status_code=status)
 
 
-def exercise_or_404(request: Request, slug: str) -> Exercise:
-    """An exercise the signed-in user may see. Unreleased looks the same as missing (C4)."""
-    exercise: Exercise | None = request.app.state.exercises.get(slug)
+def module_or_404(request: Request, slug: str) -> Module:
+    """A module the signed-in user may see. Unreleased looks the same as missing (C4)."""
+    module: Module | None = request.app.state.modules.get(slug)
     is_admin = security.current_user(request)["role"] == "admin"
-    if exercise is None or not (is_admin or services.is_released(request.app.state.engine, exercise)):
+    if module is None or not (is_admin or services.is_released(request.app.state.engine, module.session)):
+        raise HTTPException(404, "There is no such module.")
+    return module
+
+
+def exercise_or_404(request: Request, slug: str) -> Exercise:
+    exercise: Exercise | None = request.app.state.exercises.get(slug)
+    if exercise is None:
         raise HTTPException(404, "There is no such exercise.")
+    module_or_404(request, exercise.module)
     return exercise
 
 
@@ -73,8 +81,9 @@ def logout(request: Request) -> Response:
 def progress(request: Request) -> Response:
     user = security.current_user(request)
     see_all = user["role"] == "admin"
-    rows = services.progress(request.app.state.engine, request.app.state.exercises, user["id"], see_all)
-    return page(request, "progress.html", exercises=rows)
+    state = request.app.state
+    rows = services.progress(state.engine, state.modules, state.exercises, user["id"], see_all)
+    return page(request, "progress.html", modules=rows)
 
 
 @router.get("/exercises/{slug}")
@@ -85,11 +94,6 @@ def exercise_page(request: Request, slug: str) -> Response:
     state = request.app.state
     result = services.submission(state.engine, state.exercises, latest, user["id"]) if latest else None
     return page(request, "exercise.html", exercise=view, code=code, result=result, box=f"result-{slug}")
-
-
-@router.get("/exercises/{slug}/learn")
-def lesson_page(request: Request, slug: str) -> Response:
-    return page(request, "learn.html", exercise=exercise_or_404(request, slug))
 
 
 @router.post("/exercises/{slug}/submit")
@@ -129,5 +133,5 @@ def activity(
     slug: Annotated[str, Form(max_length=60)],
     stage: Annotated[Literal["learn", "practice"], Form()],
 ) -> None:
-    exercise = exercise_or_404(request, slug)
-    services.record_time(request.app.state.engine, security.current_user(request)["id"], exercise.slug, stage)
+    module = module_or_404(request, slug)
+    services.record_time(request.app.state.engine, security.current_user(request)["id"], module.slug, stage)

@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "session": 2,
+  "module": "first-test",
+  "title": "Initials",
+  "brief": "Return the capital first letter of each word, joined. An empty string gives an empty string.",
+  "signature": "initials(name: str) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

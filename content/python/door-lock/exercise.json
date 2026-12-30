@@ -1,0 +1,27 @@
+{
+  "order": 3,
+  "session": 4,
+  "module": "state-transitions",
+  "title": "Door with a lock",
+  "brief": "A door is \"open\", \"closed\" or \"locked\". close: open to closed. open: closed to open. lock: closed to locked. unlock: locked to closed. Anything else raises ValueError.",
+  "signature": "door(state: str, action: str) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "Can a locked door simply be opened?",
+      "explanation": "Refusing bad input is behaviour too. Assert that the error is raised."
+    },
+    {
+      "clue": "Can an open door be locked?",
+      "explanation": "Refusing bad input is behaviour too. Assert that the error is raised."
+    },
+    {
+      "clue": "What state is the door in after unlocking?",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    },
+    {
+      "clue": "Test every allowed move.",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    }
+  ]
+}

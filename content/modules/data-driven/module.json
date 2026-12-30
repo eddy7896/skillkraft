@@ -1,0 +1,212 @@
+{
+  "order": 6,
+  "session": 5,
+  "title": "Data-driven tests",
+  "concepts": [
+    {
+      "title": "One test, many rows",
+      "text": "Write the check once and feed it a table of inputs and expected results."
+    },
+    {
+      "title": "parametrize",
+      "text": "pytest.mark.parametrize takes the parameter names and a list of rows. Each row runs as its own test."
+    },
+    {
+      "title": "Choosing rows",
+      "text": "Use partitions, boundaries and special cases to pick rows. More rows of the same kind add little."
+    },
+    {
+      "title": "Readable failures",
+      "text": "pytest shows which row failed, so a table is also a good report."
+    }
+  ],
+  "examples": [
+    {
+      "title": "First table",
+      "note": "Add a row for zero.",
+      "source": "def square(n):\n    return n * n\n",
+      "test": "import pytest\nfrom solution import square\n\n\n@pytest.mark.parametrize(\"n,expected\", [(2, 4), (3, 9), (-4, 16)])\ndef test_square(n, expected):\n    assert square(n) == expected\n"
+    },
+    {
+      "title": "Names for rows",
+      "note": "ids make a failure easier to read.",
+      "source": "def initial(word):\n    return word[:1].upper()\n",
+      "test": "import pytest\nfrom solution import initial\n\n\n@pytest.mark.parametrize(\"word,expected\", [(\"ada\", \"A\"), (\"Bo\", \"B\"), (\"\", \"\")], ids=[\"lower\", \"already capital\", \"empty\"])\ndef test_initial(word, expected):\n    assert initial(word) == expected\n"
+    },
+    {
+      "title": "A table of errors",
+      "note": "Refused inputs can be a table too.",
+      "source": "def half(n):\n    if n % 2:\n        raise ValueError(\"odd number\")\n    return n // 2\n",
+      "test": "import pytest\nfrom solution import half\n\n\n@pytest.mark.parametrize(\"n\", [1, 3, -5])\ndef test_odd_is_refused(n):\n    with pytest.raises(ValueError):\n        half(n)\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does parametrize do?",
+      "options": [
+        "Runs one test once for each row of data",
+        "Encrypts test data",
+        "Deletes old tests",
+        "Makes tests run in parallel"
+      ],
+      "answer": 0,
+      "explanation": "Each row is a separate case."
+    },
+    {
+      "question": "With 5 rows, how many test results do you get?",
+      "options": [
+        "5",
+        "2",
+        "1",
+        "10"
+      ],
+      "answer": 0,
+      "explanation": "One per row."
+    },
+    {
+      "question": "The main benefit of data-driven tests:",
+      "options": [
+        "Adding a case is one line, not a new function",
+        "They replace design",
+        "They need no expected values",
+        "They never fail"
+      ],
+      "answer": 0,
+      "explanation": "Less repeated code."
+    },
+    {
+      "question": "Each row should contain:",
+      "options": [
+        "Only a name",
+        "Only the input",
+        "The source code",
+        "Input and expected result"
+      ],
+      "answer": 3,
+      "explanation": "Without the expected result there is no check."
+    },
+    {
+      "question": "If one row fails, the others:",
+      "options": [
+        "Pass automatically",
+        "Still run",
+        "Are deleted",
+        "Are all skipped"
+      ],
+      "answer": 1,
+      "explanation": "Rows are independent tests."
+    },
+    {
+      "question": "Where can test data also come from?",
+      "options": [
+        "Only from the code under test",
+        "The screen colour",
+        "A file such as CSV",
+        "Nowhere else"
+      ],
+      "answer": 2,
+      "explanation": "Data can be external."
+    },
+    {
+      "question": "Which row set is best for is_even?",
+      "options": [
+        "2, 3, 0, -1",
+        "2, 4, 6, 8",
+        "10, 12",
+        "100 only"
+      ],
+      "answer": 0,
+      "explanation": "Different kinds of input."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Which decorator creates data-driven tests?",
+      "options": [
+        "@property",
+        "@pytest.mark.skip",
+        "@pytest.mark.parametrize",
+        "@staticmethod"
+      ],
+      "answer": 2,
+      "explanation": "parametrize supplies rows."
+    },
+    {
+      "question": "In parametrize(\"a,b\", [(1, 2)]), what is b in the first run?",
+      "options": [
+        "a",
+        "2",
+        "(1, 2)",
+        "1"
+      ],
+      "answer": 1,
+      "explanation": "Names match row positions."
+    },
+    {
+      "question": "Ten rows from the same partition mostly:",
+      "options": [
+        "Repeat the same check",
+        "Find ten kinds of bug",
+        "Make tests fail",
+        "Test boundaries"
+      ],
+      "answer": 0,
+      "explanation": "Variety matters more than count."
+    },
+    {
+      "question": "Expected values should be:",
+      "options": [
+        "Written from the requirement",
+        "Left empty",
+        "Copied from the program's output",
+        "Random"
+      ],
+      "answer": 0,
+      "explanation": "Copying output accepts its bugs."
+    },
+    {
+      "question": "A good row to add for a list function:",
+      "options": [
+        "A second identical row",
+        "The empty list",
+        "An import",
+        "A comment"
+      ],
+      "answer": 1,
+      "explanation": "Empty input often behaves differently."
+    },
+    {
+      "question": "ids in parametrize are for:",
+      "options": [
+        "Naming rows in the report",
+        "Security",
+        "Skipping rows",
+        "Sorting data"
+      ],
+      "answer": 0,
+      "explanation": "They label cases."
+    },
+    {
+      "question": "Keeping data separate from steps helps because:",
+      "options": [
+        "Tests need no code",
+        "Failures disappear",
+        "Data can change without changing the test logic",
+        "It removes asserts"
+      ],
+      "answer": 2,
+      "explanation": "Easier maintenance."
+    },
+    {
+      "question": "A table with only valid rows misses:",
+      "options": [
+        "Imports",
+        "Addition",
+        "Nothing",
+        "How bad input is handled"
+      ],
+      "answer": 3,
+      "explanation": "Invalid cases matter."
+    }
+  ]
+}

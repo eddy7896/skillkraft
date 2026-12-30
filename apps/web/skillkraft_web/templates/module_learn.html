@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Learn: {{ module.title }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/vendor/codemirror.css">{% endblock %}
+{% block head %}
+<script src="/static/vendor/codemirror.js" defer></script>
+<script src="/static/vendor/python.js" defer></script>
+<script src="/static/editor.js" defer></script>
+<script src="/static/track.js" defer></script>
+{% endblock %}
+{% block main %}
+<h1>{{ module.title }}</h1>
+{% set step = "learn" %}{% set module_slug = module.slug %}{% include "_steps.html" %}
+<div data-track="/activity" data-slug="{{ module.slug }}" data-stage="learn" data-csrf="{{ user.csrf }}">
+  <h2>Concepts</h2>
+  {% for c in module.concepts %}<section class="card prose"><h3>{{ c.title }}</h3><p>{{ c.text }}</p></section>{% endfor %}
+  <h2>Examples</h2>
+  <p>Change anything and run it. Nothing here is scored.</p>
+  {% for x in module.examples %}
+  <section class="card stack task">
+    <h3>{{ loop.index }}. {{ x.title }}</h3>
+    <p>{{ x.note }}</p>
+    <form method="post" action="/modules/{{ module.slug }}/examples/{{ loop.index0 }}/run"
+          hx-post="/modules/{{ module.slug }}/examples/{{ loop.index0 }}/run" hx-target="#result-example-{{ loop.index0 }}"
+          hx-swap="outerHTML" hx-disabled-elt="find button" class="stack">
+      <input type="hidden" name="csrf" value="{{ user.csrf }}">
+      <div class="pair">
+        <div class="stack"><label for="source-{{ loop.index0 }}">solution.py</label>
+          <textarea id="source-{{ loop.index0 }}" name="source" class="editor small" data-label="solution.py, {{ x.title }}" rows="10" maxlength="20000" spellcheck="false">{{ x.source }}</textarea></div>
+        <div class="stack"><label for="test-{{ loop.index0 }}">test_solution.py</label>
+          <textarea id="test-{{ loop.index0 }}" name="test" class="editor small" data-label="test_solution.py, {{ x.title }}" rows="10" maxlength="20000" spellcheck="false">{{ x.test }}</textarea></div>
+      </div>
+      <button class="button primary">Run example</button>
+    </form>
+    <div id="result-example-{{ loop.index0 }}" class="card" aria-live="polite"><p class="muted">Press Run example to see the output.</p></div>
+  </section>
+  {% endfor %}
+  <p><a class="button primary" href="/modules/{{ module.slug }}/practise">Start practising</a></p>
+</div>
+{% endblock %}
