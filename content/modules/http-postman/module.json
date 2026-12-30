@@ -26,7 +26,7 @@
       "title": "Say hello",
       "goal": "Send your first request.",
       "steps": [
-        "Start SkillKraft Drive on your laptop (your trainer gives you the folder; its README has the steps) and open http://127.0.0.1:8000.",
+        "Start SkillKraft Drive on your laptop (download it with the link on this page; its README has the steps) and open http://127.0.0.1:8000.",
         "In Postman create a collection called Drive.",
         "Add GET http://127.0.0.1:8000/api/health and press Send.",
         "Read the status, the body and one header. Save the request."

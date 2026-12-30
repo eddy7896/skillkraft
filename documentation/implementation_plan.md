@@ -25,5 +25,6 @@ Releases target sessions; dates depend on the session calendar (open question).
 | P5-2 | Cloud-drive project with web page and Android app | L | interface tests pass; app walkthrough on an emulator | P5-1 | done |
 | P5-3 | Project task sheet, starters and scored uploads | M | each reference scores full; each starter passes | P5-2 | done |
 | P5-4 | Automatic build on the server from main | S | tests pass; a merge to main appears on the server | P5-3 | in progress |
+| P5-5 | Download the practice app from the platform | S | signed-in download works; access test | P5-3 | done |
 | P6-1 | Mobile target and upload checks | L | needs ADR-0005 M1 | P3-1 | todo |
 | P6-2 | Secret challenge sets | M | reference solutions score full | P4-2 | todo |
