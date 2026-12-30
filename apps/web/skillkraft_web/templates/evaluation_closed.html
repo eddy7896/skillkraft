@@ -6,7 +6,7 @@
 {% if results %}
 <h2>My results</h2>
 <ul class="list">
-  {% for title, score in results %}<li class="card row"><strong class="grow">{{ title }}</strong><span class="badge {{ 'success' if score == 100 else 'warning' }}">{{ score }}%</span></li>{% endfor %}
+  {% for module, title, score in results %}<li class="card row"><strong class="grow">{{ title }}</strong><span class="badge {{ 'success' if score == 100 else 'warning' }}">{{ score }}%</span></li>{% endfor %}
 </ul>
 {% endif %}
 {% endblock %}

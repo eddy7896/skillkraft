@@ -2,6 +2,7 @@
 Purpose: decisions and lessons, newest first.
 Status: active, 2026-12-30.
 
+- 2026-12-30: Learner screens rebuilt for a laptop beside the call: module dashboard with "continue where you left off", one step or question per page, full-height coding workspace, stepper in evaluations.
 - 2026-12-30: Content reorganised into six topic modules with runnable examples, 10 practice and 10 evaluation questions each (ADR-0011).
 - 2026-12-30: Learn, practise, evaluate added with clues, time per step and monitored evaluations (ADR-0010).
 - 2026-12-30: Trainer panel added (task P2-2): progress, submitted code, session release, chosen user IDs, search, CSV of new passwords.

@@ -9,7 +9,7 @@ from fastapi.templating import Jinja2Templates
 
 from skillkraft_core import accounts
 from skillkraft_core.content import Exercise, Module
-from skillkraft_web import security, services
+from skillkraft_web import dashboard, evaluation_service, security, services
 
 router = APIRouter()
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
@@ -78,12 +78,13 @@ def logout(request: Request) -> Response:
 
 
 @router.get("/")
-def progress(request: Request) -> Response:
+def home(request: Request) -> Response:
+    state = request.app.state
     user = security.current_user(request)
     see_all = user["role"] == "admin"
-    state = request.app.state
-    rows = services.progress(state.engine, state.modules, state.exercises, user["id"], see_all)
-    return page(request, "progress.html", modules=rows)
+    results = evaluation_service.released_results(state.engine, state.modules, user["id"])
+    board = dashboard.build(state.engine, state.modules, state.exercises, user["id"], see_all, results)
+    return page(request, "progress.html", board=board)
 
 
 @router.get("/exercises/{slug}")
@@ -93,7 +94,17 @@ def exercise_page(request: Request, slug: str) -> Response:
     view, code, latest = services.open_exercise(request.app.state.engine, exercise, user["id"])
     state = request.app.state
     result = services.submission(state.engine, state.exercises, latest, user["id"]) if latest else None
-    return page(request, "exercise.html", exercise=view, code=code, result=result, box=f"result-{slug}")
+    tasks = [e.slug for e in state.exercises.values() if e.module == exercise.module]
+    return page(
+        request,
+        "exercise.html",
+        exercise=view,
+        code=code,
+        result=result,
+        box=f"result-{slug}",
+        module=state.modules[exercise.module],
+        step_number=len(state.modules[exercise.module].quiz) + tasks.index(slug) + 1,
+    )
 
 
 @router.post("/exercises/{slug}/submit")

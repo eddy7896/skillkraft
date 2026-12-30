@@ -13,7 +13,7 @@ Marks: `[OWNER]` decided by the owner, `[ADR-n]` decided in an ADR, `[DESIGN]` t
 - C1 There are 30 sessions of 40 to 50 minutes, each followed by self-practice. `[OWNER]`
 - C2 Languages are Python and JavaScript; the learner chooses where an exercise offers both. `[OWNER]`
 - C3 A learner can redo any released exercise at any time. `[DESIGN]`
-- C4 The admin releases sessions; unreleased exercises are invisible to learners. `[DESIGN]`
+- C4 The admin releases sessions. A learner sees an unreleased module as a locked card with its title and session only; its lessons, questions and tasks cannot be opened. `[DESIGN]`
 
 ## Submission and scoring
 - S1 A submission runs on the correct version first. If it fails there, the score is 0 and the output is shown. `[ADR-4]`

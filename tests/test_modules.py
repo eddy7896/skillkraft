@@ -35,8 +35,6 @@ def test_every_example_passes_as_shown(slug):
 
 def test_an_example_can_be_edited_and_run_without_being_scored(owner, client):
     csrf = sign_in(client, "l01", add_user(owner, "l01"))
-    learn = client.get("/modules/first-test/learn").text
-    assert MODULES["first-test"].concepts[0].text[:30] in learn and learn.count("Run example") >= 3
     data = {
         "csrf": csrf,
         "source": "def f():\n    return 41\n",
@@ -62,6 +60,40 @@ def test_practice_questions_explain_only_after_an_answer(owner, client):
     assert "Not quite" in sent.text and question.explanation in sent.text
     right = client.post("/modules/first-test/questions/0", data={"csrf": csrf, "choice": str(question.answer)})
     assert "Correct" in right.text
-    assert "1 of 7" in client.get("/").text
+    assert "1 of 10" in client.get("/").text
     assert client.post("/modules/first-test/questions/7", data={"csrf": csrf, "choice": "0"}).status_code == 404
     assert client.get("/modules/boundaries/practise").status_code == 404
+
+
+def test_learn_shows_one_thing_at_a_time(owner, client):
+    sign_in(client, "l01", add_user(owner, "l01"))
+    concepts = MODULES["first-test"].concepts
+    first = client.get("/modules/first-test/learn?step=1").text
+    assert "Step 1 of 7" in first and concepts[0].text[:30] in first and concepts[1].text[:30] not in first
+    example = client.get("/modules/first-test/learn?step=5").text
+    assert example.count("Run example") == 1 and concepts[0].text[:30] not in example
+    assert "Step 7 of 7" in client.get("/modules/first-test/learn?step=99").text
+
+
+def test_practise_shows_one_question_at_a_time_and_resumes(owner, client):
+    csrf = sign_in(client, "l01", add_user(owner, "l01"))
+    quiz = MODULES["first-test"].quiz
+    first = client.get("/modules/first-test/practise").text
+    assert "Question 1 of 10" in first and first.count('name="choice"') == 4
+    reply = client.post("/modules/first-test/questions/0", data={"csrf": csrf, "choice": str(quiz[0].answer)}).text
+    assert 'id="question-0"' in reply and "/modules/first-test/questions/0" in reply
+    assert "Question 2 of 10" in client.get("/modules/first-test/practise").text
+    task = client.get("/modules/first-test/practise?step=8").text
+    assert "Question 8 of 10" in task and "Open the task" in task
+
+
+def test_the_dashboard_says_what_to_do_next_and_locks_unreleased_modules(owner, client):
+    csrf = sign_in(client, "l01", add_user(owner, "l01"))
+    home = client.get("/").text
+    assert "Start here" in home and "/modules/first-test/learn" in home
+    assert "Boundary values" in home and "/modules/boundaries" not in home
+    example = MODULES["first-test"].examples[0]
+    data = {"csrf": csrf, "source": example.source, "test": example.test}
+    client.post("/modules/first-test/examples/0/run", data=data)
+    after = client.get("/").text
+    assert "Continue where you left off" in after and "/modules/first-test/learn?step=6" in after

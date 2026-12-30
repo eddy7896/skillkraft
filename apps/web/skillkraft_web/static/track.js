@@ -14,6 +14,8 @@
     }, { passive: true, capture: true });
   });
   function send() {
+    // A step that has been paged away from no longer counts; take the one on screen.
+    if (!current.offsetParent) current = parts.find(function (part) { return part.offsetParent; }) || current;
     if (document.visibilityState !== "visible" || Date.now() - lastInput > IDLE_MS || !current.offsetParent) return;
     const data = current.dataset;
     const body = new URLSearchParams({ csrf: data.csrf, slug: data.slug });
