@@ -1,0 +1,39 @@
+{
+  "tool": "jmeter",
+  "module": "jmeter-data",
+  "order": 1,
+  "title": "Upload: a load test that notices faults",
+  "brief": "Upload a JMeter plan (.jmx) for http://127.0.0.1:8000 that signs in as ana, creates files and lists them, with at least 50 requests in total. Rules: creating answers 201; the list contains the files the user just made; each list answers within 500 ms. Put values in the plan itself, not in a CSV file. Keep it small: at most 20 users.",
+  "hint": "Add a Response Assertion for the status and the content, and a Duration Assertion for the time.",
+  "min_samples": 50,
+  "bugs": [
+    {
+      "file": "app.py",
+      "old": "\"/api/files\", status_code=201",
+      "new": "\"/api/files\", status_code=200",
+      "clue": "Is 'success' precise enough for creating?",
+      "explanation": "Assert the exact response code."
+    },
+    {
+      "file": "app.py",
+      "old": "    def matches(text: str) -> bool:\n",
+      "new": "    time.sleep(0.8)\n\n    def matches(text: str) -> bool:\n",
+      "clue": "Would you notice if the list became slow?",
+      "explanation": "Add a time limit to the request."
+    },
+    {
+      "file": "app.py",
+      "old": "return [public(i, f) for i, f in files.items() if f[\"owner\"] == name and matches(f[\"name\"])]",
+      "new": "return []",
+      "clue": "Is anything checking what the list holds?",
+      "explanation": "A 200 with nothing in it is still wrong."
+    },
+    {
+      "file": "app.py",
+      "old": "files[counter[0]] = {\"owner\": name,",
+      "new": "files[counter[0] % 2] = {\"owner\": name,",
+      "clue": "Are all the created files still there?",
+      "explanation": "Check for your own file after creating several."
+    }
+  ]
+}

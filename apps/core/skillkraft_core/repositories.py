@@ -183,22 +183,25 @@ def best_scores(conn: Connection, user_id: int) -> dict[str, int]:
     return {row["exercise_slug"]: row["best"] for row in _all(conn, sql, u=user_id)}
 
 
-def requeue_stale(conn: Connection, older_than_seconds: int, max_attempts: int) -> None:
+def requeue_stale(conn: Connection, older_than_seconds: int, max_attempts: int, pattern: str, exclude: bool) -> None:
     """A run whose runner died goes back to the queue, a limited number of times (BE-4)."""
     sql = (
         "UPDATE submissions SET status = CASE WHEN attempts < :max THEN 'queued' ELSE 'failed' END "
-        "WHERE status = 'running' AND started_at < now() - make_interval(secs => :s)"
+        "WHERE status = 'running' AND started_at < now() - make_interval(secs => :s) "
+        "AND (exercise_slug LIKE :p) <> :x"
     )
-    conn.execute(text(sql), {"max": max_attempts, "s": older_than_seconds})
+    conn.execute(text(sql), {"max": max_attempts, "s": older_than_seconds, "p": pattern, "x": exclude})
 
 
-def claim_submission(conn: Connection) -> RowMapping | None:
+def claim_submission(conn: Connection, pattern: str, exclude: bool) -> RowMapping | None:
+    """The oldest waiting run whose name matches the pattern, or, with exclude, does not."""
     sql = (
         "UPDATE submissions SET status = 'running', started_at = now(), attempts = attempts + 1 WHERE id = ("
-        "SELECT id FROM submissions WHERE status = 'queued' ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1"
+        "SELECT id FROM submissions WHERE status = 'queued' AND (exercise_slug LIKE :p) <> :x "
+        "ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1"
         ") RETURNING id, exercise_slug, code, source"
     )
-    return _one(conn, sql)
+    return _one(conn, sql, p=pattern, x=exclude)
 
 
 def finish_submission(

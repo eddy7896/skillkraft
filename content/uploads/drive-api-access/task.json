@@ -1,0 +1,39 @@
+{
+  "tool": "newman",
+  "module": "postman-scenarios",
+  "order": 1,
+  "title": "Upload: prove files are private",
+  "brief": "Upload a collection that proves: a wrong password answers 401; a user's list shows only their own files; another user gets 403 when reading or deleting your file. Users are ana and bo (password: the name followed by -pass-1). Use {{baseUrl}}.",
+  "hint": "Sign in as both users and keep two tokens.",
+  "min_samples": 0,
+  "bugs": [
+    {
+      "file": "app.py",
+      "old": "if USERS.get(body.username) != body.password:",
+      "new": "if body.username not in USERS:",
+      "clue": "Does the password matter?",
+      "explanation": "Try a wrong password and expect 401."
+    },
+    {
+      "file": "app.py",
+      "old": "if f[\"owner\"] == name and matches",
+      "new": "if matches",
+      "clue": "Whose files appear in a list?",
+      "explanation": "List as the other user."
+    },
+    {
+      "file": "app.py",
+      "old": "return public(number, owned(number, name))",
+      "new": "return public(number, owned(number, name, check_owner=False))",
+      "clue": "Can someone else read your file?",
+      "explanation": "Read another user's file by its number."
+    },
+    {
+      "file": "app.py",
+      "old": "check_owner=not BUGS",
+      "new": "check_owner=False",
+      "clue": "Can someone else delete your file?",
+      "explanation": "Delete as the other user and expect 403."
+    }
+  ]
+}

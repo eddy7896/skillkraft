@@ -38,6 +38,7 @@ jobs:
       - run: uv run ruff format --check apps tests deploy
       - run: uv run mypy
       - run: docker build -t skillkraft-sandbox-python apps/runner/sandbox
+      - run: for t in newman selenium jmeter; do docker build -t "skillkraft-tool-$t" -f "apps/runner/tools/$t.Dockerfile" apps/runner/tools; done
       - run: uv run pytest
       - name: dependency scan
         run: uv export --frozen --no-hashes --no-emit-project > /tmp/requirements.txt && uvx pip-audit -r /tmp/requirements.txt

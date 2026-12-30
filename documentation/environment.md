@@ -13,6 +13,7 @@ Release 1 runs locally with Docker Compose (see AGENTS.md); it is not deployed t
 | `ADMIN_BOOTSTRAP_PASSWORD` | yes | first admin account, user ID `admin` |
 | `PUBLIC_HOSTNAME` | no | address Caddy serves |
 | `RUN_CAP` | no | sandboxes running at once |
+| `NEWMAN_CAP`, `SELENIUM_CAP`, `JMETER_CAP` | no | uploaded runs at once, per tool (default 1) |
 | `RUNNER_DOCKER_SOCK` | no | Docker socket the runner uses |
 | `HTTP_PORT`, `HTTPS_PORT` | no | published ports |
 

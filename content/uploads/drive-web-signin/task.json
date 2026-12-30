@@ -1,0 +1,39 @@
+{
+  "tool": "selenium",
+  "module": "selenium-locators",
+  "order": 1,
+  "title": "Upload: test signing in",
+  "brief": "Upload one pytest file that tests signing in to SkillKraft Drive at http://127.0.0.1:8000. Rules: a wrong password shows a message and does not open the drive; after sign in your own user name is shown and the sign-in form disappears.",
+  "hint": "Test both users, and test a failure as carefully as a success.",
+  "min_samples": 0,
+  "bugs": [
+    {
+      "file": "app.py",
+      "old": "if USERS.get(body.username) != body.password:",
+      "new": "if body.username not in USERS:",
+      "clue": "Does a wrong password get in?",
+      "explanation": "Try one and check the drive stays closed."
+    },
+    {
+      "file": "index.html",
+      "old": "$(\"message\").textContent = reply.ok ? \"\" : String(data.detail);",
+      "new": "$(\"message\").textContent = \"\";",
+      "clue": "Is the user told what went wrong?",
+      "explanation": "Assert the message, not only that nothing opened."
+    },
+    {
+      "file": "index.html",
+      "old": "$(\"who\").textContent = $(\"username\").value;",
+      "new": "$(\"who\").textContent = \"ana\";",
+      "clue": "Is the right name shown for everyone?",
+      "explanation": "One user is not enough to know."
+    },
+    {
+      "file": "index.html",
+      "old": "$(\"login-form\").hidden = true;",
+      "new": "",
+      "clue": "What is still on screen after sign in?",
+      "explanation": "Check what should have gone, not only what appeared."
+    }
+  ]
+}

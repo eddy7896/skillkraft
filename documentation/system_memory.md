@@ -2,6 +2,7 @@
 Purpose: decisions and lessons, newest first.
 Status: active, 2026-12-30.
 
+- 2026-12-30: Workers built to score Postman, Selenium and JMeter uploads by the faults they catch in SkillKraft Drive (ADR-0013). Appium stays on laptops.
 - 2026-12-30: Content written for all 30 sessions for the 28 January 2027 event: 13 browser modules and 19 laptop modules with the SkillKraft Drive practice app (ADR-0012). Not yet reviewed by the trainer.
 - 2026-12-30: Learner screens rebuilt for a laptop beside the call: module dashboard with "continue where you left off", one step or question per page, full-height coding workspace, stepper in evaluations.
 - 2026-12-30: Content reorganised into six topic modules with runnable examples, 10 practice and 10 evaluation questions each (ADR-0011).

@@ -1,0 +1,39 @@
+{
+  "tool": "newman",
+  "module": "postman-assertions",
+  "order": 1,
+  "title": "Upload: check the file rules",
+  "brief": "Upload a Postman collection that checks SkillKraft Drive's rules: creating a file answers 201; a blank name (spaces only) answers 400; a name already used, in any mix of capitals, answers 409; search ignores capitals. Use {{baseUrl}} for the address.",
+  "hint": "Start by signing in and saving the token. Make one request for each rule, each with a status or body assertion.",
+  "min_samples": 0,
+  "bugs": [
+    {
+      "file": "app.py",
+      "old": "\"/api/files\", status_code=201",
+      "new": "\"/api/files\", status_code=200",
+      "clue": "Which exact status does creating give?",
+      "explanation": "Assert 201, not just success."
+    },
+    {
+      "file": "app.py",
+      "old": "if not name:",
+      "new": "if name is None:",
+      "clue": "What happens with a name of only spaces?",
+      "explanation": "Send blank input and expect a refusal."
+    },
+    {
+      "file": "app.py",
+      "old": "other.lower() == name.lower()",
+      "new": "other == name",
+      "clue": "Is the same name in other capitals allowed?",
+      "explanation": "Repeat a name with different capitals."
+    },
+    {
+      "file": "app.py",
+      "old": "q.lower() in text.lower()",
+      "new": "q in text",
+      "clue": "Does search care about capitals?",
+      "explanation": "Search in lower case for a name written with capitals."
+    }
+  ]
+}

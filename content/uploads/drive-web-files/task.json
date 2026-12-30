@@ -1,0 +1,39 @@
+{
+  "tool": "selenium",
+  "module": "page-objects",
+  "order": 1,
+  "title": "Upload: test files in the browser",
+  "brief": "Upload one pytest file for SkillKraft Drive. Rules: a created file appears in the list and both boxes empty; search shows only matching names; Delete removes the file; a name already used in other capitals is refused with a message. The list updates after a short delay.",
+  "hint": "Wait for what you expect to see. Make two files so that search has something to hide.",
+  "min_samples": 0,
+  "bugs": [
+    {
+      "file": "index.html",
+      "old": "await call(\"DELETE\", \"/api/files/\" + file.id); refresh();",
+      "new": "refresh();",
+      "clue": "Does Delete really delete?",
+      "explanation": "Wait for the name to leave the list."
+    },
+    {
+      "file": "index.html",
+      "old": "\"/api/files?q=\" + encodeURIComponent($(\"search\").value)",
+      "new": "\"/api/files\"",
+      "clue": "Does search hide anything?",
+      "explanation": "Keep a file that should not match."
+    },
+    {
+      "file": "index.html",
+      "old": "$(\"new-name\").value = \"\";",
+      "new": "",
+      "clue": "What is left in the boxes afterwards?",
+      "explanation": "Read the field's value."
+    },
+    {
+      "file": "app.py",
+      "old": "other.lower() == name.lower()",
+      "new": "other == name",
+      "clue": "Is the same name in other capitals refused?",
+      "explanation": "Try it and read the message."
+    }
+  ]
+}

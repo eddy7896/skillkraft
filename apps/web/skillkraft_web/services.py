@@ -8,9 +8,11 @@ from sqlalchemy.exc import IntegrityError
 
 from skillkraft_core import accounts
 from skillkraft_core import repositories as repo
-from skillkraft_core.content import Exercise, Module
+from skillkraft_core.content import UPLOAD_PREFIX, Exercise, Module, Upload
 
 MAX_CODE_CHARS = 20_000
+# A Postman collection or JMeter plan is bigger than a test file.
+MAX_UPLOAD_CHARS = 50_000
 
 
 class AlreadyRunning(Exception):
@@ -40,10 +42,13 @@ class ExerciseView:
     signature: str
     hint: str
     best: int | None
+    href: str = ""
 
 
 def view_of(e: Exercise, best: int | None) -> ExerciseView:
-    return ExerciseView(e.slug, e.module, e.title, e.session, e.brief, e.signature, e.hint, best)
+    return ExerciseView(
+        e.slug, e.module, e.title, e.session, e.brief, e.signature, e.hint, best, f"/exercises/{e.slug}"
+    )
 
 
 def is_released(engine: Engine, session: int) -> bool:
@@ -55,19 +60,32 @@ def right_answers(module: Module, chosen: dict[int, int]) -> int:
     return sum(chosen.get(i) == q.answer for i, q in enumerate(module.quiz))
 
 
+def upload_view(u: Upload, session: int, best: int | None) -> ExerciseView:
+    return ExerciseView(u.slug, u.module, u.title, session, u.brief, "", u.hint, best, f"/uploads/{u.slug}")
+
+
 def practice_of(
-    engine: Engine, module: Module, exercises: dict[str, Exercise], user_id: int
+    engine: Engine, module: Module, exercises: dict[str, Exercise], uploads: dict[str, Upload], user_id: int
 ) -> tuple[dict[int, int], list[ExerciseView]]:
     with engine.connect() as conn:
         answers = repo.practice_answers(conn, [user_id])
         best = repo.best_scores(conn, user_id)
     chosen = {a["question"]: a["choice"] for a in answers if a["module"] == module.slug}
-    return chosen, [view_of(e, best.get(e.slug)) for e in exercises.values() if e.module == module.slug]
+    tasks = [upload_view(u, module.session, best.get(u.job)) for u in uploads.values() if u.module == module.slug]
+    tasks += [view_of(e, best.get(e.slug)) for e in exercises.values() if e.module == module.slug]
+    return chosen, tasks
 
 
 def answer(engine: Engine, user_id: int, module: str, question: int, choice: int) -> None:
     with engine.begin() as conn:
         repo.save_answer(conn, user_id, module, question, choice)
+
+
+def latest_run(engine: Engine, job: str, user_id: int) -> tuple[str, str, int | None]:
+    """(job, what was sent, run id) of the learner's newest run of this task."""
+    with engine.connect() as conn:
+        latest = repo.latest_submission(conn, user_id, job)
+    return (job, latest["code"], latest["id"]) if latest else (job, "", None)
 
 
 def open_exercise(engine: Engine, exercise: Exercise, user_id: int) -> tuple[ExerciseView, str, int | None]:
@@ -78,9 +96,9 @@ def open_exercise(engine: Engine, exercise: Exercise, user_id: int) -> tuple[Exe
     return view_of(exercise, best), code, latest["id"] if latest else None
 
 
-def _clean(code: str) -> str:
+def _clean(code: str, limit: int = MAX_CODE_CHARS) -> str:
     code = code.replace("\r\n", "\n").replace("\x00", "")
-    if len(code) > MAX_CODE_CHARS:
+    if len(code) > limit:
         raise CodeTooLong
     return code
 
@@ -93,7 +111,7 @@ def submit(
     evaluation_id: int | None = None,
     source: str | None = None,
 ) -> int:
-    code = _clean(code)
+    code = _clean(code, MAX_UPLOAD_CHARS if slug.startswith(UPLOAD_PREFIX) else MAX_CODE_CHARS)
     source = None if source is None else _clean(source)
     try:
         with engine.begin() as conn:
@@ -102,7 +120,7 @@ def submit(
         raise AlreadyRunning from error
 
 
-def _view(row: RowMapping, exercises: dict[str, Exercise]) -> dict[str, Any]:
+def _view(row: RowMapping, exercises: dict[str, Any]) -> dict[str, Any]:
     """What a learner may see of a run. Evaluation runs are sealed: no score, survivors or clues."""
     sealed = row["evaluation_id"] is not None
     hidden: dict[str, Any] = {"score": None, "survived": None, "survivors": []} if sealed else {}
@@ -113,15 +131,13 @@ def _view(row: RowMapping, exercises: dict[str, Exercise]) -> dict[str, Any]:
     return {**row, **hidden, "sealed": sealed, "playground": playground, "clues": clues}
 
 
-def submission(
-    engine: Engine, exercises: dict[str, Exercise], submission_id: int, user_id: int
-) -> dict[str, Any] | None:
+def submission(engine: Engine, exercises: dict[str, Any], submission_id: int, user_id: int) -> dict[str, Any] | None:
     with engine.connect() as conn:
         row = repo.own_submission(conn, submission_id, user_id)
     return _view(row, exercises) if row else None
 
 
-def active_submission(engine: Engine, exercises: dict[str, Exercise], user_id: int) -> dict[str, Any] | None:
+def active_submission(engine: Engine, exercises: dict[str, Any], user_id: int) -> dict[str, Any] | None:
     with engine.connect() as conn:
         found = repo.active_submission_id(conn, user_id)
     return submission(engine, exercises, found, user_id) if found else None

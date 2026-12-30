@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 
 from skillkraft_core import accounts
 from skillkraft_core import repositories as repo
-from skillkraft_core.content import Exercise, Module
+from skillkraft_core.content import Exercise, Module, Upload
 
 MAX_BATCH = 40
 
@@ -42,9 +42,14 @@ class Session:
 
 
 def _cell(
-    module: Module, exercises: dict[str, Exercise], scores: dict[str, RowMapping], chosen: dict[int, int]
+    module: Module,
+    exercises: dict[str, Exercise],
+    uploads: dict[str, Upload],
+    scores: dict[str, RowMapping],
+    chosen: dict[int, int],
 ) -> Cell:
-    tasks = [e.slug for e in exercises.values() if e.module == module.slug]
+    tasks = [u.job for u in uploads.values() if u.module == module.slug]
+    tasks += [e.slug for e in exercises.values() if e.module == module.slug]
     best = [scores[slug]["best"] if slug in scores else None for slug in tasks]
     runs = sum(scores[slug]["attempts"] for slug in tasks if slug in scores)
     right = sum(chosen.get(i) == q.answer for i, q in enumerate(module.quiz))
@@ -52,7 +57,11 @@ def _cell(
 
 
 def overview(
-    engine: Engine, modules: dict[str, Module], exercises: dict[str, Exercise], page: int
+    engine: Engine,
+    modules: dict[str, Module],
+    exercises: dict[str, Exercise],
+    uploads: dict[str, Upload],
+    page: int,
 ) -> tuple[RowMapping, list[Row], bool]:
     with engine.connect() as conn:
         totals = repo.learner_totals(conn)
@@ -68,7 +77,7 @@ def overview(
             chosen = {
                 a["question"]: a["choice"] for a in answers if a["user_id"] == u["id"] and a["module"] == module.slug
             }
-            cells.append(_cell(module, exercises, mine, chosen))
+            cells.append(_cell(module, exercises, uploads, mine, chosen))
         rows.append(Row(u["id"], u["username"], u["disabled"], cells))
     return totals, rows, len(learners) == repo.PAGE_SIZE
 
