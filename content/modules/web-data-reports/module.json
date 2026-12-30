@@ -1,0 +1,250 @@
+{
+  "order": 118,
+  "session": 18,
+  "title": "Data-driven web tests and Allure reports",
+  "concepts": [
+    {
+      "title": "Parametrised tests",
+      "text": "pytest.mark.parametrize runs one test with many sets of data."
+    },
+    {
+      "title": "Data outside the code",
+      "text": "A CSV file lets you add cases without editing the test."
+    },
+    {
+      "title": "Reports",
+      "text": "Allure turns results into a page with steps, history and attachments."
+    },
+    {
+      "title": "Evidence",
+      "text": "A screenshot taken when something fails saves arguing later."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "Many sign ins",
+      "goal": "One test, several cases.",
+      "steps": [
+        "Add the parametrised test below.",
+        "Add one more case of your own.",
+        "Run pytest -v and read the case names."
+      ],
+      "check": "At least four passing cases.",
+      "code": "@pytest.mark.parametrize(\"name, password\", [(\"ana\", \"wrong\"), (\"\", \"\"), (\"nobody\", \"ana-pass-1\")])\ndef test_refused(driver, name, password):\n    LoginPage(driver).sign_in(name, password)\n    message = WebDriverWait(driver, 5).until(EC.visibility_of_element_located((By.ID, \"message\")))\n    assert \"wrong\" in message.text"
+    },
+    {
+      "title": "Data from a file",
+      "goal": "Move the cases out.",
+      "steps": [
+        "Create logins.csv with name,password,expected.",
+        "Read it with Python's csv module and pass the rows to parametrize.",
+        "Add a row and run again without editing the test."
+      ],
+      "check": "The CSV and the test run.",
+      "code": ""
+    },
+    {
+      "title": "An Allure report",
+      "goal": "Make results readable.",
+      "steps": [
+        "Run pip install allure-pytest and install the Allure command line tool.",
+        "Run pytest --alluredir=results, then allure serve results.",
+        "Make one test fail and attach driver.get_screenshot_as_png() with allure.attach."
+      ],
+      "check": "The report showing a failure with its screenshot.",
+      "code": ""
+    }
+  ],
+  "quiz": [
+    {
+      "question": "parametrize with three rows runs the test",
+      "options": [
+        "Nine times",
+        "Once",
+        "Three times",
+        "Never"
+      ],
+      "answer": 2,
+      "explanation": "Once per row."
+    },
+    {
+      "question": "Why keep test data in a file?",
+      "options": [
+        "It runs without Python",
+        "Browsers need CSV",
+        "Cases can be added without changing code",
+        "Assertions become optional"
+      ],
+      "answer": 2,
+      "explanation": "Separation of data."
+    },
+    {
+      "question": "pytest --alluredir=results",
+      "options": [
+        "Installs Allure",
+        "Opens a browser only",
+        "Deletes results",
+        "Writes result files for Allure"
+      ],
+      "answer": 3,
+      "explanation": "The report is built from them."
+    },
+    {
+      "question": "allure serve results",
+      "options": [
+        "Builds the report and opens it",
+        "Runs the tests",
+        "Uploads to the cloud",
+        "Starts SkillKraft Drive"
+      ],
+      "answer": 0,
+      "explanation": "It serves the report locally."
+    },
+    {
+      "question": "The most useful attachment on failure",
+      "options": [
+        "The team's photo",
+        "A screenshot of the page",
+        "The whole disk",
+        "A random number"
+      ],
+      "answer": 1,
+      "explanation": "It shows the state."
+    },
+    {
+      "question": "One of five cases fails. What happens to the others?",
+      "options": [
+        "They are all skipped",
+        "They all fail",
+        "They still run and report",
+        "pytest stops the machine"
+      ],
+      "answer": 2,
+      "explanation": "Cases are independent."
+    },
+    {
+      "question": "Which is a good data set for a sign in form?",
+      "options": [
+        "Only one case",
+        "Only very long names",
+        "The same right login four times",
+        "Right, wrong password, empty, unknown user"
+      ],
+      "answer": 3,
+      "explanation": "Different situations."
+    }
+  ],
+  "exam": [
+    {
+      "question": "A CSV file contains",
+      "options": [
+        "HTML only",
+        "Compiled code",
+        "Pictures",
+        "Rows of values separated by commas"
+      ],
+      "answer": 3,
+      "explanation": "Plain text table."
+    },
+    {
+      "question": "Python module for reading it",
+      "options": [
+        "math",
+        "csv",
+        "html",
+        "http"
+      ],
+      "answer": 1,
+      "explanation": "Standard library."
+    },
+    {
+      "question": "Each parametrised case appears in the report",
+      "options": [
+        "As one total only",
+        "Not at all",
+        "Separately",
+        "Only if it fails"
+      ],
+      "answer": 2,
+      "explanation": "Each is a test."
+    },
+    {
+      "question": "Why give cases readable IDs?",
+      "options": [
+        "To run faster",
+        "To skip them",
+        "To know at once which case failed",
+        "To change the data"
+      ],
+      "answer": 2,
+      "explanation": "Clear reports."
+    },
+    {
+      "question": "A screenshot should be taken",
+      "options": [
+        "After quit",
+        "Never",
+        "Only before the browser opens",
+        "At the moment of failure"
+      ],
+      "answer": 3,
+      "explanation": "After quit there is no page."
+    },
+    {
+      "question": "Adding ten cases by copying the test ten times is poor because",
+      "options": [
+        "pytest forbids copies",
+        "Every change must be made ten times",
+        "It cannot run",
+        "It hides failures always"
+      ],
+      "answer": 1,
+      "explanation": "Duplication."
+    },
+    {
+      "question": "A report helps mostly the",
+      "options": [
+        "Database",
+        "Compiler",
+        "People who did not watch the run",
+        "Browser"
+      ],
+      "answer": 2,
+      "explanation": "Communication."
+    },
+    {
+      "question": "Expected results for data rows belong",
+      "options": [
+        "Nowhere",
+        "In the data next to the inputs",
+        "In the tester's memory",
+        "In the screenshot"
+      ],
+      "answer": 1,
+      "explanation": "Each row is a case."
+    },
+    {
+      "question": "A failing case with message 'wrong' expected but none shown means",
+      "options": [
+        "The CSV is too small",
+        "Allure is missing",
+        "Python is slow",
+        "The page did not report the refusal"
+      ],
+      "answer": 3,
+      "explanation": "An application or test fault to check."
+    },
+    {
+      "question": "Allure's history is useful for spotting",
+      "options": [
+        "Spelling in code",
+        "Password strength",
+        "Tests that fail now and then",
+        "Screen size"
+      ],
+      "answer": 2,
+      "explanation": "Flaky tests."
+    }
+  ]
+}

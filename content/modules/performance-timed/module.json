@@ -1,0 +1,37 @@
+{
+  "order": 124,
+  "session": 24,
+  "title": "Performance testing: timed practice",
+  "concepts": [
+    {
+      "title": "Start small",
+      "text": "Prove the plan works with one user before adding load."
+    },
+    {
+      "title": "One change at a time",
+      "text": "Change the load or the request, not both."
+    },
+    {
+      "title": "Report clearly",
+      "text": "Numbers, conditions, pass or fail."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "35 minute paper",
+      "goal": "Load test SkillKraft Drive on your laptop.",
+      "steps": [
+        "Load test only the app on your own laptop, never a shared or public server.",
+        "Build a plan: sign in from CSV, extract the token, list and create files.",
+        "Run 30 users, 10 second ramp-up, 2 minutes, non-GUI.",
+        "Pass conditions: 95th percentile under 1 s, errors under 1 percent.",
+        "Write a short report."
+      ],
+      "check": "The .jmx file, the HTML report and your conclusion.",
+      "code": ""
+    }
+  ],
+  "quiz": [],
+  "exam": []
+}

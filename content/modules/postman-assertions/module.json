@@ -1,0 +1,255 @@
+{
+  "order": 111,
+  "session": 11,
+  "title": "Assertions, variables and Newman",
+  "concepts": [
+    {
+      "title": "Tests in Postman",
+      "text": "In the Scripts tab, the post-response script runs after the reply. pm.test names a check and pm.expect states what must be true."
+    },
+    {
+      "title": "Variables",
+      "text": "Put the address and the token in environment variables, written {{baseUrl}} and {{token}}, so one change updates every request."
+    },
+    {
+      "title": "Saving values",
+      "text": "A script can store part of a reply with pm.environment.set, for the next request to use."
+    },
+    {
+      "title": "Newman",
+      "text": "Newman runs a collection from the command line, so it can run on a server after every change."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "Assert the reply",
+      "goal": "Turn looking into checking.",
+      "steps": [
+        "Create an environment with baseUrl = http://127.0.0.1:8000.",
+        "Replace the address in every request with {{baseUrl}}.",
+        "Add the script below to Create file.",
+        "Add checks of your own to two more requests.",
+        "Break one check on purpose and read the failure."
+      ],
+      "check": "A collection run where every test passes.",
+      "code": "pm.test(\"created\", () => pm.response.to.have.status(201));\npm.test(\"has an id\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));\npm.environment.set(\"fileId\", pm.response.json().id);"
+    },
+    {
+      "title": "Chain the requests",
+      "goal": "No more copying by hand.",
+      "steps": [
+        "In Sign in, save the token with pm.environment.set(\"token\", ...).",
+        "Use {{token}} in the collection's authorization.",
+        "Use {{fileId}} when reading, renaming and deleting.",
+        "Add a first request POST {{baseUrl}}/api/reset so each run starts clean.",
+        "Run the whole collection twice."
+      ],
+      "check": "Two clean runs in a row.",
+      "code": ""
+    },
+    {
+      "title": "Run it with Newman",
+      "goal": "Run without Postman's window.",
+      "steps": [
+        "Install Node.js, then run npm install -g newman.",
+        "Export the collection and the environment as JSON files.",
+        "Run the command below.",
+        "Stop the app and run again to see how a failure looks."
+      ],
+      "check": "The Newman summary table.",
+      "code": "newman run Drive.postman_collection.json -e Drive.postman_environment.json"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "When does a post-response script run?",
+      "options": [
+        "When the app is installed",
+        "After the reply arrives",
+        "Before Postman opens",
+        "Only when the request fails"
+      ],
+      "answer": 1,
+      "explanation": "It can inspect the reply."
+    },
+    {
+      "question": "{{baseUrl}} is",
+      "options": [
+        "A JSON body",
+        "A comment",
+        "A variable replaced when the request is sent",
+        "A status code"
+      ],
+      "answer": 2,
+      "explanation": "Double braces mark variables."
+    },
+    {
+      "question": "Which checks the status is 201?",
+      "options": [
+        "assert 201",
+        "pm.environment.set(201)",
+        "pm.response.to.have.status(201)",
+        "pm.status = 201"
+      ],
+      "answer": 2,
+      "explanation": "That is the assertion form."
+    },
+    {
+      "question": "Why save the id from the create reply?",
+      "options": [
+        "Postman requires it",
+        "To make the reply faster",
+        "Later requests need it and it changes each run",
+        "To hide it from the server"
+      ],
+      "answer": 2,
+      "explanation": "Hard coded ids break."
+    },
+    {
+      "question": "What is Newman?",
+      "options": [
+        "A database",
+        "A new HTTP method",
+        "A browser driver",
+        "A command line runner for Postman collections"
+      ],
+      "answer": 3,
+      "explanation": "It runs collections in pipelines."
+    },
+    {
+      "question": "Why start a run with a reset?",
+      "options": [
+        "So earlier data cannot change the result",
+        "To create a user",
+        "To make tests slower",
+        "Because GET requires it"
+      ],
+      "answer": 0,
+      "explanation": "Each run should start the same."
+    },
+    {
+      "question": "A test that only checks status 200 misses",
+      "options": [
+        "The method used",
+        "The status",
+        "Wrong data in the body",
+        "That a reply came"
+      ],
+      "answer": 2,
+      "explanation": "Check the body too."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Where do you keep a value shared by many requests?",
+      "options": [
+        "In a variable",
+        "In the test name",
+        "In the response",
+        "In each URL by hand"
+      ],
+      "answer": 0,
+      "explanation": "One place to change."
+    },
+    {
+      "question": "pm.response.json() returns",
+      "options": [
+        "The reply body as an object",
+        "The request headers",
+        "The status text",
+        "The collection"
+      ],
+      "answer": 0,
+      "explanation": "It parses JSON."
+    },
+    {
+      "question": "pm.test takes",
+      "options": [
+        "A URL",
+        "A name and a function with the checks",
+        "Only a number",
+        "A file path"
+      ],
+      "answer": 1,
+      "explanation": "The name appears in results."
+    },
+    {
+      "question": "Which stores a value for the next request?",
+      "options": [
+        "pm.next",
+        "pm.response.save",
+        "pm.environment.set",
+        "console.log"
+      ],
+      "answer": 2,
+      "explanation": "Environment variables persist."
+    },
+    {
+      "question": "A collection passes once and fails on the second run with 409. Why?",
+      "options": [
+        "The token expired at once",
+        "Postman is slow",
+        "Data from the first run is still there",
+        "JSON is invalid"
+      ],
+      "answer": 2,
+      "explanation": "Clean up or reset."
+    },
+    {
+      "question": "To check the reply took under half a second",
+      "options": [
+        "pm.environment.set('time', 500)",
+        "pm.expect(pm.response.responseTime).to.be.below(500)",
+        "pm.sleep(500)",
+        "pm.response.to.have.status(500)"
+      ],
+      "answer": 1,
+      "explanation": "responseTime is in milliseconds."
+    },
+    {
+      "question": "Why run tests from the command line?",
+      "options": [
+        "Postman cannot send requests",
+        "To avoid assertions",
+        "So a server can run them automatically",
+        "To change the API"
+      ],
+      "answer": 2,
+      "explanation": "Automation needs no window."
+    },
+    {
+      "question": "Exporting a collection gives",
+      "options": [
+        "A JSON file",
+        "A browser",
+        "A database",
+        "A video"
+      ],
+      "answer": 0,
+      "explanation": "Collections are JSON."
+    },
+    {
+      "question": "A variable is empty in a request. First thing to check",
+      "options": [
+        "The font size",
+        "The screen resolution",
+        "That the right environment is selected",
+        "That the internet is fast"
+      ],
+      "answer": 2,
+      "explanation": "Variables come from the environment."
+    },
+    {
+      "question": "Which is a good test name?",
+      "options": [
+        "deleting another user's file is refused",
+        "test1",
+        "check",
+        "aaa"
+      ],
+      "answer": 0,
+      "explanation": "Names explain failures."
+    }
+  ]
+}

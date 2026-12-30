@@ -1,0 +1,47 @@
+{
+  "order": 101,
+  "session": 1,
+  "title": "What testing is for",
+  "concepts": [
+    {
+      "title": "Why we test",
+      "text": "Testing finds faults before users do and gives the team facts to decide with. It cannot prove there are no faults."
+    },
+    {
+      "title": "Verification and validation",
+      "text": "Verification: did we build it as specified? Validation: did we build what the user needs? A product can pass one and fail the other."
+    },
+    {
+      "title": "Error, defect, failure",
+      "text": "A person makes an error, which leaves a defect in the code, which may cause a failure that someone sees."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "Test an everyday thing",
+      "goal": "Think like a tester about something you know.",
+      "steps": [
+        "Choose a lift, a cash machine or an alarm clock.",
+        "Write five things it must do.",
+        "For each, write one check and what result you expect.",
+        "Add two things a careless or unlucky user might do."
+      ],
+      "check": "Your list of checks. Be ready to explain one.",
+      "code": ""
+    },
+    {
+      "title": "Verification or validation",
+      "goal": "Sort real complaints.",
+      "steps": [
+        "Write down three complaints you have had about an app.",
+        "For each, say whether the app broke its own rules or the rules were wrong for you.",
+        "Label each verification or validation."
+      ],
+      "check": "Your three complaints with their labels.",
+      "code": ""
+    }
+  ],
+  "quiz": [],
+  "exam": []
+}

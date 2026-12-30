@@ -1,0 +1,255 @@
+{
+  "order": 110,
+  "session": 10,
+  "title": "HTTP and your first Postman requests",
+  "concepts": [
+    {
+      "title": "The parts of a request",
+      "text": "A request has a method, a URL, headers and sometimes a body. The reply has a status code, headers and a body."
+    },
+    {
+      "title": "JSON",
+      "text": "Most APIs exchange JSON: objects in braces with names and values, and lists in square brackets."
+    },
+    {
+      "title": "Tokens",
+      "text": "After sign in the server gives a token. You send it with later requests in the header Authorization: Bearer <token>."
+    },
+    {
+      "title": "Collections",
+      "text": "Postman keeps requests in collections so you can run them again and share them."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "Say hello",
+      "goal": "Send your first request.",
+      "steps": [
+        "Start SkillKraft Drive on your laptop (your trainer gives you the folder; its README has the steps) and open http://127.0.0.1:8000.",
+        "In Postman create a collection called Drive.",
+        "Add GET http://127.0.0.1:8000/api/health and press Send.",
+        "Read the status, the body and one header. Save the request."
+      ],
+      "check": "The saved request with status 200.",
+      "code": ""
+    },
+    {
+      "title": "Sign in and use the token",
+      "goal": "Create and read a file.",
+      "steps": [
+        "Add POST /api/login with the raw JSON body below and send it.",
+        "Copy the token from the reply.",
+        "Add GET /api/files. In Authorization choose Bearer Token and paste it.",
+        "Add POST /api/files with a name and content. Expect 201.",
+        "Read the file back with GET /api/files/{id}."
+      ],
+      "check": "All four requests in the collection with 200 or 201.",
+      "code": "{\"username\": \"ana\", \"password\": \"ana-pass-1\"}"
+    },
+    {
+      "title": "Make it refuse you",
+      "goal": "See the error statuses.",
+      "steps": [
+        "Call GET /api/files with no token.",
+        "Sign in with a wrong password.",
+        "Create a file with a blank name, then the same name twice.",
+        "Read file number 999.",
+        "Write down each status and what it means."
+      ],
+      "check": "A note of five requests and the status each gave.",
+      "code": ""
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which part of a request says what you want to do?",
+      "options": [
+        "The response body",
+        "The port number only",
+        "The status code",
+        "The method"
+      ],
+      "answer": 3,
+      "explanation": "GET, POST, PUT and DELETE are methods."
+    },
+    {
+      "question": "Where do you send a bearer token?",
+      "options": [
+        "In the reply body",
+        "In the Authorization header",
+        "In the collection name",
+        "In the status line"
+      ],
+      "answer": 1,
+      "explanation": "The server reads it from that header."
+    },
+    {
+      "question": "A reply of 201 means",
+      "options": [
+        "Nothing was found",
+        "You are not signed in",
+        "The server crashed",
+        "Something was created"
+      ],
+      "answer": 3,
+      "explanation": "201 Created."
+    },
+    {
+      "question": "Which is valid JSON?",
+      "options": [
+        "{\"name\": \"a.txt\"}",
+        "name=a.txt",
+        "{name: 'a.txt'}",
+        "<name>a.txt</name>"
+      ],
+      "answer": 0,
+      "explanation": "JSON uses double quotes around names and text."
+    },
+    {
+      "question": "GET /api/files without a token should give",
+      "options": [
+        "500",
+        "201",
+        "401",
+        "204"
+      ],
+      "answer": 2,
+      "explanation": "Sign in is required."
+    },
+    {
+      "question": "What is a Postman collection?",
+      "options": [
+        "A saved group of requests",
+        "A kind of status code",
+        "A database of users",
+        "A browser extension for JSON only"
+      ],
+      "answer": 0,
+      "explanation": "It keeps requests together to rerun."
+    },
+    {
+      "question": "The number in /api/files/7 identifies",
+      "options": [
+        "How many files to return",
+        "The status code",
+        "The API version",
+        "Which file you mean"
+      ],
+      "answer": 3,
+      "explanation": "It is a path parameter."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Which method removes a resource?",
+      "options": [
+        "DELETE",
+        "GET",
+        "POST",
+        "HEAD"
+      ],
+      "answer": 0,
+      "explanation": "DELETE removes."
+    },
+    {
+      "question": "Status 204 means",
+      "options": [
+        "Created",
+        "Forbidden",
+        "Success with no body",
+        "Not found"
+      ],
+      "answer": 2,
+      "explanation": "No content."
+    },
+    {
+      "question": "Status 403 differs from 401 because",
+      "options": [
+        "You are known but not allowed",
+        "The body is missing",
+        "The token is too long",
+        "The server is down"
+      ],
+      "answer": 0,
+      "explanation": "403 is about permission."
+    },
+    {
+      "question": "The header that says the body is JSON is",
+      "options": [
+        "Content-Type: application/json",
+        "Connection: close",
+        "Host: json",
+        "Accept-Language: en"
+      ],
+      "answer": 0,
+      "explanation": "Content-Type describes the body."
+    },
+    {
+      "question": "In ?q=notes, q is",
+      "options": [
+        "A query parameter",
+        "A method",
+        "A status",
+        "A header"
+      ],
+      "answer": 0,
+      "explanation": "It follows the question mark."
+    },
+    {
+      "question": "Which status fits a duplicate name?",
+      "options": [
+        "302",
+        "409",
+        "201",
+        "200"
+      ],
+      "answer": 1,
+      "explanation": "Conflict."
+    },
+    {
+      "question": "A 5xx status points to",
+      "options": [
+        "A successful creation",
+        "A slow typist",
+        "A failure on the server",
+        "A wrong password"
+      ],
+      "answer": 2,
+      "explanation": "Server errors start with 5."
+    },
+    {
+      "question": "127.0.0.1 means",
+      "options": [
+        "The company server",
+        "Any computer on the internet",
+        "A phone",
+        "This same computer"
+      ],
+      "answer": 3,
+      "explanation": "The loopback address."
+    },
+    {
+      "question": "A JSON list is written with",
+      "options": [
+        "Angle brackets",
+        "Square brackets",
+        "Percent signs",
+        "Parentheses"
+      ],
+      "answer": 1,
+      "explanation": "Lists use [ ]."
+    },
+    {
+      "question": "Which request is safe to repeat without changing data?",
+      "options": [
+        "GET /api/files",
+        "POST /api/files",
+        "POST /api/reset",
+        "DELETE /api/files/1"
+      ],
+      "answer": 0,
+      "explanation": "GET only reads."
+    }
+  ]
+}

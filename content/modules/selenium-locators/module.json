@@ -1,0 +1,252 @@
+{
+  "order": 116,
+  "session": 16,
+  "title": "Selenium: locators and waits",
+  "concepts": [
+    {
+      "title": "What Selenium does",
+      "text": "It drives a real browser from code: open a page, find elements, type, click and read."
+    },
+    {
+      "title": "Locators",
+      "text": "Find an element by ID when it has one, then by a CSS selector or a test attribute. Long paths through the page break easily."
+    },
+    {
+      "title": "Waits",
+      "text": "Pages update later than your code runs. Wait for a condition with WebDriverWait, never with a fixed sleep."
+    },
+    {
+      "title": "One test, one browser",
+      "text": "Open the browser in the test or a fixture and always quit it."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "Sign in by code",
+      "goal": "Your first web test.",
+      "steps": [
+        "Start SkillKraft Drive and open http://127.0.0.1:8000. In a new folder run pip install selenium pytest.",
+        "Save the code below as test_web.py.",
+        "Run pytest -q and watch the browser.",
+        "Change the password and read the failure."
+      ],
+      "check": "A passing run.",
+      "code": "from selenium import webdriver\nfrom selenium.webdriver.common.by import By\nfrom selenium.webdriver.support import expected_conditions as EC\nfrom selenium.webdriver.support.ui import WebDriverWait\n\n\ndef test_sign_in():\n    driver = webdriver.Chrome()\n    try:\n        driver.get(\"http://127.0.0.1:8000\")\n        driver.find_element(By.ID, \"username\").send_keys(\"ana\")\n        driver.find_element(By.ID, \"password\").send_keys(\"ana-pass-1\")\n        driver.find_element(By.ID, \"login\").click()\n        WebDriverWait(driver, 5).until(EC.text_to_be_present_in_element((By.ID, \"who\"), \"ana\"))\n    finally:\n        driver.quit()"
+    },
+    {
+      "title": "Wait for the list",
+      "goal": "Handle content that arrives late.",
+      "steps": [
+        "Extend the test: create a file using new-name and create.",
+        "The list appears after a short delay. Run your check without a wait and see it fail.",
+        "Add a wait for the file name in #files.",
+        "Delete the file with its data-testid button and wait until it is gone."
+      ],
+      "check": "A test that passes three runs in a row without sleep.",
+      "code": ""
+    },
+    {
+      "title": "Choose good locators",
+      "goal": "Practise finding things.",
+      "steps": [
+        "Open the browser's developer tools on the Drive page.",
+        "Write an ID locator, a CSS locator and an attribute locator for three elements.",
+        "Say which would survive a change of layout."
+      ],
+      "check": "Your three locators with your reasons.",
+      "code": ""
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which locator is usually the most reliable?",
+      "options": [
+        "The fifth div on the page",
+        "The button's colour",
+        "A unique ID",
+        "Its position on screen"
+      ],
+      "answer": 2,
+      "explanation": "IDs change least."
+    },
+    {
+      "question": "Why not use time.sleep for loading?",
+      "options": [
+        "It changes the page",
+        "Selenium forbids it",
+        "It closes the browser",
+        "It is either too short or wasted time"
+      ],
+      "answer": 3,
+      "explanation": "Wait for the condition."
+    },
+    {
+      "question": "WebDriverWait(driver, 5).until(...) does what?",
+      "options": [
+        "Runs the test 5 times",
+        "Retries the condition for up to 5 seconds",
+        "Opens 5 browsers",
+        "Sleeps exactly 5 seconds"
+      ],
+      "answer": 1,
+      "explanation": "It returns as soon as the condition holds."
+    },
+    {
+      "question": "What happens without driver.quit()?",
+      "options": [
+        "Browsers are left running",
+        "Locators stop working",
+        "The page is not loaded",
+        "The test cannot fail"
+      ],
+      "answer": 0,
+      "explanation": "Always clean up."
+    },
+    {
+      "question": "send_keys does what?",
+      "options": [
+        "Reads a title",
+        "Types into an element",
+        "Saves a file",
+        "Clicks a link"
+      ],
+      "answer": 1,
+      "explanation": "It simulates typing."
+    },
+    {
+      "question": "[data-testid='delete-1'] is",
+      "options": [
+        "An HTTP header",
+        "A JSON body",
+        "A pytest mark",
+        "A CSS attribute selector"
+      ],
+      "answer": 3,
+      "explanation": "It matches by attribute."
+    },
+    {
+      "question": "NoSuchElementException right after a click often means",
+      "options": [
+        "The browser is too new",
+        "The test is too short",
+        "The element had not appeared yet",
+        "Python is not installed"
+      ],
+      "answer": 2,
+      "explanation": "Add a wait."
+    }
+  ],
+  "exam": [
+    {
+      "question": "By.ID finds an element by",
+      "options": [
+        "Its order only",
+        "Its id attribute",
+        "Its file name",
+        "Its text colour"
+      ],
+      "answer": 1,
+      "explanation": "The id attribute."
+    },
+    {
+      "question": "Which wait is explicit?",
+      "options": [
+        "Restarting the browser",
+        "A second click",
+        "WebDriverWait with a condition",
+        "time.sleep(10)"
+      ],
+      "answer": 2,
+      "explanation": "It waits for something specific."
+    },
+    {
+      "question": "A locator /html/body/div[3]/ul/li[2]/button is risky because",
+      "options": [
+        "It is too short",
+        "Buttons cannot be found",
+        "XPath does not exist",
+        "Any layout change breaks it"
+      ],
+      "answer": 3,
+      "explanation": "It depends on structure."
+    },
+    {
+      "question": "Which reads the visible text of an element?",
+      "options": [
+        "element.send_keys()",
+        "element.text",
+        "driver.quit()",
+        "element.click()"
+      ],
+      "answer": 1,
+      "explanation": "The text property."
+    },
+    {
+      "question": "A test passes on a fast laptop and fails on a slow one. Likely cause",
+      "options": [
+        "A long file name",
+        "Missing or fixed-length waits",
+        "Too many assertions",
+        "Wrong language"
+      ],
+      "answer": 1,
+      "explanation": "Timing differences."
+    },
+    {
+      "question": "Where do you check which locator matches?",
+      "options": [
+        "The task manager",
+        "The terminal font",
+        "The browser's developer tools",
+        "The Postman console"
+      ],
+      "answer": 2,
+      "explanation": "Inspect the page."
+    },
+    {
+      "question": "visibility_of_element_located waits until",
+      "options": [
+        "A file downloads",
+        "The server restarts",
+        "The element is shown on the page",
+        "The test ends"
+      ],
+      "answer": 2,
+      "explanation": "Present and visible."
+    },
+    {
+      "question": "Each test should",
+      "options": [
+        "Never assert",
+        "Depend on the previous test's browser",
+        "Set up its own state",
+        "Use random clicks"
+      ],
+      "answer": 2,
+      "explanation": "Independent tests."
+    },
+    {
+      "question": "A web test checks",
+      "options": [
+        "Only server memory",
+        "The source code style",
+        "What a user can see and do",
+        "Only the database schema"
+      ],
+      "answer": 2,
+      "explanation": "It drives the interface."
+    },
+    {
+      "question": "Which is a good assertion after sign in?",
+      "options": [
+        "The user's name is shown",
+        "No exception while typing",
+        "The browser opened",
+        "The window is large"
+      ],
+      "answer": 0,
+      "explanation": "Check the outcome."
+    }
+  ]
+}

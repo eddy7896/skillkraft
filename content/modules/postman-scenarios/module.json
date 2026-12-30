@@ -1,0 +1,252 @@
+{
+  "order": 112,
+  "session": 12,
+  "title": "Scenarios and access tests",
+  "concepts": [
+    {
+      "title": "Scenario testing",
+      "text": "A scenario follows a user through several requests: sign in, create, rename, delete, and check after each step."
+    },
+    {
+      "title": "Negative tests",
+      "text": "Also test what must be refused: no token, a wrong token, another user's file, bad input."
+    },
+    {
+      "title": "Data-driven runs",
+      "text": "The Collection Runner and Newman can repeat requests once for each row of a CSV file."
+    },
+    {
+      "title": "Cleaning up",
+      "text": "Each scenario creates what it needs and removes it, so it can run in any order."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "A whole life of a file",
+      "goal": "One folder, one story.",
+      "steps": [
+        "Make a folder: reset, sign in, create, read, rename, search, delete, read again.",
+        "Give every request at least one assertion.",
+        "The last read must expect 404."
+      ],
+      "check": "A green run of the folder.",
+      "code": ""
+    },
+    {
+      "title": "Two users",
+      "goal": "Prove files are private.",
+      "steps": [
+        "Sign in as ana and as bo, saving two tokens.",
+        "Create a file as ana.",
+        "As bo, try to read, rename and delete it. Expect 403 each time.",
+        "As ana, confirm the file is unchanged."
+      ],
+      "check": "The 403 assertions and the final check.",
+      "code": ""
+    },
+    {
+      "title": "Many names from a file",
+      "goal": "Test data outside the requests.",
+      "steps": [
+        "Make names.csv with the columns name,expected.",
+        "Include a normal name, spaces only, a very long name and a repeat.",
+        "Use {{name}} in the body and check pm.iterationData.get(\"expected\").",
+        "Run with newman run ... -d names.csv."
+      ],
+      "check": "The run summary with one iteration per row.",
+      "code": "name,expected\nreport.txt,201\n\"   \",400\nreport.txt,409"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What makes a scenario different from a single check?",
+      "options": [
+        "It never fails",
+        "It runs only once a year",
+        "It follows several steps that depend on each other",
+        "It uses no assertions"
+      ],
+      "answer": 2,
+      "explanation": "State carries between steps."
+    },
+    {
+      "question": "After DELETE, the best proof is",
+      "options": [
+        "The token still works",
+        "GET returns 404",
+        "DELETE returned quickly",
+        "The collection is saved"
+      ],
+      "answer": 1,
+      "explanation": "Check the effect."
+    },
+    {
+      "question": "A negative test expects",
+      "options": [
+        "Success",
+        "A crash",
+        "No reply",
+        "A refusal"
+      ],
+      "answer": 3,
+      "explanation": "Refusing correctly is a pass."
+    },
+    {
+      "question": "Which needs two users?",
+      "options": [
+        "Testing JSON syntax",
+        "Testing health",
+        "Testing that files are private",
+        "Testing the reply time"
+      ],
+      "answer": 2,
+      "explanation": "Access control is between users."
+    },
+    {
+      "question": "In Newman, -d names.csv",
+      "options": [
+        "Draws a diagram",
+        "Deletes the file",
+        "Sets the delay",
+        "Supplies one row per iteration"
+      ],
+      "answer": 3,
+      "explanation": "Iteration data."
+    },
+    {
+      "question": "A refused rename returns 403 but the name changed. Is the test enough if it checks only 403?",
+      "options": [
+        "Yes, if it is fast",
+        "No, check the method",
+        "Yes, the status is right",
+        "No, read the file back too"
+      ],
+      "answer": 3,
+      "explanation": "Status and effect can differ."
+    },
+    {
+      "question": "Why should scenarios clean up?",
+      "options": [
+        "To earn a higher status",
+        "So runs do not affect each other",
+        "To shorten URLs",
+        "To avoid JSON"
+      ],
+      "answer": 1,
+      "explanation": "Left-over data causes false results."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Which is a negative test?",
+      "options": [
+        "List files, expect 200",
+        "Create a file, expect 201",
+        "Sign in correctly, expect 200",
+        "Create with a blank name, expect 400"
+      ],
+      "answer": 3,
+      "explanation": "It checks refusal."
+    },
+    {
+      "question": "Data-driven testing means",
+      "options": [
+        "Drawing charts",
+        "One request with no data",
+        "Testing the database engine",
+        "The same steps repeated with different data"
+      ],
+      "answer": 3,
+      "explanation": "Steps and data are separate."
+    },
+    {
+      "question": "pm.iterationData.get reads",
+      "options": [
+        "The status",
+        "A value from the current data row",
+        "The token",
+        "The reply header"
+      ],
+      "answer": 1,
+      "explanation": "It gives the row's column."
+    },
+    {
+      "question": "The third step of a scenario fails. What may follow?",
+      "options": [
+        "All earlier steps fail",
+        "Later steps fail because they depended on it",
+        "Nothing runs ever again",
+        "The app uninstalls"
+      ],
+      "answer": 1,
+      "explanation": "Find the first failure."
+    },
+    {
+      "question": "Which access fault is most serious?",
+      "options": [
+        "A header is in another order",
+        "A reply has an extra space",
+        "A button is slightly grey",
+        "One user deletes another's file"
+      ],
+      "answer": 3,
+      "explanation": "Data loss by another user."
+    },
+    {
+      "question": "A good scenario name",
+      "options": [
+        "new folder",
+        "owner can rename and then find a file",
+        "x",
+        "scenario"
+      ],
+      "answer": 1,
+      "explanation": "It says what is proven."
+    },
+    {
+      "question": "To start every run from the same state",
+      "options": [
+        "Use a faster laptop",
+        "Run at midnight",
+        "Reset or create the data first",
+        "Skip assertions"
+      ],
+      "answer": 2,
+      "explanation": "Control the starting point."
+    },
+    {
+      "question": "Which status shows the server does not know who you are?",
+      "options": [
+        "403",
+        "409",
+        "401",
+        "404"
+      ],
+      "answer": 2,
+      "explanation": "Missing or bad token."
+    },
+    {
+      "question": "A CSV row is name='   ' expected=400. What rule does it test?",
+      "options": [
+        "Files are private",
+        "Blank names are refused",
+        "Long names are accepted",
+        "Search ignores case"
+      ],
+      "answer": 1,
+      "explanation": "Spaces only is blank."
+    },
+    {
+      "question": "Where is the order of requests in a run taken from?",
+      "options": [
+        "The reply time",
+        "A random choice",
+        "The alphabet",
+        "Their order in the collection"
+      ],
+      "answer": 3,
+      "explanation": "Runners follow the collection order."
+    }
+  ]
+}

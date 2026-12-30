@@ -22,7 +22,7 @@
   <p class="card row"><strong>Time left</strong> <span id="clock" role="timer"></span>
     <span class="muted">The last thing you send for each task counts.</span></p>
   <div class="stepper">
-    <span class="eyebrow" id="eval-position">10 questions</span>
+    <span class="eyebrow" id="eval-position">Questions</span>
     <progress id="eval-bar" max="{{ module.exam | length + tasks | length }}" value="1" aria-label="Position"></progress>
   </div>
   {% for q in module.exam %}{% set number = loop.index0 %}

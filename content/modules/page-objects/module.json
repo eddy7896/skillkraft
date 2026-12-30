@@ -1,0 +1,250 @@
+{
+  "order": 117,
+  "session": 17,
+  "title": "The page object model",
+  "concepts": [
+    {
+      "title": "The problem",
+      "text": "When ten tests each find the same button, one change means ten edits."
+    },
+    {
+      "title": "A page object",
+      "text": "A class for a page: its locators and its actions. Tests call actions and check results."
+    },
+    {
+      "title": "Fixtures",
+      "text": "A pytest fixture can start the browser, open the page and close it afterwards for every test."
+    },
+    {
+      "title": "Keep assertions in tests",
+      "text": "Page objects do things and report what they see; the test decides what is right."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "Build a LoginPage",
+      "goal": "Move locators out of the test.",
+      "steps": [
+        "Create pages.py with the class below.",
+        "Add a driver fixture that yields the browser and quits.",
+        "Rewrite your sign in test with LoginPage."
+      ],
+      "check": "The test reads like a sentence and passes.",
+      "code": "class LoginPage:\n    USER = (By.ID, \"username\")\n    PASSWORD = (By.ID, \"password\")\n    BUTTON = (By.ID, \"login\")\n\n    def __init__(self, driver):\n        self.driver = driver\n\n    def sign_in(self, name, password):\n        self.driver.find_element(*self.USER).send_keys(name)\n        self.driver.find_element(*self.PASSWORD).send_keys(password)\n        self.driver.find_element(*self.BUTTON).click()"
+    },
+    {
+      "title": "Build a DrivePage",
+      "goal": "Actions for files.",
+      "steps": [
+        "Add create(name, content), delete(name), search(text) and names().",
+        "names() waits, then returns the list of file names.",
+        "Write tests for create, delete and search."
+      ],
+      "check": "Three passing tests with no locators in them.",
+      "code": ""
+    },
+    {
+      "title": "Change once",
+      "goal": "Feel the benefit.",
+      "steps": [
+        "Break one locator in pages.py and run the tests.",
+        "Fix it in that single place.",
+        "Count how many tests it affected."
+      ],
+      "check": "Before and after test results.",
+      "code": ""
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does a page object hold?",
+      "options": [
+        "Locators and actions for a page",
+        "Test results",
+        "Server code",
+        "All the assertions"
+      ],
+      "answer": 0,
+      "explanation": "It models the page."
+    },
+    {
+      "question": "A button's id changes. With page objects you edit",
+      "options": [
+        "The browser",
+        "Every test",
+        "Nothing, ever",
+        "One place"
+      ],
+      "answer": 3,
+      "explanation": "Locators are central."
+    },
+    {
+      "question": "A pytest fixture with yield",
+      "options": [
+        "Ignores errors",
+        "Runs set up before and clean up after",
+        "Runs the test twice",
+        "Skips the test"
+      ],
+      "answer": 1,
+      "explanation": "Code after yield is teardown."
+    },
+    {
+      "question": "Where should assertions usually go?",
+      "options": [
+        "In the tests",
+        "In the browser",
+        "In the locators",
+        "In requirements.txt"
+      ],
+      "answer": 0,
+      "explanation": "Tests decide pass or fail."
+    },
+    {
+      "question": "LoginPage.sign_in(name, password) is",
+      "options": [
+        "A fixture only",
+        "An action",
+        "A status code",
+        "A locator"
+      ],
+      "answer": 1,
+      "explanation": "It does something on the page."
+    },
+    {
+      "question": "*self.USER in find_element does what?",
+      "options": [
+        "Comments it out",
+        "Makes it optional",
+        "Unpacks the locator into two arguments",
+        "Multiplies it"
+      ],
+      "answer": 2,
+      "explanation": "The tuple holds by and value."
+    },
+    {
+      "question": "Which is a sign page objects are needed?",
+      "options": [
+        "Tests are slow to read aloud",
+        "The same locator is copied in many tests",
+        "There is one tiny test",
+        "The site has colour"
+      ],
+      "answer": 1,
+      "explanation": "Duplication."
+    }
+  ],
+  "exam": [
+    {
+      "question": "The main aim of the page object model is",
+      "options": [
+        "Fewer features",
+        "Easier maintenance",
+        "Faster servers",
+        "Longer tests"
+      ],
+      "answer": 1,
+      "explanation": "Change in one place."
+    },
+    {
+      "question": "A test should ideally contain",
+      "options": [
+        "Every CSS selector",
+        "Steps in user terms and assertions",
+        "HTML of the page",
+        "Browser installation"
+      ],
+      "answer": 1,
+      "explanation": "Readable intent."
+    },
+    {
+      "question": "Which belongs in DrivePage?",
+      "options": [
+        "assert 2 + 2 == 4",
+        "create(name, content)",
+        "The trainer's notes",
+        "The server's database"
+      ],
+      "answer": 1,
+      "explanation": "A page action."
+    },
+    {
+      "question": "Teardown in a fixture should",
+      "options": [
+        "Delete the test file",
+        "Quit the browser",
+        "Restart the laptop",
+        "Skip the next test"
+      ],
+      "answer": 1,
+      "explanation": "Release resources."
+    },
+    {
+      "question": "Two tests share one signed-in browser and one fails because of the other. Fix",
+      "options": [
+        "A fresh browser or state per test",
+        "Remove assertions",
+        "Run them in one order only",
+        "Add sleep"
+      ],
+      "answer": 0,
+      "explanation": "Isolation."
+    },
+    {
+      "question": "names() returning a list of strings lets a test",
+      "options": [
+        "Draw the page",
+        "Avoid waiting forever",
+        "Change the server",
+        "Compare exactly what is shown"
+      ],
+      "answer": 3,
+      "explanation": "Clear assertions."
+    },
+    {
+      "question": "Where is the wait for the delayed list best placed?",
+      "options": [
+        "In the README",
+        "Nowhere",
+        "Copied into each test",
+        "Inside the page object method"
+      ],
+      "answer": 3,
+      "explanation": "Callers should not care."
+    },
+    {
+      "question": "A locator tuple looks like",
+      "options": [
+        "(By.ID, \"login\")",
+        "\"login\" + By",
+        "By.login()",
+        "[login]"
+      ],
+      "answer": 0,
+      "explanation": "Strategy and value."
+    },
+    {
+      "question": "Which is NOT a page object's job?",
+      "options": [
+        "Clicking a button",
+        "Deciding whether the test passed",
+        "Filling a field",
+        "Reading a message"
+      ],
+      "answer": 1,
+      "explanation": "That is the test's job."
+    },
+    {
+      "question": "A new screen is added. You",
+      "options": [
+        "Add all its locators to one test",
+        "Add a new page class",
+        "Stop testing it",
+        "Delete old pages"
+      ],
+      "answer": 1,
+      "explanation": "One class per page."
+    }
+  ]
+}

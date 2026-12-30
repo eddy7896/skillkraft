@@ -88,7 +88,7 @@ def create(
     module: Annotated[str, Form(max_length=60)],
 ) -> Response:
     state = request.app.state
-    if module not in state.modules:
+    if module not in state.modules or not state.modules[module].exam:
         raise HTTPException(404, "There is no such module.")
     slugs = [e.slug for e in state.unseen.values() if e.module == module]
     evaluation_service.create(state.engine, title, minutes, module, slugs)

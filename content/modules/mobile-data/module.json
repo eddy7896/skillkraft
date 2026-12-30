@@ -1,0 +1,250 @@
+{
+  "order": 127,
+  "session": 27,
+  "title": "Mobile data-driven tests",
+  "concepts": [
+    {
+      "title": "Reuse",
+      "text": "Keep page objects and data; change only how the driver is started."
+    },
+    {
+      "title": "Devices as data",
+      "text": "Run the same cases on more than one screen size."
+    },
+    {
+      "title": "Reset between cases",
+      "text": "Clear the app's data so one case cannot affect the next."
+    },
+    {
+      "title": "Evidence",
+      "text": "Screenshots and the device name belong in every defect."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "Cases from CSV",
+      "goal": "Sign in cases on the phone.",
+      "steps": [
+        "Reuse logins.csv and the parametrised test.",
+        "Add a fixture that starts the Appium driver and quits it.",
+        "Run all rows."
+      ],
+      "check": "Allure results from the emulator.",
+      "code": ""
+    },
+    {
+      "title": "A second device",
+      "goal": "Same tests, different screen.",
+      "steps": [
+        "Create a second virtual phone with a different size.",
+        "Run the suite on it.",
+        "Compare the screenshots."
+      ],
+      "check": "Results for both devices.",
+      "code": ""
+    },
+    {
+      "title": "Turn and tap",
+      "goal": "Test what only phones do.",
+      "steps": [
+        "Set driver.orientation to LANDSCAPE and run the create journey.",
+        "Check the file list is still usable.",
+        "Write up any difference."
+      ],
+      "check": "Your notes and screenshots.",
+      "code": ""
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What usually changes between your web and phone-browser tests?",
+      "options": [
+        "All the assertions",
+        "The programming language",
+        "How the driver is started",
+        "The CSV format"
+      ],
+      "answer": 2,
+      "explanation": "Page stays the same."
+    },
+    {
+      "question": "Why reset between cases?",
+      "options": [
+        "Appium requires reboot",
+        "To charge the phone",
+        "So cases do not affect each other",
+        "To shrink the report"
+      ],
+      "answer": 2,
+      "explanation": "Isolation."
+    },
+    {
+      "question": "A defect seen on one device needs",
+      "options": [
+        "The device, size and version noted",
+        "Only the word bug",
+        "A new laptop",
+        "No steps"
+      ],
+      "answer": 0,
+      "explanation": "Reproduction."
+    },
+    {
+      "question": "Landscape means",
+      "options": [
+        "Full brightness",
+        "Wider than tall",
+        "Taller than wide",
+        "Upside down only"
+      ],
+      "answer": 1,
+      "explanation": "Orientation."
+    },
+    {
+      "question": "Testing several screen sizes finds",
+      "options": [
+        "Password hashes",
+        "CSV encoding only",
+        "Server code style",
+        "Layout faults"
+      ],
+      "answer": 3,
+      "explanation": "Responsive problems."
+    },
+    {
+      "question": "A driver fixture should end with",
+      "options": [
+        "driver.sleep()",
+        "driver.copy()",
+        "driver.quit()",
+        "Nothing"
+      ],
+      "answer": 2,
+      "explanation": "Close the session."
+    },
+    {
+      "question": "The same data file for web and mobile",
+      "options": [
+        "Hides failures",
+        "Is not allowed",
+        "Slows the phone",
+        "Keeps cases consistent"
+      ],
+      "answer": 3,
+      "explanation": "Single source."
+    }
+  ],
+  "exam": [
+    {
+      "question": "A test matrix lists",
+      "options": [
+        "Team salaries",
+        "Which devices run which cases",
+        "Server logs",
+        "Colours only"
+      ],
+      "answer": 1,
+      "explanation": "Coverage of devices."
+    },
+    {
+      "question": "You cannot test every phone. Choose",
+      "options": [
+        "At random each day",
+        "Only the newest",
+        "Only the oldest",
+        "Common sizes and versions your users have"
+      ],
+      "answer": 3,
+      "explanation": "Risk based."
+    },
+    {
+      "question": "Emulators cannot fully replace real phones for",
+      "options": [
+        "Sensors, battery and real touch",
+        "Opening a page",
+        "Running a CSV",
+        "Reading text"
+      ],
+      "answer": 0,
+      "explanation": "Hardware behaviour."
+    },
+    {
+      "question": "A slow emulator causes failures. First",
+      "options": [
+        "Skip the case",
+        "Use condition waits with a sensible limit",
+        "Remove assertions",
+        "Rerun until green"
+      ],
+      "answer": 1,
+      "explanation": "Waits, not sleeps."
+    },
+    {
+      "question": "Rotating loses the typed text. This is",
+      "options": [
+        "A CSV fault",
+        "A defect worth reporting",
+        "A locator fault",
+        "Expected always"
+      ],
+      "answer": 1,
+      "explanation": "Data loss."
+    },
+    {
+      "question": "Attachments for a mobile defect include",
+      "options": [
+        "A screenshot and the log",
+        "Nothing",
+        "The whole emulator disk",
+        "A password list"
+      ],
+      "answer": 0,
+      "explanation": "Evidence."
+    },
+    {
+      "question": "Parametrised tests on two devices with 4 cases give",
+      "options": [
+        "8 results",
+        "4 results",
+        "6 results",
+        "2 results"
+      ],
+      "answer": 0,
+      "explanation": "Cases times devices."
+    },
+    {
+      "question": "Hard-coded screen coordinates",
+      "options": [
+        "Are required",
+        "Speed up every test",
+        "Are the best locators",
+        "Break on other sizes"
+      ],
+      "answer": 3,
+      "explanation": "Use elements."
+    },
+    {
+      "question": "The app reaches the server at 10.0.2.2 only",
+      "options": [
+        "From the internet",
+        "From any real phone on mobile data",
+        "From the Android emulator",
+        "From another country"
+      ],
+      "answer": 2,
+      "explanation": "It is an emulator alias."
+    },
+    {
+      "question": "A good mobile test report says",
+      "options": [
+        "What ran, on which devices, and what failed",
+        "That testing happened",
+        "The tester's age",
+        "Only the total time"
+      ],
+      "answer": 0,
+      "explanation": "Clear results."
+    }
+  ]
+}

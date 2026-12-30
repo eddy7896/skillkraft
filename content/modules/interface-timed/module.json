@@ -1,0 +1,37 @@
+{
+  "order": 113,
+  "session": 13,
+  "title": "Interface testing: timed practice",
+  "concepts": [
+    {
+      "title": "Read first",
+      "text": "Spend the first five minutes reading the task and listing what to test."
+    },
+    {
+      "title": "Breadth before depth",
+      "text": "Cover every requirement once, then add error cases."
+    },
+    {
+      "title": "Hand in something that runs",
+      "text": "A smaller collection that runs cleanly scores better than a large broken one."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "35 minute paper",
+      "goal": "Test SkillKraft Drive's API against its rules and report what is wrong.",
+      "steps": [
+        "Your trainer starts the app with defects switched on and gives you 35 minutes.",
+        "Rules: names are unique per user ignoring case; search ignores case; only the owner may read, rename or delete a file; blank names are refused.",
+        "Build a collection with a test for each rule.",
+        "For each failing test write a defect report: title, steps, expected, actual.",
+        "Export the collection and reports."
+      ],
+      "check": "The exported collection, a Newman run and your defect reports.",
+      "code": ""
+    }
+  ],
+  "quiz": [],
+  "exam": []
+}
