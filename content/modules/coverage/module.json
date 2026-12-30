@@ -1,0 +1,212 @@
+{
+  "order": 10,
+  "session": 9,
+  "title": "Test levels, coverage and exploring",
+  "concepts": [
+    {
+      "title": "Test levels",
+      "text": "Unit tests check one function. Integration tests check that parts work together. System tests check the whole product. Acceptance tests check that the customer's need is met."
+    },
+    {
+      "title": "Statement and branch coverage",
+      "text": "Statement coverage counts the lines your tests ran. Branch coverage counts both outcomes of every decision. An if without else can have every line run while its false outcome is never tried."
+    },
+    {
+      "title": "What coverage cannot tell you",
+      "text": "Covered code is code that ran, not code that was checked. A test with no assertion can reach full coverage. Coverage shows what is untested, not that the rest is right."
+    },
+    {
+      "title": "Exploratory testing",
+      "text": "Learn, design and run tests at the same time, guided by a charter such as 'explore the search box with unusual text'. Note what you did so a fault can be reproduced."
+    }
+  ],
+  "examples": [
+    {
+      "title": "All lines, one branch",
+      "note": "Every line runs, yet the case where the if is false is never tried. Add it.",
+      "source": "def price(total, member):\n    if member:\n        total = total - 5\n    return total\n",
+      "test": "from solution import price\n\n\ndef test_member():\n    assert price(20, True) == 15\n"
+    },
+    {
+      "title": "Covered but not checked",
+      "note": "This passes although the function is wrong. Add an assertion and watch it fail.",
+      "source": "def square(n):\n    return n + n\n",
+      "test": "from solution import square\n\n\ndef test_runs():\n    square(3)\n"
+    },
+    {
+      "title": "Unit and integration",
+      "note": "Two small functions, then the two together.",
+      "source": "def parse(text):\n    return [int(part) for part in text.split(\",\")]\n\n\ndef total(text):\n    return sum(parse(text))\n",
+      "test": "from solution import parse, total\n\n\ndef test_unit():\n    assert parse(\"1,2\") == [1, 2]\n\n\ndef test_together():\n    assert total(\"1,2,3\") == 6\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which level checks two modules working together?",
+      "options": [
+        "Acceptance testing",
+        "Unit testing",
+        "Integration testing",
+        "Smoke signals"
+      ],
+      "answer": 2,
+      "explanation": "It looks at the joins between parts."
+    },
+    {
+      "question": "A test runs every line but asserts nothing. What is true?",
+      "options": [
+        "Coverage is full and nothing is checked",
+        "The test must fail",
+        "The code is proven correct",
+        "Coverage is zero"
+      ],
+      "answer": 0,
+      "explanation": "Running is not checking."
+    },
+    {
+      "question": "if x: a(); b(). Tests only use x true. Which is true?",
+      "options": [
+        "Coverage is zero",
+        "No statement runs",
+        "All statements run, one branch is missed",
+        "All branches are covered"
+      ],
+      "answer": 2,
+      "explanation": "The false path is untried."
+    },
+    {
+      "question": "Who usually decides an acceptance test passed?",
+      "options": [
+        "The customer or their representative",
+        "The compiler",
+        "The database",
+        "Only the developer"
+      ],
+      "answer": 0,
+      "explanation": "It is about their need."
+    },
+    {
+      "question": "What guides an exploratory session?",
+      "options": [
+        "A charter saying what to explore",
+        "A fixed script that cannot change",
+        "The coverage number only",
+        "Nothing at all"
+      ],
+      "answer": 0,
+      "explanation": "A charter gives focus and leaves freedom."
+    },
+    {
+      "question": "What is a smoke test?",
+      "options": [
+        "A test of fire alarms",
+        "A very long load test",
+        "A quick check that the main functions work at all",
+        "A test of one private function"
+      ],
+      "answer": 2,
+      "explanation": "It decides whether deeper testing is worthwhile."
+    },
+    {
+      "question": "What is regression testing?",
+      "options": [
+        "Removing tests",
+        "Testing only new features",
+        "Checking that changes did not break what worked",
+        "Testing with old computers"
+      ],
+      "answer": 2,
+      "explanation": "Existing behaviour is rechecked."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Which level tests a single function?",
+      "options": [
+        "Acceptance",
+        "Integration",
+        "System",
+        "Unit"
+      ],
+      "answer": 3,
+      "explanation": "Unit tests are the smallest level."
+    },
+    {
+      "question": "How many tests are needed at least for branch coverage of one if/else?",
+      "options": [
+        "None",
+        "Two",
+        "Ten",
+        "One"
+      ],
+      "answer": 1,
+      "explanation": "One for each outcome."
+    },
+    {
+      "question": "What does 80 percent statement coverage say?",
+      "options": [
+        "80 percent of bugs are found",
+        "20 percent of tests fail",
+        "20 percent of statements never ran in the tests",
+        "The code is 80 percent correct"
+      ],
+      "answer": 2,
+      "explanation": "It only measures what ran."
+    },
+    {
+      "question": "Which finds faults nobody wrote a case for?",
+      "options": [
+        "Reading the test plan title",
+        "Counting lines",
+        "Exploratory testing",
+        "Rerunning the same script"
+      ],
+      "answer": 2,
+      "explanation": "The tester follows what they learn."
+    },
+    {
+      "question": "Which should be the most numerous in a healthy test suite?",
+      "options": [
+        "Unit tests",
+        "Manual system tests",
+        "Tests of the whole network",
+        "Acceptance tests"
+      ],
+      "answer": 0,
+      "explanation": "They are fast and precise."
+    },
+    {
+      "question": "Black box testing is based on",
+      "options": [
+        "The developer's editor",
+        "The source code's structure",
+        "What the product should do",
+        "The server's colour"
+      ],
+      "answer": 2,
+      "explanation": "It does not look inside."
+    },
+    {
+      "question": "White box testing uses",
+      "options": [
+        "Only the user manual",
+        "Knowledge of the code inside",
+        "No inputs",
+        "Random guesses only"
+      ],
+      "answer": 1,
+      "explanation": "Branch coverage is a white box measure."
+    },
+    {
+      "question": "After fixing a defect, running its failed test again is called",
+      "options": [
+        "Confirmation testing",
+        "Load testing",
+        "Unit planning",
+        "Exploratory testing"
+      ],
+      "answer": 0,
+      "explanation": "Regression testing then checks the rest."
+    }
+  ]
+}

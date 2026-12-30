@@ -1,0 +1,27 @@
+{
+  "order": 1,
+  "session": 3,
+  "title": "Boundary values: password length",
+  "brief": "A password is accepted when it has 8 to 20 characters, both ends included.",
+  "signature": "valid_length(password: str) -> bool",
+  "hint": "Test each edge and the value just outside it.",
+  "bug_notes": [
+    {
+      "clue": "Look at the lowest length that should be accepted.",
+      "explanation": "The edge itself must be tested. A value from the middle of the range passes whether or not the edge is included."
+    },
+    {
+      "clue": "Look at the highest length that should be accepted.",
+      "explanation": "Both ends have an edge. Testing the lower one tells you nothing about the upper one."
+    },
+    {
+      "clue": "Look just below the range.",
+      "explanation": "Proving that good input is accepted is half the job. Also prove that the nearest bad input is refused."
+    },
+    {
+      "clue": "Look just above the range.",
+      "explanation": "The nearest value outside the range is the one a wrong limit lets through."
+    }
+  ],
+  "module": "boundaries"
+}

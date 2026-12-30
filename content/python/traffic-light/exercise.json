@@ -1,0 +1,27 @@
+{
+  "order": 2,
+  "session": 4,
+  "module": "state-transitions",
+  "title": "Traffic light",
+  "brief": "A light moves red to green, green to amber, amber to red. Any other current colour raises ValueError.",
+  "signature": "next_light(colour: str) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "Check what follows red.",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    },
+    {
+      "clue": "Check what follows green.",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    },
+    {
+      "clue": "Check what follows amber.",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    },
+    {
+      "clue": "What happens with a colour that does not exist?",
+      "explanation": "Refusing bad input is behaviour too. Assert that the error is raised."
+    }
+  ]
+}

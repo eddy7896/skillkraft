@@ -1,0 +1,252 @@
+{
+  "order": 126,
+  "session": 26,
+  "title": "Appium basics with a phone browser",
+  "concepts": [
+    {
+      "title": "Appium",
+      "text": "A server that drives phones and emulators using the same ideas as Selenium."
+    },
+    {
+      "title": "The emulator",
+      "text": "A pretend Android phone from Android Studio. It reaches your laptop at 10.0.2.2."
+    },
+    {
+      "title": "Capabilities",
+      "text": "The settings that say what to drive: platform, automation engine and app or browser."
+    },
+    {
+      "title": "What differs on phones",
+      "text": "Small screens, touch, the on-screen keyboard, rotation and slower networks."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "Look by hand",
+      "goal": "Use Drive on the emulator.",
+      "steps": [
+        "Install Android Studio and create a virtual phone.",
+        "Start SkillKraft Drive and open http://10.0.2.2:8000 in the phone's Chrome.",
+        "Sign in, create and delete a file. Rotate the phone.",
+        "Note anything awkward."
+      ],
+      "check": "Two observations about using it on a small screen.",
+      "code": ""
+    },
+    {
+      "title": "Set up Appium",
+      "goal": "Get the tools talking.",
+      "steps": [
+        "Run npm install -g appium, then appium driver install uiautomator2.",
+        "Run pip install Appium-Python-Client.",
+        "Start the appium server with chromedriver download allowed (the UiAutomator2 driver's page gives the flag for your version).",
+        "Run appium driver list --installed."
+      ],
+      "check": "The installed driver list and a running server.",
+      "code": ""
+    },
+    {
+      "title": "First mobile test",
+      "goal": "Sign in on the phone by code.",
+      "steps": [
+        "Use the code below.",
+        "Add waits as in your web tests.",
+        "Reuse your page objects."
+      ],
+      "check": "A passing test on the emulator.",
+      "code": "from appium import webdriver\nfrom appium.options.android import UiAutomator2Options\n\noptions = UiAutomator2Options()\noptions.set_capability(\"browserName\", \"Chrome\")\ndriver = webdriver.Remote(\"http://127.0.0.1:4723\", options=options)\ndriver.get(\"http://10.0.2.2:8000\")"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Appium drives",
+      "options": [
+        "Phones and emulators",
+        "Spreadsheets only",
+        "Only databases",
+        "Printers"
+      ],
+      "answer": 0,
+      "explanation": "Mobile automation."
+    },
+    {
+      "question": "From the emulator, your laptop is",
+      "options": [
+        "0.0.0.0 in the browser",
+        "8.8.8.8",
+        "10.0.2.2",
+        "127.0.0.1"
+      ],
+      "answer": 2,
+      "explanation": "The emulator's alias for the host."
+    },
+    {
+      "question": "127.0.0.1 inside the emulator means",
+      "options": [
+        "The internet",
+        "The emulator itself",
+        "Your laptop",
+        "The trainer's computer"
+      ],
+      "answer": 1,
+      "explanation": "Loopback is local to each machine."
+    },
+    {
+      "question": "Capabilities describe",
+      "options": [
+        "The test results",
+        "The network bill",
+        "The phone's price",
+        "What to automate and how"
+      ],
+      "answer": 3,
+      "explanation": "Session settings."
+    },
+    {
+      "question": "Which is typical of mobile testing?",
+      "options": [
+        "Loading a CSV in Excel",
+        "Rotating the screen",
+        "Compiling the server",
+        "Checking a printer tray"
+      ],
+      "answer": 1,
+      "explanation": "Orientation matters."
+    },
+    {
+      "question": "uiautomator2 is",
+      "options": [
+        "A report tool",
+        "An Android automation driver",
+        "A language",
+        "A browser"
+      ],
+      "answer": 1,
+      "explanation": "Appium's Android engine."
+    },
+    {
+      "question": "Page objects from web tests",
+      "options": [
+        "Can often be reused for the phone browser",
+        "Never work",
+        "Replace Appium",
+        "Delete the need for waits"
+      ],
+      "answer": 0,
+      "explanation": "Same page, same locators."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Appium's client talks to",
+      "options": [
+        "The Appium server",
+        "The database directly",
+        "The keyboard driver only",
+        "The JMeter listener"
+      ],
+      "answer": 0,
+      "explanation": "Client and server."
+    },
+    {
+      "question": "An emulator is",
+      "options": [
+        "A test report",
+        "A cable",
+        "A software phone",
+        "A real tablet only"
+      ],
+      "answer": 2,
+      "explanation": "Virtual device."
+    },
+    {
+      "question": "Which is a mobile web app?",
+      "options": [
+        "An installed APK only",
+        "A desktop program",
+        "A site used in the phone's browser",
+        "A server script"
+      ],
+      "answer": 2,
+      "explanation": "Runs in the browser."
+    },
+    {
+      "question": "A button hidden behind the keyboard is",
+      "options": [
+        "A JSON error",
+        "Normal and fine",
+        "A load problem",
+        "A mobile usability defect"
+      ],
+      "answer": 3,
+      "explanation": "Users cannot reach it."
+    },
+    {
+      "question": "The default local Appium port is",
+      "options": [
+        "4723",
+        "80",
+        "22",
+        "5432"
+      ],
+      "answer": 0,
+      "explanation": "Appium listens there."
+    },
+    {
+      "question": "A native app differs from a web app because it",
+      "options": [
+        "Runs only on laptops",
+        "Needs no testing",
+        "Is installed and uses the phone's own controls",
+        "Cannot use a network"
+      ],
+      "answer": 2,
+      "explanation": "Native UI."
+    },
+    {
+      "question": "A test fails only on a small screen. You",
+      "options": [
+        "Make the screen bigger in the report",
+        "Delete the test",
+        "Report it with the device and size",
+        "Ignore it"
+      ],
+      "answer": 2,
+      "explanation": "Device matters."
+    },
+    {
+      "question": "Touch targets should be",
+      "options": [
+        "Large enough to tap reliably",
+        "Invisible",
+        "As small as possible",
+        "Only on the left"
+      ],
+      "answer": 0,
+      "explanation": "Usability."
+    },
+    {
+      "question": "Before automating, it helps to",
+      "options": [
+        "Try the journey by hand",
+        "Load test the phone",
+        "Change the app's code",
+        "Remove the waits"
+      ],
+      "answer": 0,
+      "explanation": "Learn what to automate."
+    },
+    {
+      "question": "Network loss on a phone should be",
+      "options": [
+        "Impossible",
+        "Tested, because it happens often",
+        "Ignored",
+        "Only for desktops"
+      ],
+      "answer": 1,
+      "explanation": "Mobile reality."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{% extends "admin_base.html" %}
+{% block title %}Learner progress{% endblock %}
+{% block admin %}
+<h1>Learner progress</h1>
+<dl class="stats">
+  <div class="card"><dt>Learners</dt><dd>{{ totals.learners }}</dd></div>
+  <div class="card"><dt>Active accounts</dt><dd>{{ totals.active }}</dd></div>
+  <div class="card"><dt>Have run a test</dt><dd>{{ totals.started }}</dd></div>
+</dl>
+{% if not rows %}
+<p class="card">No learners yet. <a href="/admin/users">Create accounts</a>.</p>
+{% else %}
+<div class="card scroll" role="region" aria-label="Best score per learner and exercise" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Learner</th>{% for m in modules %}<th scope="col">{{ m.title }}<span class="muted block">Session {{ m.session }}</span></th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <th scope="row"><a href="/admin/learners/{{ row.id }}">{{ row.username }}</a>{% if row.disabled %} <span class="muted">(disabled)</span>{% endif %}</th>
+        {% for cell in row.cells %}
+        <td>
+          {% if not cell.runs and not cell.answered_right %}<span class="muted">Not started</span>
+          {% else %}
+            <span class="block">Questions {{ cell.answered_right }}/{{ cell.questions }}</span>
+            <span class="block">Tasks {% for best in cell.tasks %}{{ "–" if best is none else best ~ "%" }}{{ ", " if not loop.last }}{% endfor %}</span>
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+<p class="row">
+  {% if number > 1 %}<a href="/admin/progress?number={{ number - 1 }}">Previous page</a>{% endif %}
+  {% if more %}<a href="/admin/progress?number={{ number + 1 }}">Next page</a>{% endif %}
+</p>
+{% endblock %}

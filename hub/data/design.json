@@ -1,0 +1,44 @@
+{
+  "updatedAt": "2026-12-30",
+  "path": "design/artboards/index.html",
+  "version": "0.1.0",
+  "status": "proposed",
+  "guardrails": "documentation/design-system/guardrails.md",
+  "boards": [
+    {
+      "id": "brand",
+      "title": "Brand",
+      "note": ""
+    },
+    {
+      "id": "colour",
+      "title": "Colour",
+      "note": ""
+    },
+    {
+      "id": "type",
+      "title": "Typography",
+      "note": ""
+    },
+    {
+      "id": "layout",
+      "title": "Layout",
+      "note": ""
+    },
+    {
+      "id": "components",
+      "title": "Components",
+      "note": ""
+    },
+    {
+      "id": "logo",
+      "title": "Logo",
+      "note": ""
+    },
+    {
+      "id": "screen",
+      "title": "Sample screen",
+      "note": ""
+    }
+  ]
+}

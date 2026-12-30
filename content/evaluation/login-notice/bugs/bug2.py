@@ -1,0 +1,5 @@
+def on_login(user, ok, log):
+    if ok:
+        log.write(f"{user}: ok")
+        return "welcome"
+    return "try again"

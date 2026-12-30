@@ -1,0 +1,30 @@
+<div id="{{ request.headers.get('hx-target') or box or 'result' }}" class="card" aria-live="polite"
+  {% if result and result.status in ("queued", "running") %}hx-get="/submissions/{{ result.id }}{{ '/sealed' if result.sealed }}" hx-trigger="every 1s" hx-target="this" hx-swap="outerHTML"{% endif %}>
+  {% if note %}<p class="notice danger">{{ note }}</p>{% endif %}
+  {% if not result %}
+    <p class="muted">Run your tests to see the result.</p>
+  {% elif result.status == "queued" %}
+    <p><strong>Waiting to run.</strong> Position {{ result.position }} in the queue.</p>
+  {% elif result.status == "running" %}
+    <p><strong>Running your tests…</strong></p>
+  {% elif result.status == "failed" %}
+    <p class="notice danger">{{ result.output }}</p>
+  {% else %}
+    {% if result.playground %}<pre class="code">{{ result.output }}</pre>
+    {% else %}
+    {% if result.sealed %}<p class="badge success">✓ Sent. Your trainer releases the score later.</p>
+    {% elif result.score == 100 %}<p class="badge success">✓ Score 100%: every broken version was caught.</p>
+    {% else %}<p class="badge warning">Score {{ result.score }}%: {{ result.survived }} broken version(s) got past your tests.</p>{% endif %}
+    {% if result.clues %}
+      <h3>Clues for what got past</h3>
+      <ul class="stack">
+        {% for note in result.clues %}
+        <li class="clue"><strong>{{ note.clue }}</strong><details><summary>Explain</summary><p>{{ note.explanation }}</p></details></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <h3>Output on the correct code</h3>
+    <pre class="code">{{ result.output }}</pre>
+    {% endif %}
+  {% endif %}
+</div>

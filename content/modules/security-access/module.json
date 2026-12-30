@@ -1,0 +1,212 @@
+{
+  "order": 13,
+  "session": 25,
+  "title": "Security and accessibility checks",
+  "concepts": [
+    {
+      "title": "Never trust input",
+      "text": "Anything a user sends can be hostile. Check it on the server, and escape it before showing it, so text is not run as code (cross site scripting)."
+    },
+    {
+      "title": "Who may do what",
+      "text": "Authentication asks who you are, authorisation asks what you may do. Test that one user cannot read or change another user's data by changing an ID."
+    },
+    {
+      "title": "Accessibility basics",
+      "text": "People use keyboards, screen readers and zoom. Images need text alternatives, fields need labels, and text needs enough contrast (WCAG asks 4.5 to 1 for normal text)."
+    },
+    {
+      "title": "Test safely",
+      "text": "Only test systems you have permission to test, with made-up data. Report a weakness privately with steps to reproduce, not real data."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Escaping text",
+      "note": "Without escape, the tag would run in a browser.",
+      "source": "from html import escape\n\n\ndef comment(text):\n    return f\"<p>{escape(text)}</p>\"\n",
+      "test": "from solution import comment\n\n\ndef test_tags_are_shown_not_run():\n    assert comment(\"<b>\") == \"<p>&lt;b&gt;</p>\"\n"
+    },
+    {
+      "title": "Another user's data",
+      "note": "Change the ID and expect a refusal.",
+      "source": "ORDERS = {1: \"ana\", 2: \"bo\"}\n\n\ndef can_view(user, order_id):\n    return ORDERS.get(order_id) == user\n",
+      "test": "from solution import can_view\n\n\ndef test_own_order():\n    assert can_view(\"ana\", 1)\n\n\ndef test_not_someone_elses():\n    assert not can_view(\"ana\", 2)\n"
+    },
+    {
+      "title": "A field has a label",
+      "note": "A simple automated accessibility check.",
+      "source": "FORM = '<label for=\"email\">Email</label><input id=\"email\">'\n",
+      "test": "from solution import FORM\n\n\ndef test_the_input_has_a_label():\n    assert 'for=\"email\"' in FORM and 'id=\"email\"' in FORM\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does authorisation decide?",
+      "options": [
+        "How fast the page is",
+        "Who the user is",
+        "Which font is used",
+        "What a signed in user may do"
+      ],
+      "answer": 3,
+      "explanation": "Authentication identifies, authorisation permits."
+    },
+    {
+      "question": "A user changes /orders/7 to /orders/8 and sees another person's order. What is this?",
+      "options": [
+        "A contrast problem",
+        "Correct caching",
+        "Broken access control",
+        "A slow query"
+      ],
+      "answer": 2,
+      "explanation": "The server did not check ownership."
+    },
+    {
+      "question": "How do you stop typed tags from running in a page?",
+      "options": [
+        "Hide the input box",
+        "Ask users to be careful",
+        "Use a shorter field",
+        "Escape the text on output"
+      ],
+      "answer": 3,
+      "explanation": "Escaped text is shown, not run."
+    },
+    {
+      "question": "How should passwords be stored?",
+      "options": [
+        "In the address bar",
+        "In plain text",
+        "In the page source",
+        "As a slow salted hash"
+      ],
+      "answer": 3,
+      "explanation": "They must not be readable."
+    },
+    {
+      "question": "What do screen readers use for an image?",
+      "options": [
+        "Its file size",
+        "Its colour",
+        "Its position only",
+        "Its alt text"
+      ],
+      "answer": 3,
+      "explanation": "Alt text is read aloud."
+    },
+    {
+      "question": "A button works with a mouse but not the keyboard. What is that?",
+      "options": [
+        "A load problem",
+        "Intended design",
+        "An accessibility defect",
+        "A security hole"
+      ],
+      "answer": 2,
+      "explanation": "All functions need keyboard access."
+    },
+    {
+      "question": "Before testing a system for weaknesses you need",
+      "options": [
+        "Nothing",
+        "Permission from its owner",
+        "Its users' passwords",
+        "A faster computer"
+      ],
+      "answer": 1,
+      "explanation": "Testing without permission can be illegal."
+    }
+  ],
+  "exam": [
+    {
+      "question": "What does authentication decide?",
+      "options": [
+        "What they may delete",
+        "Who the user is",
+        "The page layout",
+        "The test order"
+      ],
+      "answer": 1,
+      "explanation": "Signing in proves identity."
+    },
+    {
+      "question": "Where must input be checked?",
+      "options": [
+        "Nowhere if fields are short",
+        "On the server",
+        "Only in the design",
+        "Only in the browser"
+      ],
+      "answer": 1,
+      "explanation": "Browser checks can be bypassed."
+    },
+    {
+      "question": "SQL injection is prevented by",
+      "options": [
+        "A bigger database",
+        "Parameterised queries",
+        "Longer passwords",
+        "Hiding the form"
+      ],
+      "answer": 1,
+      "explanation": "Data is never treated as code."
+    },
+    {
+      "question": "Minimum contrast for normal text in WCAG AA",
+      "options": [
+        "2 to 1",
+        "4.5 to 1",
+        "1 to 1",
+        "20 to 1"
+      ],
+      "answer": 1,
+      "explanation": "Large text may use 3 to 1."
+    },
+    {
+      "question": "A failed sign in should say",
+      "options": [
+        "Which accounts exist",
+        "That the name or password is wrong, without saying which",
+        "The correct password",
+        "The stored hash"
+      ],
+      "answer": 1,
+      "explanation": "Do not help an attacker find accounts."
+    },
+    {
+      "question": "Pass or fail shown only by red or green is",
+      "options": [
+        "An accessibility defect",
+        "Good design",
+        "A security feature",
+        "Required by WCAG"
+      ],
+      "answer": 0,
+      "explanation": "Colour must not be the only signal."
+    },
+    {
+      "question": "Why limit failed sign in attempts?",
+      "options": [
+        "To speed up tests",
+        "To improve contrast",
+        "To save disk space",
+        "To slow down password guessing"
+      ],
+      "answer": 3,
+      "explanation": "Lockout or delay hinders guessing."
+    },
+    {
+      "question": "Which data belongs in security tests?",
+      "options": [
+        "Made-up data",
+        "Colleagues' passwords",
+        "Production keys",
+        "Real customer records"
+      ],
+      "answer": 0,
+      "explanation": "Never use real personal data."
+    }
+  ]
+}

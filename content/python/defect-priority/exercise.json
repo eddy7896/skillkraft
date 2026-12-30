@@ -1,0 +1,31 @@
+{
+  "order": 1,
+  "session": 8,
+  "module": "test-documents",
+  "title": "Test the priority rules",
+  "brief": "priority(severity, users) returns \"P1\" when severity is \"critical\", or \"major\" with 100 or more users affected. Other \"major\" defects and \"minor\" ones with 100 or more users are \"P2\". All else is \"P3\". Any other severity raises ValueError.",
+  "signature": "priority(severity: str, users: int) -> str",
+  "hint": "Draw a table: three severities, each with few and many users.",
+  "bug_notes": [
+    {
+      "clue": "Is exactly one hundred users 'many'?",
+      "explanation": "Use the exact edge."
+    },
+    {
+      "clue": "Does a critical fault need many users to matter?",
+      "explanation": "Vary one condition at a time."
+    },
+    {
+      "clue": "What about a serious fault that affects few people?",
+      "explanation": "Every column of the table needs a test."
+    },
+    {
+      "clue": "What if the severity is not one of the three?",
+      "explanation": "Refused input needs a test."
+    },
+    {
+      "clue": "Which defects can wait?",
+      "explanation": "Test the case where nothing applies."
+    }
+  ]
+}

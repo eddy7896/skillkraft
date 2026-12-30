@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillKraft Drive</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 36rem; margin: 1rem auto; padding: 0 1rem; }
+  input, button { font: inherit; padding: .5rem; margin: .25rem 0; min-height: 44px; }
+  input { display: block; width: 100%; box-sizing: border-box; }
+  li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+</style>
+</head>
+<body>
+<h1>SkillKraft Drive</h1>
+<form id="login-form">
+  <label for="username">User name</label><input id="username" autocomplete="username">
+  <label for="password">Password</label><input id="password" type="password" autocomplete="current-password">
+  <button id="login">Sign in</button>
+</form>
+<main id="drive" hidden>
+  <p>Signed in as <strong id="who"></strong></p>
+  <form id="new-form">
+    <label for="new-name">File name</label><input id="new-name">
+    <label for="new-content">Content</label><input id="new-content">
+    <button id="create">Create file</button>
+  </form>
+  <label for="search">Search</label><input id="search" type="search">
+  <ul id="files"></ul>
+</main>
+<p id="message" role="alert"></p>
+<script>
+  "use strict";
+  let token = "";
+  const $ = (id) => document.getElementById(id);
+  async function call(method, path, body) {
+    const reply = await fetch(path, {
+      method, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(5000)
+    });
+    const data = reply.status === 204 ? null : await reply.json();
+    $("message").textContent = reply.ok ? "" : String(data.detail);
+    return reply.ok ? data : undefined;
+  }
+  async function refresh() {
+    const found = await call("GET", "/api/files?q=" + encodeURIComponent($("search").value));
+    // The short delay is deliberate: tests must wait for the list, not guess.
+    setTimeout(() => {
+      $("files").replaceChildren(...(found || []).map((file) => {
+        const row = document.createElement("li");
+        const name = document.createElement("span");
+        name.textContent = file.name;
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.dataset.testid = "delete-" + file.id;
+        remove.onclick = async () => { await call("DELETE", "/api/files/" + file.id); refresh(); };
+        row.append(name, remove);
+        return row;
+      }));
+    }, 500);
+  }
+  $("login-form").onsubmit = async (event) => {
+    event.preventDefault();
+    const data = await call("POST", "/api/login", { username: $("username").value, password: $("password").value });
+    if (!data) return;
+    token = data.token;
+    $("who").textContent = $("username").value;
+    $("login-form").hidden = true;
+    $("drive").hidden = false;
+    refresh();
+  };
+  $("new-form").onsubmit = async (event) => {
+    event.preventDefault();
+    if (await call("POST", "/api/files", { name: $("new-name").value, content: $("new-content").value })) {
+      $("new-name").value = "";
+      $("new-content").value = "";
+      refresh();
+    }
+  };
+  $("search").oninput = refresh;
+</script>
+</body>
+</html>

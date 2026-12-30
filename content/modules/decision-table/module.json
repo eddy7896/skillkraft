@@ -1,0 +1,212 @@
+{
+  "order": 4,
+  "session": 4,
+  "title": "Decision tables",
+  "concepts": [
+    {
+      "title": "When to use one",
+      "text": "When several conditions combine to decide what happens."
+    },
+    {
+      "title": "Building it",
+      "text": "List the conditions, then every combination of their answers, then the result for each."
+    },
+    {
+      "title": "Counting rules",
+      "text": "Two yes-or-no conditions give 4 rules, three give 8."
+    },
+    {
+      "title": "Simplifying",
+      "text": "If a condition makes no difference in some case, those rules can be merged."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Two conditions",
+      "note": "Four rows, one test each.",
+      "source": "def entry(has_ticket, has_id):\n    if has_ticket and has_id:\n        return \"enter\"\n    return \"stop\"\n",
+      "test": "import pytest\nfrom solution import entry\n\n\n@pytest.mark.parametrize(\"ticket,card,result\", [(True, True, \"enter\"), (True, False, \"stop\"), (False, True, \"stop\"), (False, False, \"stop\")])\ndef test_entry(ticket, card, result):\n    assert entry(ticket, card) == result\n"
+    },
+    {
+      "title": "Either condition",
+      "note": "Here one yes is enough. Break the code with 'and' and run again.",
+      "source": "def alert(too_hot, too_loud):\n    return too_hot or too_loud\n",
+      "test": "from solution import alert\n\n\ndef test_heat_only():\n    assert alert(True, False)\n\n\ndef test_noise_only():\n    assert alert(False, True)\n\n\ndef test_neither():\n    assert not alert(False, False)\n"
+    },
+    {
+      "title": "Order of rules",
+      "note": "The first matching rule wins. Test the combination where both could match.",
+      "source": "def label(sold_out, on_sale):\n    if sold_out:\n        return \"sold out\"\n    if on_sale:\n        return \"sale\"\n    return \"new\"\n",
+      "test": "from solution import label\n\n\ndef test_sold_out_wins():\n    assert label(True, True) == \"sold out\"\n\n\ndef test_sale():\n    assert label(False, True) == \"sale\"\n\n\ndef test_plain():\n    assert label(False, False) == \"new\"\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "How many rules do two yes/no conditions give?",
+      "options": [
+        "2",
+        "4",
+        "8",
+        "3"
+      ],
+      "answer": 1,
+      "explanation": "2 \u00d7 2."
+    },
+    {
+      "question": "And three yes/no conditions?",
+      "options": [
+        "3",
+        "6",
+        "8",
+        "9"
+      ],
+      "answer": 2,
+      "explanation": "2 \u00d7 2 \u00d7 2."
+    },
+    {
+      "question": "A decision table lists:",
+      "options": [
+        "Developers' tasks",
+        "Test run times",
+        "Conditions and the resulting actions",
+        "File sizes"
+      ],
+      "answer": 2,
+      "explanation": "Rules map conditions to actions."
+    },
+    {
+      "question": "Which problem can building the table reveal?",
+      "options": [
+        "A missing font",
+        "A slow server",
+        "A combination the requirement never mentions",
+        "A compiler warning"
+      ],
+      "answer": 2,
+      "explanation": "Gaps become visible."
+    },
+    {
+      "question": "'Ships free if member and over 50.' A non-member spending 80:",
+      "options": [
+        "Is refused",
+        "Ships free",
+        "Is untestable",
+        "Does not ship free"
+      ],
+      "answer": 3,
+      "explanation": "Both conditions must hold."
+    },
+    {
+      "question": "A column of the table becomes:",
+      "options": [
+        "At least one test case",
+        "A source file",
+        "A server",
+        "A bug report"
+      ],
+      "answer": 0,
+      "explanation": "Each rule is tested."
+    },
+    {
+      "question": "When may two rules be merged?",
+      "options": [
+        "Never",
+        "When tests are slow",
+        "When there are over 2 rules",
+        "When one condition does not change the result"
+      ],
+      "answer": 3,
+      "explanation": "The condition is irrelevant there."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Four conditions, each yes or no, give how many rules?",
+      "options": [
+        "8",
+        "16",
+        "12",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "2 to the power 4."
+    },
+    {
+      "question": "A rule is 'discount if student or senior'. Which row gives no discount?",
+      "options": [
+        "Both",
+        "Senior only",
+        "Student only",
+        "Neither"
+      ],
+      "answer": 3,
+      "explanation": "'Or' needs at least one."
+    },
+    {
+      "question": "A rule is 'access if logged in and paid'. How many rows allow access?",
+      "options": [
+        "Three",
+        "One",
+        "Four",
+        "Two"
+      ],
+      "answer": 1,
+      "explanation": "Only yes/yes."
+    },
+    {
+      "question": "The requirement does not say what happens in one combination. You should:",
+      "options": [
+        "Ask, and record the answer",
+        "Delete the condition",
+        "Skip the whole table",
+        "Guess silently"
+      ],
+      "answer": 0,
+      "explanation": "Testing exposes gaps in requirements."
+    },
+    {
+      "question": "Decision tables are best when:",
+      "options": [
+        "Outcomes depend on combinations of conditions",
+        "There is one numeric range",
+        "Checking colours",
+        "Testing page load speed"
+      ],
+      "answer": 0,
+      "explanation": "They organise combinations."
+    },
+    {
+      "question": "A condition with three values and another with two give:",
+      "options": [
+        "6 rules",
+        "8 rules",
+        "5 rules",
+        "9 rules"
+      ],
+      "answer": 0,
+      "explanation": "3 \u00d7 2."
+    },
+    {
+      "question": "Testing only the all-yes rule would miss:",
+      "options": [
+        "Only speed",
+        "Only spelling",
+        "Nothing",
+        "Wrong handling of the other combinations"
+      ],
+      "answer": 3,
+      "explanation": "Most rules would be unchecked."
+    },
+    {
+      "question": "The action part of a table says:",
+      "options": [
+        "What the system should do for that rule",
+        "How long it took",
+        "Who wrote the test",
+        "Which editor to use"
+      ],
+      "answer": 0,
+      "explanation": "It is the expected result."
+    }
+  ]
+}

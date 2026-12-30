@@ -1,0 +1,13 @@
+{% if request.headers.get("hx-request") %}
+<div id="{{ request.headers.get('hx-target') or 'result' }}" class="card" role="alert"><p class="notice danger">{{ message }}</p></div>
+{% else %}
+{% extends "base.html" %}
+{% block title %}Notice{% endblock %}
+{% block main %}
+<section class="card narrow">
+  <h1>That did not work</h1>
+  <p class="notice danger" role="alert">{{ message }}</p>
+  <p><a href="/">Back to the start</a></p>
+</section>
+{% endblock %}
+{% endif %}

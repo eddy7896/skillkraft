@@ -1,0 +1,85 @@
+{% extends "admin_base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block head %}<script src="/static/admin.js" defer></script>{% endblock %}
+{% block admin %}
+<h1>Accounts</h1>
+{% if error %}<p class="notice danger" role="alert">{{ error }}</p>{% endif %}
+{% if created %}
+<section class="card stack" role="status">
+  <h2>New passwords</h2>
+  <p>Copy or download these now. They are not shown again.</p>
+  <div class="row">
+    <button type="button" class="button primary" id="copy" hidden>Copy all</button>
+    <button type="button" class="button" id="download" hidden>Download as CSV</button>
+    <span id="copied" class="muted" aria-live="polite"></span>
+  </div>
+  <table id="passwords">
+    <thead><tr><th scope="col">User ID</th><th scope="col">Password</th></tr></thead>
+    <tbody>
+      {% for name, password in created %}
+      <tr data-username="{{ name }}" data-password="{{ password }}"><td><code>{{ name }}</code></td><td><code>{{ password }}</code></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+<div class="pair">
+  <form method="post" action="/admin/users" class="card stack">
+    <h2>Random accounts</h2>
+    <span class="muted">IDs like otter-27, with passwords like maple-river-48.</span>
+    <input type="hidden" name="csrf" value="{{ user.csrf }}">
+    <label for="count">How many new learners</label>
+    <input id="count" name="count" type="number" min="1" max="40" value="1" required>
+    <button class="button primary">Create accounts</button>
+  </form>
+  <form method="post" action="/admin/users" class="card stack">
+    <h2>Your own user IDs</h2>
+    <input type="hidden" name="csrf" value="{{ user.csrf }}">
+    <label for="names">One user ID per line</label>
+    <textarea id="names" name="names" rows="4" maxlength="2000" required aria-describedby="names-help"></textarea>
+    <span id="names-help" class="muted">a to z, 0 to 9 and hyphens. Use made-up IDs, not real names.</span>
+    <button class="button primary">Create these accounts</button>
+  </form>
+</div>
+<form method="get" action="/admin/users" class="row" role="search">
+  <label for="q">Find a user ID</label>
+  <input id="q" name="q" type="search" maxlength="30" value="{{ search }}">
+  <button class="button">Search</button>
+  {% if search %}<a href="/admin/users">Show all</a>{% endif %}
+</form>
+{% if not users %}<p class="card">No account matches.</p>{% else %}
+<div class="card scroll" role="region" aria-label="Accounts" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">User ID</th><th scope="col">Role</th><th scope="col">State</th><th scope="col">Actions</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <th scope="row"><a href="/admin/learners/{{ u.id }}">{{ u.username }}</a></th>
+        <td>{{ u.role | capitalize }}</td>
+        <td>{{ "Disabled" if u.disabled else "Active" }}</td>
+        <td>
+          <div class="row">
+            <form method="post" action="/admin/users/{{ u.id }}/reset">
+              <input type="hidden" name="csrf" value="{{ user.csrf }}">
+              <button class="button">New password<span class="sr"> for {{ u.username }}</span></button>
+            </form>
+            {% if u.id != user.id %}
+            <form method="post" action="/admin/users/{{ u.id }}/disabled">
+              <input type="hidden" name="csrf" value="{{ user.csrf }}">
+              <input type="hidden" name="disabled" value="{{ 'false' if u.disabled else 'true' }}">
+              <button class="button">{{ "Enable" if u.disabled else "Disable" }}<span class="sr"> {{ u.username }}</span></button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+<p class="row">
+  {% if number > 1 %}<a href="/admin/users?number={{ number - 1 }}&q={{ search | urlencode }}">Previous page</a>{% endif %}
+  {% if more %}<a href="/admin/users?number={{ number + 1 }}&q={{ search | urlencode }}">Next page</a>{% endif %}
+</p>
+{% endblock %}

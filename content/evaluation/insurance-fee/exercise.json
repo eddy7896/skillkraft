@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 4,
+  "module": "decision-table",
+  "title": "Insurance fee",
+  "brief": "The fee is 100. Drivers under 25 pay 50 more. Drivers with a claim pay 30 more.",
+  "signature": "fee(under_25: bool, has_claim: bool) -> int",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

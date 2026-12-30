@@ -1,0 +1,31 @@
+{
+  "order": 1,
+  "session": 4,
+  "title": "State transitions: an online order",
+  "brief": "An order starts as \"new\". \"pay\" moves new to paid. \"ship\" moves paid to shipped. \"cancel\" moves new or paid to cancelled. Every other action raises ValueError.",
+  "signature": "next_state(state: str, action: str) -> str",
+  "hint": "Test each allowed move, then try moves that must be refused.",
+  "bug_notes": [
+    {
+      "clue": "Can an order skip a step?",
+      "explanation": "A forbidden move needs a test that expects an error. Without it, extra moves go unnoticed."
+    },
+    {
+      "clue": "What may happen after the goods have left?",
+      "explanation": "Late states usually allow the fewest actions. Try each action from them."
+    },
+    {
+      "clue": "Is every allowed way of cancelling tested?",
+      "explanation": "The same action can be allowed from more than one state. Test it from each."
+    },
+    {
+      "clue": "What exactly happens on a refused action?",
+      "explanation": "Doing nothing is not the same as refusing. Assert that the error is raised."
+    },
+    {
+      "clue": "Can a finished order come back to life?",
+      "explanation": "End states should accept no further moves. Test that they really are the end."
+    }
+  ],
+  "module": "state-transitions"
+}

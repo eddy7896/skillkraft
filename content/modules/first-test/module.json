@@ -1,0 +1,212 @@
+{
+  "order": 1,
+  "session": 2,
+  "title": "Writing your first test",
+  "concepts": [
+    {
+      "title": "What a test is",
+      "text": "A test runs a small piece of code with known input and checks that the result is what you expect. If it is not, the test fails and tells you where."
+    },
+    {
+      "title": "Arrange, act, assert",
+      "text": "Arrange the data, act by calling the code, then assert the expected result. Keeping the three steps visible makes a test easy to read."
+    },
+    {
+      "title": "How pytest finds tests",
+      "text": "pytest runs functions whose names start with test_ in files whose names start with test_. A plain assert statement is the check."
+    },
+    {
+      "title": "Verification and validation",
+      "text": "Verification asks whether we built the thing correctly, against its description. Validation asks whether we built the right thing for the people using it."
+    }
+  ],
+  "examples": [
+    {
+      "title": "One check",
+      "note": "Run it. Then change 12 to 13 and run it again to see how a failure looks.",
+      "source": "def double(number):\n    return number * 2\n",
+      "test": "from solution import double\n\n\ndef test_double():\n    assert double(6) == 12\n"
+    },
+    {
+      "title": "Three steps",
+      "note": "Each line has one job. Add a second test for an empty word.",
+      "source": "def shout(word):\n    return word.upper() + \"!\"\n",
+      "test": "from solution import shout\n\n\ndef test_shout():\n    word = \"go\"            # arrange\n    result = shout(word)    # act\n    assert result == \"GO!\"  # assert\n"
+    },
+    {
+      "title": "Several tests",
+      "note": "Each test checks one behaviour and has a name that says which.",
+      "source": "def is_empty(items):\n    return len(items) == 0\n",
+      "test": "from solution import is_empty\n\n\ndef test_no_items_is_empty():\n    assert is_empty([]) is True\n\n\ndef test_one_item_is_not_empty():\n    assert is_empty([\"pen\"]) is False\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which function name will pytest run?",
+      "options": [
+        "total_test_run",
+        "verify_total",
+        "check_total",
+        "test_total"
+      ],
+      "answer": 3,
+      "explanation": "pytest collects functions that start with test_."
+    },
+    {
+      "question": "What does a failing assert mean?",
+      "options": [
+        "pytest is not installed",
+        "The computer is slow",
+        "The test file is too long",
+        "The result differed from what the test expected"
+      ],
+      "answer": 3,
+      "explanation": "An assert fails when its condition is false."
+    },
+    {
+      "question": "In arrange, act, assert, what happens in 'act'?",
+      "options": [
+        "The result is checked",
+        "The report is written",
+        "The code under test is called",
+        "The data is prepared"
+      ],
+      "answer": 2,
+      "explanation": "Act is the single call you are testing."
+    },
+    {
+      "question": "Why give each test one behaviour?",
+      "options": [
+        "It removes the need for input",
+        "pytest only allows one assert per file",
+        "A failure then points to one cause",
+        "It makes tests run offline"
+      ],
+      "answer": 2,
+      "explanation": "A focused test tells you what broke."
+    },
+    {
+      "question": "Your test passes. What does that prove?",
+      "options": [
+        "All inputs work",
+        "The design is right",
+        "The code has no bugs",
+        "The code worked for the inputs you tried"
+      ],
+      "answer": 3,
+      "explanation": "Testing shows the presence of defects, not their absence."
+    },
+    {
+      "question": "'Did we build the right product?' is which activity?",
+      "options": [
+        "Validation",
+        "Compilation",
+        "Debugging",
+        "Verification"
+      ],
+      "answer": 0,
+      "explanation": "Validation checks fitness for the users' needs."
+    },
+    {
+      "question": "What is a test case?",
+      "options": [
+        "An input, the steps and an expected result",
+        "A compiled program",
+        "A list of programmers",
+        "A folder of source code"
+      ],
+      "answer": 0,
+      "explanation": "Without an expected result you cannot say pass or fail."
+    }
+  ],
+  "exam": [
+    {
+      "question": "Which line is the assertion?",
+      "options": [
+        "a = 2",
+        "assert result == 4",
+        "result = add(2, 2)",
+        "from solution import add"
+      ],
+      "answer": 1,
+      "explanation": "The assert compares actual with expected."
+    },
+    {
+      "question": "A test calls the code but asserts nothing. What happens?",
+      "options": [
+        "It always fails",
+        "pytest refuses to run it",
+        "It is skipped",
+        "It passes unless the code raises an error"
+      ],
+      "answer": 3,
+      "explanation": "With no assertion, almost any behaviour passes."
+    },
+    {
+      "question": "Which file would pytest collect by default?",
+      "options": [
+        "basket_checks.py",
+        "main.py",
+        "basket.txt",
+        "test_basket.py"
+      ],
+      "answer": 3,
+      "explanation": "Default collection uses test_*.py or *_test.py."
+    },
+    {
+      "question": "What is a defect?",
+      "options": [
+        "A flaw that makes the software behave wrongly",
+        "A passing test",
+        "A code comment",
+        "A new feature request"
+      ],
+      "answer": 0,
+      "explanation": "A defect is the flaw in the product."
+    },
+    {
+      "question": "Reviewing a requirement before coding is mainly:",
+      "options": [
+        "Verification",
+        "Performance testing",
+        "Deployment",
+        "Refactoring"
+      ],
+      "answer": 0,
+      "explanation": "Reviews check work products without running code."
+    },
+    {
+      "question": "Why keep the expected value written out in the test?",
+      "options": [
+        "So the test does not repeat the code's own logic",
+        "So pytest can sort tests",
+        "So no input is needed",
+        "So it runs faster"
+      ],
+      "answer": 0,
+      "explanation": "Computing the answer the same way as the code can hide the same mistake."
+    },
+    {
+      "question": "Which is the best test name?",
+      "options": [
+        "test_stuff",
+        "my_test",
+        "test_empty_basket_costs_nothing",
+        "test1"
+      ],
+      "answer": 2,
+      "explanation": "A good name says the behaviour."
+    },
+    {
+      "question": "A function returns the wrong total. The test that shows this should:",
+      "options": [
+        "Be skipped",
+        "Pass",
+        "Be deleted",
+        "Fail"
+      ],
+      "answer": 3,
+      "explanation": "A test is useful when it fails on wrong behaviour."
+    }
+  ]
+}

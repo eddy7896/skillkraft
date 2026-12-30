@@ -1,0 +1,27 @@
+{
+  "order": 3,
+  "session": 3,
+  "module": "partitions",
+  "title": "Parcel size",
+  "brief": "Weight in grams. 1 to 2000 is \"small\", 2001 to 20000 is \"large\". Zero or less, or over 20000, raises ValueError.",
+  "signature": "parcel(grams: int) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "What is a light parcel called?",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    },
+    {
+      "clue": "What is a heavy parcel called?",
+      "explanation": "Every group of inputs has its own rule. A group with no test can return anything and nobody notices."
+    },
+    {
+      "clue": "Can a parcel weigh less than nothing?",
+      "explanation": "Refusing bad input is behaviour too. Assert that the error is raised."
+    },
+    {
+      "clue": "Is there a parcel too heavy to send?",
+      "explanation": "Refusing bad input is behaviour too. Assert that the error is raised."
+    }
+  ]
+}

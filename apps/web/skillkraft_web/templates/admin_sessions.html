@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+{% block title %}Sessions{% endblock %}
+{% block admin %}
+<h1>Sessions</h1>
+<p>Learners see an exercise only after you release its session.</p>
+<ul class="list">
+  {% for s in sessions %}
+  <li class="card row">
+    <div class="grow">
+      <h2>Session {{ s.number }}</h2>
+      <span class="muted">{{ s.titles | join("; ") }}</span>
+    </div>
+    <span class="badge {{ 'success' if s.released else 'warning' }}">{{ "✓ Released" if s.released else "Hidden" }}</span>
+    <form method="post" action="/admin/sessions/{{ s.number }}">
+      <input type="hidden" name="csrf" value="{{ user.csrf }}">
+      <input type="hidden" name="released" value="{{ 'false' if s.released else 'true' }}">
+      <button class="button {{ 'quiet' if s.released else 'primary' }}">{{ "Hide" if s.released else "Release" }}<span class="sr"> session {{ s.number }}</span></button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

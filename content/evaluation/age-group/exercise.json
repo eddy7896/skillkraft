@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "session": 3,
+  "module": "partitions",
+  "title": "Age group",
+  "brief": "Ages 0 to 12 are \"child\", 13 to 19 \"teen\", 20 to 120 \"adult\". Other ages raise ValueError.",
+  "signature": "group(age: int) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

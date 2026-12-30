@@ -1,0 +1,36 @@
+{
+  "order": 115,
+  "session": 15,
+  "title": "Mid-course assessment",
+  "concepts": [
+    {
+      "title": "What is assessed",
+      "text": "Test design, unit tests in pytest, test documents and API testing from sessions 1 to 14."
+    },
+    {
+      "title": "How to prepare",
+      "text": "Redo one practice task from each browser module and rerun your Postman collection."
+    },
+    {
+      "title": "On the day",
+      "text": "Your trainer opens an evaluation for one module, then gives the written part below."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "Written part",
+      "goal": "Plan the testing of one feature.",
+      "steps": [
+        "Feature: renaming a file in SkillKraft Drive.",
+        "Write a short test plan: scope, approach, risks, exit criteria.",
+        "Write six test cases with expected results, including two negative ones.",
+        "Run them and record the actual results."
+      ],
+      "check": "The plan, the cases and the results.",
+      "code": ""
+    }
+  ],
+  "quiz": [],
+  "exam": []
+}

@@ -1,0 +1,42 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ person.username }}{% endblock %}
+{% block admin %}
+<h1>{{ person.username }}</h1>
+<h2>Time spent</h2>
+{% if not times %}<p class="card">No time recorded yet.</p>{% else %}
+<div class="card scroll" role="region" aria-label="Time spent" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Module</th><th scope="col">Learn</th><th scope="col">Practise</th><th scope="col">Evaluate</th></tr></thead>
+    <tbody>
+      {% for title, stages in times %}
+      <tr><th scope="row">{{ title }}</th>
+        {% for stage in ["learn", "practice", "evaluate"] %}<td>{% set s = stages.get(stage, 0) %}{{ "%d min %02d s" | format(s // 60, s % 60) if s else "–" }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+<h2>Runs</h2>
+{% if not history %}<p class="card">No runs yet.</p>{% else %}
+<div class="card scroll" role="region" aria-label="Runs" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Run</th><th scope="col">Exercise</th><th scope="col">Result</th><th scope="col">Sent (UTC)</th></tr></thead>
+    <tbody>
+      {% for item in history %}
+      <tr>
+        <td><a href="/admin/submissions/{{ item.id }}">Run {{ item.id }}</a></td>
+        <td>{{ titles.get(item.exercise_slug, item.exercise_slug) }}</td>
+        <td>{% if item.score is none %}{{ item.status | capitalize }}{% else %}{{ item.score }}%{% endif %}</td>
+        <td>{{ item.created_at.strftime("%d %b %H:%M") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+<p class="row">
+  {% if number > 1 %}<a href="/admin/learners/{{ person.id }}?number={{ number - 1 }}">Newer runs</a>{% endif %}
+  {% if more %}<a href="/admin/learners/{{ person.id }}?number={{ number + 1 }}">Older runs</a>{% endif %}
+</p>
+{% endblock %}

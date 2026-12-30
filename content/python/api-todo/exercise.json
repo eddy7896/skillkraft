@@ -1,0 +1,31 @@
+{
+  "order": 2,
+  "session": 14,
+  "module": "api-tests",
+  "title": "Test create and list",
+  "brief": "Todos() has add(title), answering (201, {\"id\": n, \"title\": t}) with ids from 1, or (400, {\"error\": \"title required\"}) for a blank title, and listing(), answering (200, list of saved items in order). Titles are trimmed of outer spaces.",
+  "signature": "Todos().add(title: str); Todos().listing()",
+  "hint": "After each request, read the list back.",
+  "bug_notes": [
+    {
+      "clue": "What is saved when a title has spaces around it?",
+      "explanation": "Check what was stored, not only that something was."
+    },
+    {
+      "clue": "Can you read back what you created?",
+      "explanation": "A good reply does not prove the effect happened."
+    },
+    {
+      "clue": "Create more than one item.",
+      "explanation": "Ids must differ."
+    },
+    {
+      "clue": "Which status means something was created?",
+      "explanation": "Assert the exact status."
+    },
+    {
+      "clue": "Did a refused request leave anything behind?",
+      "explanation": "Check the list after an error."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "order": 1,
+  "session": 9,
+  "module": "coverage",
+  "title": "Cover every branch",
+  "brief": "price(age, member): under 5 is free; 5 to 17 pays 5; adults pay 10, or 8 if they are members. A negative age raises ValueError.",
+  "signature": "price(age: int, member: bool) -> int",
+  "hint": "Count the decisions, then give each one a test where it is true and one where it is false.",
+  "bug_notes": [
+    {
+      "clue": "Is a newborn a valid visitor?",
+      "explanation": "Zero is allowed."
+    },
+    {
+      "clue": "Who is the youngest person that pays?",
+      "explanation": "Test the edge."
+    },
+    {
+      "clue": "When does someone become an adult?",
+      "explanation": "Test the first adult age."
+    },
+    {
+      "clue": "Does membership make any difference?",
+      "explanation": "A branch your tests never take can hide anything."
+    },
+    {
+      "clue": "What about an age that cannot exist?",
+      "explanation": "Error branches need covering too."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "order": 2,
+  "session": 8,
+  "module": "test-documents",
+  "title": "Test the report checker",
+  "brief": "problems(report) takes a dict and returns a sorted list of the required fields that are missing or blank. Required: title, steps, expected, actual.",
+  "signature": "problems(report: dict[str, str]) -> list[str]",
+  "hint": "A complete report, an empty one, a blank value made of spaces, and extra fields.",
+  "bug_notes": [
+    {
+      "clue": "Is a box full of spaces filled in?",
+      "explanation": "Blank input often slips past a simple check."
+    },
+    {
+      "clue": "Are all four fields really checked?",
+      "explanation": "Leave each one out in some test."
+    },
+    {
+      "clue": "In what order are the missing names listed?",
+      "explanation": "Check the whole list, not just that a name is in it."
+    },
+    {
+      "clue": "Is a field that is present but empty accepted?",
+      "explanation": "Present and filled are different things."
+    }
+  ]
+}

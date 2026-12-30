@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "session": 7,
+  "module": "tdd",
+  "title": "Dotted initials",
+  "brief": "dotted(name) returns each word's first letter in capitals followed by a full stop, joined with nothing. A blank name raises ValueError.",
+  "signature": "dotted(name: str) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

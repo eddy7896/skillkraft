@@ -1,0 +1,11 @@
+{% extends "admin_base.html" %}
+{% block title %}Run {{ item.id }}{% endblock %}
+{% block admin %}
+<h1>Run {{ item.id }} by {{ item.username }}</h1>
+<p>{{ titles.get(item.exercise_slug, item.exercise_slug) }}.
+  {% if item.score is none %}{{ item.status | capitalize }}.{% else %}Score {{ item.score }}%, {{ item.survived }} broken version(s) not caught.{% endif %}</p>
+{% if item.source %}<section class="card stack"><h2>Example code</h2><pre class="code">{{ item.source }}</pre></section>{% endif %}
+<section class="card stack"><h2>Test code</h2><pre class="code">{{ item.code }}</pre></section>
+<section class="card stack"><h2>Output</h2><pre class="code">{{ item.output or "No output." }}</pre></section>
+<p><a href="/admin/learners/{{ item.user_id }}">All runs by {{ item.username }}</a></p>
+{% endblock %}

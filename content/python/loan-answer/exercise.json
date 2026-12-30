@@ -1,0 +1,27 @@
+{
+  "order": 3,
+  "session": 4,
+  "module": "decision-table",
+  "title": "Loan answer",
+  "brief": "Someone with a job and good history is \"approved\". With only one of the two, \"review\". With neither, \"refused\".",
+  "signature": "loan(has_job: bool, good_history: bool) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "Is a job alone enough?",
+      "explanation": "Each combination of conditions is a separate rule. A rule with no test is not checked at all."
+    },
+    {
+      "clue": "Is good history alone enough?",
+      "explanation": "Each combination of conditions is a separate rule. A rule with no test is not checked at all."
+    },
+    {
+      "clue": "What about good history without a job?",
+      "explanation": "Each combination of conditions is a separate rule. A rule with no test is not checked at all."
+    },
+    {
+      "clue": "What happens with neither?",
+      "explanation": "Each combination of conditions is a separate rule. A rule with no test is not checked at all."
+    }
+  ]
+}

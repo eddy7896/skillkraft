@@ -1,0 +1,27 @@
+{
+  "order": 1,
+  "session": 2,
+  "title": "Your first test: adding up a basket",
+  "brief": "A shop adds up the prices in a basket. An empty basket costs 0. Prices are whole numbers.",
+  "signature": "total(prices: list[int]) -> int",
+  "hint": "Try an empty list, one price, several different prices, and two prices that are the same.",
+  "bug_notes": [
+    {
+      "clue": "Is every price counted when there are several?",
+      "explanation": "With a single price, a mistake in which items get added cannot show. Use a list where leaving out any one price changes the total."
+    },
+    {
+      "clue": "Check the far end of the list as well as the start.",
+      "explanation": "Off-by-one mistakes often drop an item at one edge. Make each position hold a different price so a missing one is visible."
+    },
+    {
+      "clue": "Two items can cost the same. Do both count?",
+      "explanation": "Real data repeats. A test with only different values never checks that equal values are handled separately."
+    },
+    {
+      "clue": "What happens with more than one item?",
+      "explanation": "If the list has one item, returning that item and adding the list give the same answer. A longer list tells them apart."
+    }
+  ],
+  "module": "first-test"
+}

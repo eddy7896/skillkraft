@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "session": 25,
+  "module": "security-access",
+  "title": "Sign in lockout",
+  "brief": "status(failures, password_ok): with 5 or more earlier failures it returns \"locked\" even for a right password. Otherwise \"ok\" for a right password and \"wrong\" for a wrong one. Negative failures raise ValueError.",
+  "signature": "status(failures: int, password_ok: bool) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

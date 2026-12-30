@@ -1,0 +1,212 @@
+{
+  "order": 8,
+  "session": 7,
+  "title": "Test-driven development",
+  "concepts": [
+    {
+      "title": "Red, green, refactor",
+      "text": "Write one small failing test, write just enough code to pass it, then tidy the code while the tests stay green. Each turn takes a few minutes."
+    },
+    {
+      "title": "Why the test must fail first",
+      "text": "A test you have never seen fail may be testing nothing. Watching it fail for the expected reason shows that it can catch the problem."
+    },
+    {
+      "title": "Start from the rules",
+      "text": "Turn each sentence of a requirement into examples before any code exists. The simplest case comes first, then each new rule, then the unusual inputs."
+    },
+    {
+      "title": "Refactor safely",
+      "text": "Refactoring changes the shape of the code, not its behaviour. Good tests check behaviour, so they keep passing and tell you at once if something changed."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Step one",
+      "note": "The first test and the least code that passes it. Add a test for 7 and watch it fail.",
+      "source": "def parity(n):\n    return \"even\"\n",
+      "test": "from solution import parity\n\n\ndef test_two_is_even():\n    assert parity(2) == \"even\"\n"
+    },
+    {
+      "title": "Step two",
+      "note": "A second test forced a real rule.",
+      "source": "def parity(n):\n    return \"even\" if n % 2 == 0 else \"odd\"\n",
+      "test": "from solution import parity\n\n\ndef test_two_is_even():\n    assert parity(2) == \"even\"\n\n\ndef test_seven_is_odd():\n    assert parity(7) == \"odd\"\n"
+    },
+    {
+      "title": "After refactoring",
+      "note": "The code changed shape and the same tests still pass.",
+      "source": "NAMES = (\"even\", \"odd\")\n\n\ndef parity(n):\n    return NAMES[n % 2]\n",
+      "test": "from solution import parity\n\n\ndef test_both():\n    assert [parity(0), parity(1), parity(-3)] == [\"even\", \"odd\", \"odd\"]\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the first step in test-driven development?",
+      "options": [
+        "Write the whole function",
+        "Write a failing test",
+        "Refactor",
+        "Measure coverage"
+      ],
+      "answer": 1,
+      "explanation": "The test comes before the code it describes."
+    },
+    {
+      "question": "A new test passes before you write any code for it. What should you think?",
+      "options": [
+        "The feature is certainly finished",
+        "It may not test what you intended",
+        "pytest is broken",
+        "You should delete all tests"
+      ],
+      "answer": 1,
+      "explanation": "Check that the test can fail."
+    },
+    {
+      "question": "In the green step, how much code do you write?",
+      "options": [
+        "Only comments",
+        "Every feature you can think of",
+        "Just enough to pass the test",
+        "None"
+      ],
+      "answer": 2,
+      "explanation": "Small steps keep each change easy to check."
+    },
+    {
+      "question": "What does refactoring change?",
+      "options": [
+        "The requirement",
+        "Only the tests",
+        "The behaviour, not the structure",
+        "The structure, not the behaviour"
+      ],
+      "answer": 3,
+      "explanation": "Behaviour stays the same."
+    },
+    {
+      "question": "Tests fail after a refactoring. What does that most likely mean?",
+      "options": [
+        "The computer is slow",
+        "The behaviour changed, or a test depended on internal details",
+        "The tests should be skipped",
+        "Refactoring always breaks tests"
+      ],
+      "answer": 1,
+      "explanation": "Either way it needs a look before going on."
+    },
+    {
+      "question": "Which test should come first for a shopping total?",
+      "options": [
+        "An empty basket gives 0",
+        "The page loads fast",
+        "A thousand mixed items with discounts",
+        "The database survives a restart"
+      ],
+      "answer": 0,
+      "explanation": "Start with the simplest case."
+    },
+    {
+      "question": "Why keep each cycle short?",
+      "options": [
+        "To avoid refactoring",
+        "Because pytest has a time limit",
+        "A new failure points to the last small change",
+        "So fewer tests are needed"
+      ],
+      "answer": 2,
+      "explanation": "Small steps make faults easy to find."
+    }
+  ],
+  "exam": [
+    {
+      "question": "What does 'red' mean in red, green, refactor?",
+      "options": [
+        "The build machine is down",
+        "A test was deleted",
+        "A test is failing",
+        "The code has a warning colour"
+      ],
+      "answer": 2,
+      "explanation": "Red is the failing state."
+    },
+    {
+      "question": "When do you refactor?",
+      "options": [
+        "Before the first test",
+        "While all tests pass",
+        "While a test is failing",
+        "Only after release"
+      ],
+      "answer": 1,
+      "explanation": "Green tests protect the change."
+    },
+    {
+      "question": "A requirement says names are trimmed of spaces. What is a good next test?",
+      "options": [
+        "A name with spaces at both ends",
+        "A test of pytest itself",
+        "A name with no spaces again",
+        "A very long test run"
+      ],
+      "answer": 0,
+      "explanation": "Each rule gets an example that needs it."
+    },
+    {
+      "question": "Which is a risk of writing tests after the code?",
+      "options": [
+        "pytest refuses to run them",
+        "Tests copy what the code does, including its mistakes",
+        "The code becomes slower",
+        "Tests cannot import the code"
+      ],
+      "answer": 1,
+      "explanation": "Tests written first come from the requirement."
+    },
+    {
+      "question": "A test checks the name of a private helper. After a harmless refactoring it fails. Why is it a weak test?",
+      "options": [
+        "It tests the structure, not the behaviour",
+        "It uses a fixture",
+        "It has one assertion",
+        "It is too short"
+      ],
+      "answer": 0,
+      "explanation": "Test what callers can see."
+    },
+    {
+      "question": "What is the purpose of seeing a test fail for the right reason?",
+      "options": [
+        "To raise coverage",
+        "To slow down the work",
+        "To avoid refactoring",
+        "To show it can detect the missing behaviour"
+      ],
+      "answer": 3,
+      "explanation": "A failure from a typo proves nothing."
+    },
+    {
+      "question": "The simplest code that passes one test returns a constant. What next?",
+      "options": [
+        "Write no more tests",
+        "Add a test that forces a real rule",
+        "Delete the test",
+        "Ship it"
+      ],
+      "answer": 1,
+      "explanation": "More examples push the code towards the rule."
+    },
+    {
+      "question": "Which is NOT part of the cycle?",
+      "options": [
+        "Making it pass",
+        "Deploying after every test",
+        "Writing a failing test",
+        "Tidying the code"
+      ],
+      "answer": 1,
+      "explanation": "Deployment is a separate step."
+    }
+  ]
+}

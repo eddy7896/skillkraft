@@ -1,0 +1,27 @@
+{
+  "order": 1,
+  "session": 5,
+  "title": "Data-driven tests: leap years",
+  "brief": "A year is a leap year when it divides by 4, except years that divide by 100, unless they also divide by 400.",
+  "signature": "is_leap(year: int) -> bool",
+  "hint": "Use pytest.mark.parametrize with a table of years and expected answers. Cover all three rules, and more than one kind of ordinary year, odd and even.",
+  "bug_notes": [
+    {
+      "clue": "There is an exception to the four-year rule. Is it in your table?",
+      "explanation": "A rule with an exception needs rows on both sides of the exception."
+    },
+    {
+      "clue": "The exception has its own exception.",
+      "explanation": "Three layered rules need at least one row each. The rarest one is the easiest to leave out."
+    },
+    {
+      "clue": "Is there a century year that should not count?",
+      "explanation": "Testing only the century that counts cannot show that other centuries are refused."
+    },
+    {
+      "clue": "Try more kinds of ordinary year.",
+      "explanation": "A table with one odd ordinary year misses mistakes that only affect even ones."
+    }
+  ],
+  "module": "data-driven"
+}

@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 4,
+  "module": "state-transitions",
+  "title": "Help ticket",
+  "brief": "A ticket starts \"new\". assign: new to assigned. solve: assigned to solved. close: solved to closed. reopen: solved to assigned. Anything else raises ValueError.",
+  "signature": "move(state: str, action: str) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

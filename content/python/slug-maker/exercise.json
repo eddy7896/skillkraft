@@ -1,0 +1,27 @@
+{
+  "order": 1,
+  "session": 7,
+  "module": "tdd",
+  "title": "Write the tests first: web addresses",
+  "brief": "slug(title) makes a web address part: lower case, spaces at either end removed, any run of spaces becomes one hyphen. An empty or blank title raises ValueError.",
+  "signature": "slug(title: str) -> str",
+  "hint": "Write one test for each sentence of the description.",
+  "bug_notes": [
+    {
+      "clue": "Do capital letters matter?",
+      "explanation": "Use a title with capitals."
+    },
+    {
+      "clue": "What if there are two spaces in a row, or spaces at the ends?",
+      "explanation": "Messy input is a rule of its own."
+    },
+    {
+      "clue": "What should an empty title do?",
+      "explanation": "Requirements about refusing input need tests."
+    },
+    {
+      "clue": "Try a longer title.",
+      "explanation": "Two words are not enough to show what happens to the third."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 25,
+  "module": "security-access",
+  "title": "Hide card numbers",
+  "brief": "mask(number) removes spaces, then shows only the last 4 digits, the rest as *. Fewer than 12 digits, or anything that is not a digit, raises ValueError.",
+  "signature": "mask(number: str) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

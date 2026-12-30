@@ -1,0 +1,31 @@
+{
+  "order": 3,
+  "session": 6,
+  "module": "test-doubles",
+  "title": "Sending alerts",
+  "brief": "alert(readings, mailer) calls mailer.send(f\"High: {value}\") for every reading over 100, in order, and returns how many were sent.",
+  "signature": "alert(readings: list[int], mailer) -> int",
+  "hint": "Record the messages and compare the whole list. Include a reading of exactly 100 and two high readings.",
+  "bug_notes": [
+    {
+      "clue": "Is 100 itself too high?",
+      "explanation": "Include the exact limit among your readings."
+    },
+    {
+      "clue": "Does each message say which value it is about?",
+      "explanation": "Compare the text that was sent, not only the count."
+    },
+    {
+      "clue": "What happens with more than one high reading?",
+      "explanation": "One item is rarely enough to test a loop."
+    },
+    {
+      "clue": "Is anything really sent?",
+      "explanation": "A count without a check on the mailer can hide a silent failure."
+    },
+    {
+      "clue": "Are alerts sent in the order the readings arrived?",
+      "explanation": "Use readings that are not already in order."
+    }
+  ]
+}

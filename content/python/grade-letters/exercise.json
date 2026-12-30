@@ -1,0 +1,31 @@
+{
+  "order": 2,
+  "session": 9,
+  "module": "coverage",
+  "title": "More than line coverage",
+  "brief": "grade(score) returns \"A\" from 80, \"B\" from 65, \"C\" from 50 and \"F\" below. Scores outside 0 to 100 raise ValueError.",
+  "signature": "grade(score: int) -> str",
+  "hint": "One test per letter reaches every line. It does not reach every edge.",
+  "bug_notes": [
+    {
+      "clue": "What is the lowest top grade?",
+      "explanation": "Lines can all run while an edge stays wrong."
+    },
+    {
+      "clue": "What is the lowest score for the second grade?",
+      "explanation": "Test edges, not only the middle."
+    },
+    {
+      "clue": "What is the highest failing score?",
+      "explanation": "Test just under the pass mark."
+    },
+    {
+      "clue": "What is just above full marks?",
+      "explanation": "Invalid input sits next to valid input."
+    },
+    {
+      "clue": "What is just below zero?",
+      "explanation": "Check both ends."
+    }
+  ]
+}

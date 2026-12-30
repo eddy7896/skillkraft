@@ -1,0 +1,31 @@
+{
+  "order": 3,
+  "session": 5,
+  "module": "data-driven",
+  "title": "Days in a month",
+  "brief": "Months are 1 to 12. February has 28 days, or 29 in a leap year. April, June, September and November have 30. The rest have 31. Other months raise ValueError.",
+  "signature": "days(month: int, leap: bool) -> int",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "Does February change in a leap year?",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    },
+    {
+      "clue": "Put every short month in your table.",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    },
+    {
+      "clue": "Is there a month zero?",
+      "explanation": "Refusing bad input is behaviour too. Assert that the error is raised."
+    },
+    {
+      "clue": "Is there a thirteenth month?",
+      "explanation": "Refusing bad input is behaviour too. Assert that the error is raised."
+    },
+    {
+      "clue": "Put every short month in your table.",
+      "explanation": "Inputs that look alike can take different paths. Add rows that differ in one thing at a time."
+    }
+  ]
+}

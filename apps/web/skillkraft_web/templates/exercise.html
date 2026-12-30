@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ exercise.title }}{% endblock %}
+{% block body_class %}wide{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/vendor/codemirror.css">{% endblock %}
+{% block head %}
+<script src="/static/vendor/codemirror.js" defer></script>
+<script src="/static/vendor/python.js" defer></script>
+<script src="/static/editor.js" defer></script>
+<script src="/static/track.js" defer></script>
+{% endblock %}
+{% block main %}
+<div class="workspace" data-track="/activity" data-slug="{{ exercise.module }}" data-stage="practice" data-csrf="{{ user.csrf }}">
+  <section class="brief" aria-label="Task and result">
+    <p><a href="/modules/{{ exercise.module }}/practise?step={{ step_number }}">← {{ module.title }}</a></p>
+    <h1>{{ exercise.title }}</h1>
+    <p>{{ exercise.brief }}</p>
+    <p class="muted">The code under test is in <code>solution.py</code>, which you cannot see. It offers:</p>
+    <pre class="code">{{ exercise.signature }}</pre>
+    <details><summary>Hint</summary><p>{{ exercise.hint }}</p></details>
+    {% include "_result.html" %}
+  </section>
+  <form class="editor-pane" method="post" action="/exercises/{{ exercise.slug }}/submit"
+        hx-post="/exercises/{{ exercise.slug }}/submit" hx-target="#result-{{ exercise.slug }}" hx-swap="outerHTML"
+        hx-disabled-elt="find button">
+    <input type="hidden" name="csrf" value="{{ user.csrf }}">
+    <label for="code">test_solution.py</label>
+    <textarea id="code" name="code" class="editor" data-label="test_solution.py" rows="18" maxlength="20000" spellcheck="false">{{ code }}</textarea>
+    <div class="row">
+      <button class="button primary large">▶ Run my tests</button>
+      <span class="muted">Ctrl+M: let Tab leave the editor</span>
+    </div>
+  </form>
+</div>
+{% endblock %}

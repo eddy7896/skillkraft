@@ -1,0 +1,6 @@
+.venv
+**/__pycache__
+Literature
+.git
+.env
+learner-accounts.csv

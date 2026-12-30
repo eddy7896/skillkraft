@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 6,
+  "module": "test-doubles",
+  "title": "Login notice",
+  "brief": "on_login(user, ok, log) calls log.write(f\"{user}: ok\") and returns \"welcome\" when ok is true. Otherwise it calls log.write(f\"{user}: failed\") and returns \"try again\".",
+  "signature": "on_login(user: str, ok: bool, log) -> str",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

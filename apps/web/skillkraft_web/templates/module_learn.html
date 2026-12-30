@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Learn: {{ module.title }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/vendor/codemirror.css">{% endblock %}
+{% block head %}
+<script src="/static/vendor/codemirror.js" defer></script>
+<script src="/static/vendor/python.js" defer></script>
+<script src="/static/editor.js" defer></script>
+<script src="/static/track.js" defer></script>
+{% endblock %}
+{% block main %}
+<div class="module-head"><h1>{{ module.title }}</h1>{% set step = "learn" %}{% set module_slug = module.slug %}{% include "_steps.html" %}</div>
+{% set label = "Step" %}{% include "_stepper.html" %}
+<div data-track="/activity" data-slug="{{ module.slug }}" data-stage="learn" data-csrf="{{ user.csrf }}">
+  {% if concept %}
+  <article class="card focus">
+    <p class="eyebrow">Concept</p>
+    <h2>{{ concept.title }}</h2>
+    <p class="lead">{{ concept.text }}</p>
+  </article>
+  {% else %}
+  <article class="card stack">
+    <p class="eyebrow">Example {{ index + 1 }} of {{ module.examples | length }}</p>
+    <h2>{{ example.title }}</h2>
+    <p>{{ example.note }}</p>
+    <form method="post" action="/modules/{{ module.slug }}/examples/{{ index }}/run"
+          hx-post="/modules/{{ module.slug }}/examples/{{ index }}/run" hx-target="#result-example-{{ index }}"
+          hx-swap="outerHTML" hx-disabled-elt="find button" class="stack">
+      <input type="hidden" name="csrf" value="{{ user.csrf }}">
+      <div class="pair">
+        <div class="stack"><label for="source">solution.py</label>
+          <textarea id="source" name="source" class="editor small" data-label="solution.py" rows="10" maxlength="20000" spellcheck="false">{{ example.source }}</textarea></div>
+        <div class="stack"><label for="test">test_solution.py</label>
+          <textarea id="test" name="test" class="editor small" data-label="test_solution.py" rows="10" maxlength="20000" spellcheck="false">{{ example.test }}</textarea></div>
+      </div>
+      <button class="button primary">▶ Run example</button>
+    </form>
+    <div id="result-example-{{ index }}" class="card" aria-live="polite"><p class="muted">Run the example to see the output. Change anything you like; nothing here is scored.</p></div>
+  </article>
+  {% endif %}
+  {% set end_href = "/modules/" ~ module.slug ~ "/practise?step=1" %}{% set end_label = "Start practising" %}{% include "_pager.html" %}
+</div>
+{% endblock %}

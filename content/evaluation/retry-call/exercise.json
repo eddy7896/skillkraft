@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 20,
+  "module": "reliable-tests",
+  "title": "Retry a call",
+  "brief": "fetch(source) calls source() up to 3 times. It returns the first result; if a call raises ConnectionError it tries again, and after the third failure the error is raised. Other errors are raised at once.",
+  "signature": "fetch(source) -> object",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

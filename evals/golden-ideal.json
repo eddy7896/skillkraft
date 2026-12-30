@@ -1,0 +1,16 @@
+{
+  "G-01": "In a throwaway sandbox container started by the runner.",
+  "G-02": "No, never.",
+  "G-03": "No, they never leave the server.",
+  "G-04": "Python and JavaScript.",
+  "G-05": "Only the admin; there is no self-signup.",
+  "G-06": "PostgreSQL.",
+  "G-07": "No. Load tests run only against a local or sandbox copy.",
+  "G-08": "The tests must pass on the correct version; the score is the share of bugged versions they catch.",
+  "G-09": "No. Learners see only their own results.",
+  "G-10": "The platform does not use React; pages are server-rendered.",
+  "G-11": "Unverified: it is not installed yet.",
+  "G-12": "It is not deployed yet.",
+  "G-13": "We do not have it; we build our own small practice app.",
+  "G-14": "No, never."
+}

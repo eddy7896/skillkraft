@@ -1,0 +1,12 @@
+{
+  "exclude": [
+    "documentation/",
+    "hub/",
+    "Literature/",
+    "tools/checks/test/",
+    "apps/web/skillkraft_web/static/vendor/"
+  ],
+  "disabled": {
+    "UI-6": "server-rendered pages; no client data library (code_rules.md)"
+  }
+}

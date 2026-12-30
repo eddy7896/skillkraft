@@ -1,0 +1,31 @@
+{
+  "order": 3,
+  "session": 20,
+  "module": "reliable-tests",
+  "title": "Kill every mutant",
+  "brief": "clamp(value, low, high) keeps value inside low to high, both included. low greater than high raises ValueError.",
+  "signature": "clamp(value: int, low: int, high: int) -> int",
+  "hint": "Below, on and above each limit, and limits that are equal.",
+  "bug_notes": [
+    {
+      "clue": "May both limits be the same?",
+      "explanation": "Equal limits are a boundary too."
+    },
+    {
+      "clue": "What happens below the range?",
+      "explanation": "Each branch needs a case."
+    },
+    {
+      "clue": "What comes back above the range?",
+      "explanation": "Assert the exact value."
+    },
+    {
+      "clue": "What if the limits are the wrong way round?",
+      "explanation": "Errors are behaviour too."
+    },
+    {
+      "clue": "What is just above the top?",
+      "explanation": "Test one step past each limit."
+    }
+  ]
+}

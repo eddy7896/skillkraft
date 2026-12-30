@@ -1,0 +1,27 @@
+{
+  "order": 1,
+  "session": 6,
+  "module": "test-doubles",
+  "title": "Weather advice with a stub",
+  "brief": "advise(sensor) reads sensor.temperature(). Below 0 it returns \"stay in\", from 0 to 14 \"coat\", from 15 \"shirt\". Pass your own stand-in sensor.",
+  "signature": "advise(sensor) -> str",
+  "hint": "Write a small class whose temperature() returns the value you choose, then try both sides of each edge.",
+  "bug_notes": [
+    {
+      "clue": "What should happen at exactly freezing?",
+      "explanation": "Zero belongs to the coat range. Stub that exact value."
+    },
+    {
+      "clue": "Try the first temperature that needs only a shirt.",
+      "explanation": "An edge moved by one shows only at the edge."
+    },
+    {
+      "clue": "Try the last temperature that still needs a coat.",
+      "explanation": "Test both sides of each edge."
+    },
+    {
+      "clue": "Does very cold weather get its own advice?",
+      "explanation": "Each range needs at least one test."
+    }
+  ]
+}

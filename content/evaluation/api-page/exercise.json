@@ -1,0 +1,9 @@
+{
+  "order": 2,
+  "session": 14,
+  "module": "api-tests",
+  "title": "Paged list",
+  "brief": "page(items, number, size) answers (200, list) with the items of page number (from 1). Page or size below 1 gives (400, []). A page past the end gives (200, []).",
+  "signature": "page(items: list[int], number: int, size: int) -> tuple[int, list[int]]",
+  "hint": "Test each rule in the description, then try what it does not allow."
+}

@@ -1,0 +1,31 @@
+{
+  "order": 2,
+  "session": 25,
+  "module": "security-access",
+  "title": "Test output escaping",
+  "brief": "render(name, text) returns \"<li><b>NAME</b>: TEXT</li>\" with both values escaped, including quotes. A blank text raises ValueError.",
+  "signature": "render(name: str, text: str) -> str",
+  "hint": "Put tags in both values, then try a quote and an ampersand.",
+  "bug_notes": [
+    {
+      "clue": "Is every value from the user made safe?",
+      "explanation": "Names are input too."
+    },
+    {
+      "clue": "What if the comment holds a tag?",
+      "explanation": "Try hostile input."
+    },
+    {
+      "clue": "What about quote marks?",
+      "explanation": "Quotes can break out of attributes."
+    },
+    {
+      "clue": "Is a comment of only spaces empty?",
+      "explanation": "Blank is more than the empty string."
+    },
+    {
+      "clue": "Are tags the only risky characters?",
+      "explanation": "Try an ampersand and a quote."
+    }
+  ]
+}

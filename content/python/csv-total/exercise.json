@@ -1,0 +1,27 @@
+{
+  "order": 3,
+  "session": 9,
+  "module": "coverage",
+  "title": "Explore the input",
+  "brief": "total(text) adds the whole numbers in a comma separated string. Spaces are allowed, empty parts are ignored, and an empty string gives 0. A part that is not a number raises ValueError.",
+  "signature": "total(text: str) -> int",
+  "hint": "Explore: nothing, one number, spaces, a trailing comma, a negative number, a word.",
+  "bug_notes": [
+    {
+      "clue": "What happens with a word, or a number below zero?",
+      "explanation": "Silently skipping bad input is a fault."
+    },
+    {
+      "clue": "Do spaces around or between commas cause trouble?",
+      "explanation": "Explore with untidy input."
+    },
+    {
+      "clue": "Try more than a pair of numbers.",
+      "explanation": "Longer input shows what a pair cannot."
+    },
+    {
+      "clue": "Can a number be negative?",
+      "explanation": "Explore outside the obvious inputs."
+    }
+  ]
+}

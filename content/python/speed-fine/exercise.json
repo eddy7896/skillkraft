@@ -1,0 +1,27 @@
+{
+  "order": 3,
+  "session": 3,
+  "module": "boundaries",
+  "title": "Speed fine",
+  "brief": "The limit is 50. At 50 or less there is no fine. From 51 to 70 the fine is 100. Above 70 it is 300.",
+  "signature": "fine(speed: int) -> int",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "Test driving exactly at the limit.",
+      "explanation": "Limits are where 'or more' and 'more than' get confused. Test the limit itself and the value next to it."
+    },
+    {
+      "clue": "Test one above the limit.",
+      "explanation": "Limits are where 'or more' and 'more than' get confused. Test the limit itself and the value next to it."
+    },
+    {
+      "clue": "Test the top of the lower fine.",
+      "explanation": "Limits are where 'or more' and 'more than' get confused. Test the limit itself and the value next to it."
+    },
+    {
+      "clue": "Test the first speed with the higher fine.",
+      "explanation": "Limits are where 'or more' and 'more than' get confused. Test the limit itself and the value next to it."
+    }
+  ]
+}

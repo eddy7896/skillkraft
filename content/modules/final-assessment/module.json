@@ -1,0 +1,36 @@
+{
+  "order": 130,
+  "session": 30,
+  "title": "Final timed assessment and next steps",
+  "concepts": [
+    {
+      "title": "What is assessed",
+      "text": "A short task from each area: unit tests, documents, API, web, performance and mobile."
+    },
+    {
+      "title": "Pacing",
+      "text": "Give each part its share of time and move on when it ends."
+    },
+    {
+      "title": "After the course",
+      "text": "Keep your collections and test folders; repeat one module a week."
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "Final paper",
+      "goal": "Show what you can do.",
+      "steps": [
+        "Your trainer opens the browser evaluation first.",
+        "Then run your Postman collection with Newman and your Selenium tests against Drive with defects on.",
+        "Report the two most serious defects.",
+        "Write three things you will practise next."
+      ],
+      "check": "Test results, two defect reports and your three next steps.",
+      "code": ""
+    }
+  ],
+  "quiz": [],
+  "exam": []
+}

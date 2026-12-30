@@ -1,0 +1,31 @@
+{
+  "order": 2,
+  "session": 3,
+  "module": "boundaries",
+  "title": "Voting age",
+  "brief": "A person may vote from age 18. Ages above 120 or below 0 raise ValueError.",
+  "signature": "can_vote(age: int) -> bool",
+  "hint": "Test each rule in the description, then try what it does not allow.",
+  "bug_notes": [
+    {
+      "clue": "Test the exact voting age.",
+      "explanation": "Limits are where 'or more' and 'more than' get confused. Test the limit itself and the value next to it."
+    },
+    {
+      "clue": "Test one year below the voting age.",
+      "explanation": "Limits are where 'or more' and 'more than' get confused. Test the limit itself and the value next to it."
+    },
+    {
+      "clue": "Test just below the lowest age.",
+      "explanation": "Limits are where 'or more' and 'more than' get confused. Test the limit itself and the value next to it."
+    },
+    {
+      "clue": "Test just above the highest age.",
+      "explanation": "Limits are where 'or more' and 'more than' get confused. Test the limit itself and the value next to it."
+    },
+    {
+      "clue": "Is the highest allowed age really allowed?",
+      "explanation": "Limits are where 'or more' and 'more than' get confused. Test the limit itself and the value next to it."
+    }
+  ]
+}

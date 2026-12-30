@@ -1,0 +1,36 @@
+{
+  "order": 128,
+  "session": 28,
+  "title": "Secret challenge: unit and API",
+  "concepts": [
+    {
+      "title": "What a secret challenge is",
+      "text": "A task you have not seen. The method you practised still applies."
+    },
+    {
+      "title": "Triage",
+      "text": "Read all of it, list the requirements, start with what is worth most and what you can finish."
+    },
+    {
+      "title": "Ask of each rule",
+      "text": "What is normal, what is at the edge, what must be refused?"
+    }
+  ],
+  "examples": [],
+  "labs": [
+    {
+      "title": "40 minute challenge",
+      "goal": "Your trainer gives a new feature description on the day.",
+      "steps": [
+        "Read it twice and list every rule.",
+        "Write unit style cases for the rules as a table.",
+        "Build a Postman collection against SkillKraft Drive for the access rules, with defects on.",
+        "Report every defect with steps."
+      ],
+      "check": "The table, the collection and the reports.",
+      "code": ""
+    }
+  ],
+  "quiz": [],
+  "exam": []
+}
