@@ -8,6 +8,7 @@
     <p class="eyebrow">Upload task</p>
     <h1>{{ task.title }}</h1>
     <p>{{ task.brief }}</p>
+    {% include "_download.html" %}
     <details><summary>Hint</summary><p>{{ task.hint }}</p></details>
     <form class="stack" method="post" action="/uploads/{{ task.slug }}/submit" enctype="multipart/form-data"
           hx-post="/uploads/{{ task.slug }}/submit" hx-encoding="multipart/form-data"

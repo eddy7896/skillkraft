@@ -14,6 +14,7 @@
     <p class="lead">{{ lab.goal }}</p>
     <ol class="stack">{% for line in lab.steps %}<li>{{ line }}</li>{% endfor %}</ol>
     {% if lab.code %}<pre class="code">{{ lab.code }}</pre>{% endif %}
+    {% include "_download.html" %}
     <p class="feedback right"><strong>Show your trainer:</strong> {{ lab.check }}</p>
   </article>
   {% else %}

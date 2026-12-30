@@ -305,6 +305,22 @@
       "owner": ""
     },
     {
+      "id": "P5-5",
+      "name": "Download the practice app from the platform",
+      "phase": 5,
+      "phaseName": "Release 5: Performance",
+      "milestone": "",
+      "order": 14.9,
+      "status": "done",
+      "pct": 0,
+      "start": "",
+      "due": "",
+      "doneOn": "",
+      "pr": "",
+      "adr": "",
+      "owner": ""
+    },
+    {
       "id": "P6-1",
       "name": "Mobile target and upload checks",
       "phase": 6,
