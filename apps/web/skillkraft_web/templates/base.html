@@ -19,7 +19,7 @@
     {% if user %}
     <nav aria-label="Main">
       <a href="/">My progress</a>
-      {% if user.role == "admin" %}<a href="/admin/users">Accounts</a>{% endif %}
+      {% if user.role == "admin" %}<a href="/admin/progress">Admin</a>{% endif %}
     </nav>
     <form method="post" action="/logout" class="who">
       <input type="hidden" name="csrf" value="{{ user.csrf }}">

@@ -8,15 +8,11 @@ from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from skillkraft_core import accounts
-from skillkraft_core import repositories as repo
 from skillkraft_core.content import Exercise
 from skillkraft_web import security, services
 
 router = APIRouter()
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
-Csrf = Annotated[str, Form(max_length=100)]
-MAX_BATCH = 40
-MAX_PAGE = 1000
 
 
 def page(request: Request, name: str, status: int = 200, **values: Any) -> Response:
@@ -25,8 +21,10 @@ def page(request: Request, name: str, status: int = 200, **values: Any) -> Respo
 
 
 def exercise_or_404(request: Request, slug: str) -> Exercise:
+    """An exercise the signed-in user may see. Unreleased looks the same as missing (C4)."""
     exercise: Exercise | None = request.app.state.exercises.get(slug)
-    if exercise is None:
+    is_admin = security.current_user(request)["role"] == "admin"
+    if exercise is None or not (is_admin or services.is_released(request.app.state.engine, exercise)):
         raise HTTPException(404, "There is no such exercise.")
     return exercise
 
@@ -74,7 +72,8 @@ def logout(request: Request) -> Response:
 @router.get("/")
 def progress(request: Request) -> Response:
     user = security.current_user(request)
-    rows = services.progress(request.app.state.engine, request.app.state.exercises, user["id"])
+    see_all = user["role"] == "admin"
+    rows = services.progress(request.app.state.engine, request.app.state.exercises, user["id"], see_all)
     return page(request, "progress.html", exercises=rows)
 
 
@@ -109,40 +108,3 @@ def result(request: Request, submission_id: int) -> Response:
     if found is None:
         raise HTTPException(404, "There is no such result.")
     return page(request, "result.html", result=found)
-
-
-def users_page(request: Request, number: int, created: list[tuple[str, str]]) -> Response:
-    with request.app.state.engine.connect() as conn:
-        users = repo.list_users(conn, number)
-    more = len(users) == repo.PAGE_SIZE
-    return page(request, "users.html", users=users, created=created, number=number, more=more)
-
-
-@router.get("/admin/users")
-def users(request: Request, number: int = 1) -> Response:
-    return users_page(request, max(1, min(number, MAX_PAGE)), [])
-
-
-@router.post("/admin/users")
-def create_users(request: Request, count: Annotated[int, Form(ge=1, le=MAX_BATCH)]) -> Response:
-    with request.app.state.engine.begin() as conn:
-        created = accounts.create_learners(conn, count)
-    return users_page(request, 1, created)
-
-
-@router.post("/admin/users/{user_id}/reset")
-def reset(request: Request, user_id: int) -> Response:
-    with request.app.state.engine.begin() as conn:
-        changed = accounts.reset_password(conn, user_id)
-    if changed is None:
-        raise HTTPException(404, "There is no such account.")
-    return users_page(request, 1, [changed])
-
-
-@router.post("/admin/users/{user_id}/disabled")
-def disable(request: Request, user_id: int, disabled: Annotated[bool, Form()]) -> Response:
-    if user_id == security.current_user(request)["id"]:
-        raise HTTPException(409, "You cannot disable your own account.")
-    with request.app.state.engine.begin() as conn:
-        accounts.set_disabled(conn, user_id, disabled)
-    return RedirectResponse("/admin/users", status_code=303)

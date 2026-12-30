@@ -2,6 +2,7 @@
 Purpose: decisions and lessons, newest first.
 Status: active, 2026-12-30.
 
+- 2026-12-30: Trainer panel added (task P2-2): progress, submitted code, session release, chosen user IDs, search, CSV of new passwords.
 - 2026-12-30: Release 1 built. Local load test on the development Mac (2 CPU, 4 GB Docker VM, 2 runs at once): 30 learners submitting together all finished, median 19s, slowest 33s. Proposed E-LOAD-1 target: slowest under 90s, to be measured again on the VPS.
 - 2026-12-30: Gate 5 passed; ADR-0008 accepted.
 - 2026-12-30: Gates 3, 3b and 4 passed. Repository eddy7896/skillkraft (private) created; `Literature/` stays out of git.

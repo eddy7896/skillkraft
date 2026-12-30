@@ -1,6 +1,7 @@
 """Accounts and login sessions (ADR-0002)."""
 
 import hashlib
+import re
 import secrets
 
 from argon2 import PasswordHasher
@@ -15,6 +16,7 @@ LOCK_MINUTES = 15
 PASSWORD_LENGTH = 12
 # No characters that are easy to confuse when a password is read out on a call.
 ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"
+USERNAME = re.compile(r"[a-z0-9][a-z0-9-]{2,29}")
 _hasher = PasswordHasher()
 # Verified when the name is unknown, so both failures take the same time.
 _DUMMY_HASH = _hasher.hash("not-a-real-password")
@@ -38,6 +40,13 @@ def create_user(conn: Connection, username: str, role: str, password: str | None
 def create_learners(conn: Connection, count: int, prefix: str = "learner") -> list[tuple[str, str]]:
     start = repo.last_username_number(conn, prefix) + 1
     names = [f"{prefix}{number:02d}" for number in range(start, start + count)]
+    return [(name, create_user(conn, name, "learner")) for name in names]
+
+
+def create_named(conn: Connection, names: list[str]) -> list[tuple[str, str]]:
+    """All or nothing: one bad or repeated ID creates no account."""
+    if len(set(names)) != len(names) or not all(USERNAME.fullmatch(name) for name in names):
+        raise ValueError("user IDs must be different, 3 to 30 characters: a to z, 0 to 9 and hyphens")
     return [(name, create_user(conn, name, "learner")) for name in names]
 
 

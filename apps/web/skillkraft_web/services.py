@@ -39,10 +39,16 @@ def view_of(exercise: Exercise, best: int | None) -> ExerciseView:
     )
 
 
-def progress(engine: Engine, exercises: dict[str, Exercise], user_id: int) -> list[ExerciseView]:
+def is_released(engine: Engine, exercise: Exercise) -> bool:
+    with engine.connect() as conn:
+        return exercise.session in repo.released_sessions(conn)
+
+
+def progress(engine: Engine, exercises: dict[str, Exercise], user_id: int, see_all: bool) -> list[ExerciseView]:
     with engine.connect() as conn:
         best = repo.best_scores(conn, user_id)
-    return [view_of(e, best.get(e.slug)) for e in exercises.values()]
+        released = repo.released_sessions(conn)
+    return [view_of(e, best.get(e.slug)) for e in exercises.values() if see_all or e.session in released]
 
 
 def open_exercise(engine: Engine, exercise: Exercise, user_id: int) -> tuple[ExerciseView, str, int | None]:

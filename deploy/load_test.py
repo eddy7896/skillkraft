@@ -14,7 +14,7 @@ import httpx
 
 LEARNERS = 30
 LIMIT_SECONDS = 600
-CODE = (Path(__file__).parent.parent / "content/python/boundaries/reference_test.py").read_text()
+CODE = (Path(__file__).parent.parent / "content/python/first-test/reference_test.py").read_text()
 
 
 def sign_in(client: httpx.Client, username: str, password: str) -> str:
@@ -28,7 +28,7 @@ def one_learner(base: str, verify: bool, account: tuple[str, str]) -> float:
         csrf = sign_in(client, *account)
         started = time.monotonic()
         data = {"csrf": csrf, "code": CODE}
-        page = client.post("/exercises/boundaries/submit", data=data, headers={"HX-Request": "true"})
+        page = client.post("/exercises/first-test/submit", data=data, headers={"HX-Request": "true"})
         page.raise_for_status()
         while path := re.search(r'hx-get="([^"]+)"', page.text):
             if time.monotonic() - started > LIMIT_SECONDS:

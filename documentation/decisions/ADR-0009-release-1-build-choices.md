@@ -15,7 +15,8 @@ Building release 1 needed choices the earlier decisions do not cover.
 4. The web database role can insert a submission but cannot set its status or score.
 5. The editor is CodeMirror 5 and htmx, both stored in the repository, so there is no front-end build step.
 6. Files enter a sandbox on standard input; no host folder is mounted.
-7. All six exercises are visible from the start. Session release (SSOT C4) comes with task P2-2.
+7. Learners see an exercise only after the trainer releases its session (SSOT C4). Session 2 starts released. The trainer sees everything.
+8. New passwords can be copied or downloaded from the page that shows them; the server does not keep them.
 
 ## Alternatives considered
 - **CodeMirror 6:** current version, but needs a bundling step.

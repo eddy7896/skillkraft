@@ -3,6 +3,7 @@
 {% block main %}
 <h1>My progress</h1>
 <p>{{ exercises | selectattr("best", "equalto", 100) | list | length }} of {{ exercises | length }} exercises complete.</p>
+{% if not exercises %}<p class="card">No exercises are open yet. Your trainer releases them session by session.</p>{% endif %}
 <ul class="list">
   {% for e in exercises %}
   <li class="card row">
