@@ -1,0 +1,53 @@
+{
+  "tool": "newman",
+  "module": "interface-timed",
+  "order": 1,
+  "title": "Project: accounts and sign-in",
+  "brief": "Upload a collection that tests accounts on the Drive project (/v1/api): registering answers 201 with the message \"Registered successfully\"; an email can register once; an email needs a name, an @ and a dot in the domain; a password needs 8 to 32 characters; a verification code works once; after signing out the token no longer works. Start with POST {{baseUrl}}/v1/api/reset/system.",
+  "hint": "A pre-request script can fetch GET /v1/api/captcha with pm.sendRequest and save captcha_id and code.",
+  "min_samples": 0,
+  "bugs": [
+    {
+      "file": "cloud.py",
+      "old": "\"Registered successfully\", 201)",
+      "new": "\"Registered successfully\", 200)",
+      "clue": "Which exact status does registering give?",
+      "explanation": "Assert 201, not just success."
+    },
+    {
+      "file": "cloud.py",
+      "old": "if find_user(body.email) is not None:",
+      "new": "if False:",
+      "clue": "What if the same email registers again?",
+      "explanation": "Register twice and expect a refusal."
+    },
+    {
+      "file": "cloud.py",
+      "old": "if not EMAIL.fullmatch(body.email):",
+      "new": "if \"@\" not in body.email:",
+      "clue": "Is every text with an @ an email?",
+      "explanation": "Try an address with no dot in the domain."
+    },
+    {
+      "file": "cloud.py",
+      "old": "if not 8 <= len(password) <= 32:",
+      "new": "if not 1 <= len(password) <= 32:",
+      "clue": "How short may a password be?",
+      "explanation": "Try a password under 8 characters."
+    },
+    {
+      "file": "cloud.py",
+      "old": "captchas.pop(body.captcha_id, None)",
+      "new": "captchas.get(body.captcha_id)",
+      "clue": "Can you use one code twice?",
+      "explanation": "Send the same code again and expect a refusal."
+    },
+    {
+      "file": "cloud.py",
+      "old": "tokens.pop(authorization.removeprefix(\"Bearer \"), None)",
+      "new": "tokens.get(authorization.removeprefix(\"Bearer \"))",
+      "clue": "What can the old token do after signing out?",
+      "explanation": "Call something with the token after signing out."
+    }
+  ]
+}

@@ -1,13 +1,15 @@
 """Uploaded Postman, Selenium and JMeter work is scored like code: by the planted faults it catches (ADR-0013)."""
 
 import json
+from pathlib import Path
 
 import pytest
 from conftest import CONTENT, add_user, settings_for, sign_in
 from sqlalchemy import text
 
 from skillkraft_core import db
-from skillkraft_core.content import load_uploads
+from skillkraft_core.content import APP_FILES, load_uploads
+from skillkraft_runner.sandbox import run_tool
 from skillkraft_runner.worker import load_jobs, process_one, score_upload
 
 UPLOADS = load_uploads(CONTENT)
@@ -33,6 +35,30 @@ def test_the_reference_catches_every_fault(slug):
 def test_a_weak_or_broken_upload_does_not_score_full(slug):
     task = UPLOADS[slug]
     assert score_upload(task, task.starter or "not a test file", tool_settings(task.tool)).score < 100
+
+
+PROJECT = Path(__file__).parents[1] / "practice-apps" / "drive" / "project"
+STARTERS = {"newman": "postman/starter.json", "selenium": "web/test_web.py", "jmeter": "load/starter.jmx"}
+
+
+def test_each_tool_has_a_project_task_in_its_timed_module():
+    where = {(t.tool, t.module) for t in UPLOADS.values() if t.slug.startswith("project-")}
+    assert where == {("newman", "interface-timed"), ("selenium", "web-timed"), ("jmeter", "performance-timed")}
+
+
+@pytest.mark.parametrize("tool", sorted(STARTERS))
+def test_the_starter_a_learner_receives_passes_on_the_correct_app(tool):
+    app = {name: (tool_settings(tool).practice_app_dir / name).read_text() for name in APP_FILES}
+    run = run_tool(tool, app, (PROJECT / STARTERS[tool]).read_text(), 0, tool_settings(tool))
+    assert run.status == "passed", run.output
+
+
+def test_a_file_path_from_the_learners_laptop_still_uploads():
+    """Postman saves the full path of a chosen file; it does not exist on the server."""
+    app = {name: (tool_settings("newman").practice_app_dir / name).read_text() for name in APP_FILES}
+    work = (PROJECT / STARTERS["newman"]).read_text().replace('"sample.txt"', '"/C:/Users/someone/Desktop/notes.txt"')
+    run = run_tool("newman", app, work, 0, tool_settings("newman"))
+    assert run.status == "passed", run.output
 
 
 def test_uploaded_code_has_no_network():

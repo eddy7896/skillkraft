@@ -23,5 +23,6 @@ Releases target sessions; dates depend on the session calendar (open question).
 | P4-2 | Selenium and pytest scoring | M | reference suite scores full | P4-1 | done |
 | P5-1 | JMeter upload and capped runs | L | E-TGT-1 | P3-1 | done |
 | P5-2 | Cloud-drive project with web page and Android app | L | interface tests pass; app walkthrough on an emulator | P5-1 | done |
+| P5-3 | Project task sheet, starters and scored uploads | M | each reference scores full; each starter passes | P5-2 | done |
 | P6-1 | Mobile target and upload checks | L | needs ADR-0005 M1 | P3-1 | todo |
 | P6-2 | Secret challenge sets | M | reference solutions score full | P4-2 | todo |

@@ -57,8 +57,28 @@ def run(command: list[str]) -> int:
     return subprocess.run(command, cwd=WORK, check=False).returncode  # noqa: S603
 
 
+def use_sample_file(node: object) -> None:
+    """Point every file field at sample.txt: Postman saves paths from the learner's laptop."""
+    if isinstance(node, dict):
+        if node.get("type") == "file" and "src" in node:
+            node["src"] = "sample.txt"
+        for child in node.values():
+            use_sample_file(child)
+    elif isinstance(node, list):
+        for child in node:
+            use_sample_file(child)
+
+
 def newman(work: str, _: int) -> bool:
-    (WORK / "collection.json").write_text(work)
+    try:
+        collection = json.loads(work)
+    except json.JSONDecodeError:
+        print("This is not a JSON file. Export the collection from Postman (v2.1).")
+        return False
+    use_sample_file(collection)
+    (WORK / "collection.json").write_text(json.dumps(collection))
+    # The file a collection may upload, the same one learners have beside their starter.
+    (WORK / "sample.txt").write_text("hello drive\n")
     report = WORK / "report.json"
     code = run(
         [

@@ -1,0 +1,39 @@
+{
+  "tool": "jmeter",
+  "module": "performance-timed",
+  "order": 1,
+  "title": "Project: a load test of one user journey",
+  "brief": "Upload a JMeter plan for the Drive project: each user gets a code, registers (201), gets another code, signs in (the answer says \"Login successful\"), creates a folder (201) and lists their files, where the folder appears. Send at least 100 requests to 127.0.0.1 port 8000, with an assertion on every step that matters.",
+  "hint": "Make each email unique, for example from the captcha_id. Extract the token from the sign-in answer.",
+  "min_samples": 100,
+  "bugs": [
+    {
+      "file": "cloud.py",
+      "old": "\"Registered successfully\", 201)",
+      "new": "\"Registered successfully\", 200)",
+      "clue": "Which status does registering give?",
+      "explanation": "Assert the exact code under load."
+    },
+    {
+      "file": "cloud.py",
+      "old": "\"Login successful\")",
+      "new": "\"Signed in\")",
+      "clue": "What does the sign-in answer say?",
+      "explanation": "Assert on the body, not only the status."
+    },
+    {
+      "file": "cloud.py",
+      "old": "\"Operate successfully\", 201)",
+      "new": "\"Operate successfully\", 200)",
+      "clue": "Which status does a new folder give?",
+      "explanation": "Assert 201 on the folder step."
+    },
+    {
+      "file": "cloud.py",
+      "old": "return answer([item for item in shown if not kind or item[\"category\"] == kind])",
+      "new": "return answer([])",
+      "clue": "Does the folder show in the list?",
+      "explanation": "Assert the list holds what you created."
+    }
+  ]
+}

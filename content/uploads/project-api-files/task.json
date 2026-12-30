@@ -1,0 +1,46 @@
+{
+  "tool": "newman",
+  "module": "interface-timed",
+  "order": 1,
+  "title": "Project: folders and files",
+  "brief": "Upload a collection that tests folders and files on the Drive project: names are unique inside a folder, ignoring capitals; a folder's details count its own folders and files, and its size includes everything inside; a path reads like \"My Files/Docs/Inner/sample.txt\"; a deleted file can be restored and downloaded unchanged. To upload, use form-data with a field \"parent\" and a file field \"file\" set to sample.txt. It holds the line \"hello drive\" (12 bytes).",
+  "hint": "Make a folder inside a folder before you upload, and keep every id in a variable.",
+  "min_samples": 0,
+  "bugs": [
+    {
+      "file": "cloud.py",
+      "old": "nodes[i][\"name\"].lower() == name.lower()",
+      "new": "nodes[i][\"name\"] == name",
+      "clue": "Is the same name in other capitals allowed?",
+      "explanation": "Repeat a name with different capitals."
+    },
+    {
+      "file": "cloud.py",
+      "old": "*reversed(names)",
+      "new": "*names",
+      "clue": "Is the path in the right order?",
+      "explanation": "Assert the whole path, two folders deep."
+    },
+    {
+      "file": "cloud.py",
+      "old": "\"folders\": inside.count(\"folder\"), \"files\": inside.count(\"file\")",
+      "new": "\"folders\": inside.count(\"file\"), \"files\": inside.count(\"folder\")",
+      "clue": "Which number counts folders?",
+      "explanation": "Assert both counts where they differ."
+    },
+    {
+      "file": "cloud.py",
+      "old": "return sum(size_of(i) for i in children(node[\"owner\"], node_id))",
+      "new": "return len(children(node[\"owner\"], node_id))",
+      "clue": "What is a folder's size?",
+      "explanation": "Put a file deep inside and assert the size in bytes."
+    },
+    {
+      "file": "cloud.py",
+      "old": "mark(node_id, True)",
+      "new": "destroy(node_id)",
+      "clue": "Does a deleted file go anywhere?",
+      "explanation": "Restore after deleting."
+    }
+  ]
+}
