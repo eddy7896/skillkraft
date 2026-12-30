@@ -13,9 +13,124 @@ from skillkraft_core import repositories as repo
 SESSION_HOURS = 12
 MAX_FAILED_LOGINS = 10
 LOCK_MINUTES = 15
-PASSWORD_LENGTH = 12
-# No characters that are easy to confuse when a password is read out on a call.
-ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"
+ADMIN_PASSWORD_BYTES = 18
+# Short everyday words, easy to read out on a call. Learner passwords rely on the sign-in lock (ADR-0009).
+WORDS = (
+    "apple",
+    "maple",
+    "river",
+    "otter",
+    "tiger",
+    "lemon",
+    "mango",
+    "cloud",
+    "stone",
+    "panda",
+    "robin",
+    "daisy",
+    "coral",
+    "amber",
+    "cedar",
+    "olive",
+    "pearl",
+    "comet",
+    "planet",
+    "rocket",
+    "garden",
+    "forest",
+    "meadow",
+    "island",
+    "harbor",
+    "bridge",
+    "castle",
+    "window",
+    "pencil",
+    "paper",
+    "basket",
+    "bottle",
+    "candle",
+    "button",
+    "ladder",
+    "mirror",
+    "pillow",
+    "candy",
+    "kettle",
+    "spoon",
+    "carrot",
+    "potato",
+    "tomato",
+    "banana",
+    "cherry",
+    "grape",
+    "melon",
+    "peach",
+    "plum",
+    "berry",
+    "honey",
+    "butter",
+    "bread",
+    "cheese",
+    "pasta",
+    "rabbit",
+    "monkey",
+    "zebra",
+    "camel",
+    "horse",
+    "sheep",
+    "goat",
+    "duck",
+    "swan",
+    "eagle",
+    "parrot",
+    "turtle",
+    "whale",
+    "shark",
+    "salmon",
+    "crab",
+    "frog",
+    "lion",
+    "bear",
+    "wolf",
+    "fox",
+    "deer",
+    "koala",
+    "puppy",
+    "kitten",
+    "sunny",
+    "rainy",
+    "windy",
+    "snowy",
+    "breeze",
+    "storm",
+    "ocean",
+    "valley",
+    "hill",
+    "lake",
+    "pond",
+    "beach",
+    "shell",
+    "sand",
+    "leaf",
+    "tree",
+    "rose",
+    "lily",
+    "tulip",
+    "clover",
+    "acorn",
+    "walnut",
+    "drum",
+    "flute",
+    "violin",
+    "piano",
+    "guitar",
+    "kite",
+    "ball",
+    "train",
+    "truck",
+    "boat",
+    "bike",
+    "wagon",
+)
 USERNAME = re.compile(r"[a-z0-9][a-z0-9-]{2,29}")
 _hasher = PasswordHasher()
 # Verified when the name is unknown, so both failures take the same time.
@@ -26,8 +141,16 @@ class TooManyAttempts(Exception):
     pass
 
 
+def _number() -> int:
+    return 10 + secrets.randbelow(90)
+
+
+def new_username() -> str:
+    return f"{secrets.choice(WORDS)}-{_number()}"
+
+
 def new_password() -> str:
-    return "".join(secrets.choice(ALPHABET) for _ in range(PASSWORD_LENGTH))
+    return f"{secrets.choice(WORDS)}-{secrets.choice(WORDS)}-{_number()}"
 
 
 def create_user(conn: Connection, username: str, role: str, password: str | None = None) -> str:
@@ -37,10 +160,18 @@ def create_user(conn: Connection, username: str, role: str, password: str | None
     return password
 
 
-def create_learners(conn: Connection, count: int, prefix: str = "learner") -> list[tuple[str, str]]:
-    start = repo.last_username_number(conn, prefix) + 1
-    names = [f"{prefix}{number:02d}" for number in range(start, start + count)]
-    return [(name, create_user(conn, name, "learner")) for name in names]
+def _unused_username(conn: Connection) -> str:
+    while repo.user_by_name(conn, name := new_username()):
+        pass
+    return name
+
+
+def create_learners(conn: Connection, count: int) -> list[tuple[str, str]]:
+    created = []
+    for _ in range(count):
+        name = _unused_username(conn)
+        created.append((name, create_user(conn, name, "learner")))
+    return created
 
 
 def create_named(conn: Connection, names: list[str]) -> list[tuple[str, str]]:
@@ -51,13 +182,15 @@ def create_named(conn: Connection, names: list[str]) -> list[tuple[str, str]]:
 
 
 def reset_password(conn: Connection, user_id: int) -> tuple[str, str] | None:
-    password = new_password()
-    username = repo.set_password(conn, user_id, _hasher.hash(password))
-    if username is None:
+    user = repo.user_by_id(conn, user_id)
+    if user is None:
         return None
+    # The trainer can see everyone's work, so that account gets a long password.
+    password = secrets.token_urlsafe(ADMIN_PASSWORD_BYTES) if user["role"] == "admin" else new_password()
+    repo.set_password(conn, user_id, _hasher.hash(password))
     repo.delete_user_sessions(conn, user_id)
-    repo.add_audit(conn, "password_reset", username)
-    return username, password
+    repo.add_audit(conn, "password_reset", user["username"])
+    return user["username"], password
 
 
 def set_disabled(conn: Connection, user_id: int, disabled: bool) -> None:

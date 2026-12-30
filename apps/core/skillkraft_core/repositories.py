@@ -98,20 +98,12 @@ def set_released(conn: Connection, session: int, released: bool) -> None:
     conn.execute(text(sql), {"s": session})
 
 
-def last_username_number(conn: Connection, prefix: str) -> int:
-    sql = "SELECT max(substring(username FROM :pattern)::int) AS n FROM users"
-    row = _one(conn, sql, pattern=f"^{prefix}([0-9]+)$")
-    return int(row["n"] or 0) if row else 0
-
-
 def set_disabled(conn: Connection, user_id: int, disabled: bool) -> None:
     conn.execute(text("UPDATE users SET disabled = :d WHERE id = :i"), {"d": disabled, "i": user_id})
 
 
-def set_password(conn: Connection, user_id: int, password_hash: str) -> str | None:
-    sql = "UPDATE users SET password_hash = :p WHERE id = :i RETURNING username"
-    row = _one(conn, sql, p=password_hash, i=user_id)
-    return str(row["username"]) if row else None
+def set_password(conn: Connection, user_id: int, password_hash: str) -> None:
+    conn.execute(text("UPDATE users SET password_hash = :p WHERE id = :i"), {"p": password_hash, "i": user_id})
 
 
 def insert_session(conn: Connection, token_hash: str, user_id: int, csrf: str, hours: int) -> None:
