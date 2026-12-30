@@ -1,6 +1,7 @@
 """What the routes do, between the request and the database."""
 
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy import Engine, RowMapping
 from sqlalchemy.exc import IntegrityError
@@ -18,6 +19,10 @@ class AlreadyRunning(Exception):
 
 class CodeTooLong(Exception):
     pass
+
+
+# The browser reports once per interval while the learner is active; the server never credits more.
+BEAT_SECONDS = 15
 
 
 @dataclass(frozen=True)
@@ -59,26 +64,44 @@ def open_exercise(engine: Engine, exercise: Exercise, user_id: int) -> tuple[Exe
     return view_of(exercise, best), code, latest["id"] if latest else None
 
 
-def submit(engine: Engine, user_id: int, slug: str, code: str) -> int:
+def submit(engine: Engine, user_id: int, slug: str, code: str, evaluation_id: int | None = None) -> int:
     code = code.replace("\r\n", "\n").replace("\x00", "")
     if len(code) > MAX_CODE_CHARS:
         raise CodeTooLong
     try:
         with engine.begin() as conn:
-            return repo.insert_submission(conn, user_id, slug, code)
+            return repo.insert_submission(conn, user_id, slug, code, evaluation_id)
     except IntegrityError as error:
         raise AlreadyRunning from error
 
 
-def submission(engine: Engine, submission_id: int, user_id: int) -> RowMapping | None:
+def _view(row: RowMapping, exercises: dict[str, Exercise]) -> dict[str, Any]:
+    """What a learner may see of a run. Evaluation runs are sealed: no score, survivors or clues."""
+    sealed = row["evaluation_id"] is not None
+    hidden: dict[str, Any] = {"score": None, "survived": None, "survivors": []} if sealed else {}
+    exercise = exercises.get(row["exercise_slug"])
+    notes = exercise.bug_notes if exercise and not sealed else ()
+    clues = [notes[i] for i in row["survivors"] if i < len(notes)]
+    return {**row, **hidden, "sealed": sealed, "clues": clues}
+
+
+def submission(
+    engine: Engine, exercises: dict[str, Exercise], submission_id: int, user_id: int
+) -> dict[str, Any] | None:
     with engine.connect() as conn:
-        return repo.own_submission(conn, submission_id, user_id)
+        row = repo.own_submission(conn, submission_id, user_id)
+    return _view(row, exercises) if row else None
 
 
-def active_submission(engine: Engine, user_id: int) -> RowMapping | None:
+def active_submission(engine: Engine, exercises: dict[str, Exercise], user_id: int) -> dict[str, Any] | None:
     with engine.connect() as conn:
         found = repo.active_submission_id(conn, user_id)
-        return repo.own_submission(conn, found, user_id) if found else None
+    return submission(engine, exercises, found, user_id) if found else None
+
+
+def record_time(engine: Engine, user_id: int, slug: str, stage: str) -> None:
+    with engine.begin() as conn:
+        repo.add_time(conn, user_id, slug, stage, BEAT_SECONDS)
 
 
 def sign_in(engine: Engine, username: str, password: str, address: str) -> str | None:

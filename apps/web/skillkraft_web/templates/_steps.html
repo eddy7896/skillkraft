@@ -1,0 +1,5 @@
+<ol class="steps" aria-label="Steps">
+  <li><a href="/exercises/{{ exercise.slug }}/learn" {% if step == "learn" %}aria-current="step"{% endif %}>1. Learn</a></li>
+  <li><a href="/exercises/{{ exercise.slug }}" {% if step == "practice" %}aria-current="step"{% endif %}>2. Practise</a></li>
+  <li><a href="/evaluation">3. Evaluate</a></li>
+</ol>

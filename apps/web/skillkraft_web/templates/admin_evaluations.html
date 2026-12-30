@@ -1,0 +1,35 @@
+{% extends "admin_base.html" %}
+{% block title %}Evaluations{% endblock %}
+{% block admin %}
+<h1>Evaluations</h1>
+<p>While an evaluation is open, learners can reach nothing else: lessons and practice are closed.</p>
+<form method="post" action="/admin/evaluations" class="card stack prose">
+  <h2>New evaluation</h2>
+  <input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <label for="title">Title</label>
+  <input id="title" name="title" maxlength="80" required>
+  <label for="minutes">Time limit in minutes</label>
+  <input id="minutes" name="minutes" type="number" min="5" max="180" value="30" required>
+  <fieldset><legend>Exercises learners have not seen</legend>
+    {% for e in unseen %}<label class="check"><input type="checkbox" name="slugs" value="{{ e.slug }}" checked> {{ e.title }}</label>{% endfor %}
+  </fieldset>
+  <button class="button primary">Create</button>
+</form>
+<ul class="list">
+  {% for item in evaluations %}
+  <li class="card row">
+    <div class="grow"><h2>{{ item.title }}</h2><span class="muted">{{ item.minutes }} minutes, {{ item.slugs | length }} exercise(s)</span></div>
+    <span class="badge {{ 'success' if item.open else 'warning' }}">{{ "Open" if item.open else ("Not started" if not item.started_at else ("Released" if item.released else "Finished")) }}</span>
+    <a href="/admin/evaluations/{{ item.id }}">Watch<span class="sr"> {{ item.title }}</span></a>
+    {% for action, label, show in [("start", "Start", not item.started_at), ("close", "Close now", item.open), ("release", "Release scores", item.started_at and not item.open and not item.released)] %}
+    {% if show %}
+    <form method="post" action="/admin/evaluations/{{ item.id }}/{{ action }}">
+      <input type="hidden" name="csrf" value="{{ user.csrf }}">
+      <button class="button primary">{{ label }}<span class="sr"> {{ item.title }}</span></button>
+    </form>
+    {% endif %}
+    {% endfor %}
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

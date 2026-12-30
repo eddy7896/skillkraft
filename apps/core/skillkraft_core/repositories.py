@@ -144,14 +144,15 @@ def recent_events(conn: Connection, kind: str, username: str, minutes: int) -> i
     return int(row["n"]) if row else 0
 
 
-def insert_submission(conn: Connection, user_id: int, slug: str, code: str) -> int:
-    sql = "INSERT INTO submissions (user_id, exercise_slug, code) VALUES (:u, :s, :c) RETURNING id"
-    return int(conn.execute(text(sql), {"u": user_id, "s": slug, "c": code}).scalar_one())
+def insert_submission(conn: Connection, user_id: int, slug: str, code: str, evaluation_id: int | None = None) -> int:
+    sql = "INSERT INTO submissions (user_id, exercise_slug, code, evaluation_id) VALUES (:u, :s, :c, :e) RETURNING id"
+    values = {"u": user_id, "s": slug, "c": code, "e": evaluation_id}
+    return int(conn.execute(text(sql), values).scalar_one())
 
 
 def own_submission(conn: Connection, submission_id: int, user_id: int) -> RowMapping | None:
     sql = (
-        "SELECT id, exercise_slug, status, score, survived, output, "
+        "SELECT id, exercise_slug, status, score, survived, survivors, output, evaluation_id, "
         "(SELECT count(*) FROM submissions q WHERE q.status = 'queued' AND q.id <= s.id) AS position "
         "FROM submissions s WHERE s.id = :i AND s.user_id = :u"
     )
@@ -159,7 +160,7 @@ def own_submission(conn: Connection, submission_id: int, user_id: int) -> RowMap
 
 
 def active_submission_id(conn: Connection, user_id: int) -> int | None:
-    sql = "SELECT id FROM submissions WHERE user_id = :u AND status IN ('queued', 'running')"
+    sql = "SELECT id FROM submissions WHERE user_id = :u AND evaluation_id IS NULL AND status IN ('queued', 'running')"
     row = _one(conn, sql, u=user_id)
     return int(row["id"]) if row else None
 
@@ -172,7 +173,7 @@ def latest_submission(conn: Connection, user_id: int, slug: str) -> RowMapping |
 def best_scores(conn: Connection, user_id: int) -> dict[str, int]:
     sql = (
         "SELECT exercise_slug, max(score) AS best FROM submissions "
-        "WHERE user_id = :u AND score IS NOT NULL GROUP BY exercise_slug"
+        "WHERE user_id = :u AND score IS NOT NULL AND evaluation_id IS NULL GROUP BY exercise_slug"
     )
     return {row["exercise_slug"]: row["best"] for row in _all(conn, sql, u=user_id)}
 
@@ -196,10 +197,97 @@ def claim_submission(conn: Connection) -> RowMapping | None:
 
 
 def finish_submission(
-    conn: Connection, submission_id: int, status: str, score: int | None, survived: int | None, output: str
+    conn: Connection, submission_id: int, status: str, score: int | None, survivors: list[int], output: str
 ) -> None:
     sql = (
-        "UPDATE submissions SET status = :st, score = :sc, survived = :sv, output = :o, finished_at = now() "
-        "WHERE id = :i AND status = 'running'"
+        "UPDATE submissions SET status = :st, score = :sc, survived = :sv, survivors = :list, output = :o, "
+        "finished_at = now() WHERE id = :i AND status = 'running'"
     )
-    conn.execute(text(sql), {"st": status, "sc": score, "sv": survived, "o": output, "i": submission_id})
+    survived = None if score is None else len(survivors)
+    values = {"st": status, "sc": score, "sv": survived, "list": survivors, "o": output, "i": submission_id}
+    conn.execute(text(sql), values)
+
+
+def add_time(conn: Connection, user_id: int, slug: str, stage: str, interval: int) -> None:
+    """Credit at most one interval, and never more than the time since this learner's last beat."""
+    sql = (
+        "WITH last AS (SELECT at FROM beats WHERE user_id = :u FOR UPDATE), "
+        "credit AS (SELECT least(:n, "
+        "coalesce(floor(extract(epoch FROM now() - (SELECT at FROM last))), :n))::int AS s) "
+        "INSERT INTO time_spent (user_id, exercise_slug, stage, seconds) SELECT :u, :slug, :stage, s FROM credit "
+        "ON CONFLICT (user_id, exercise_slug, stage) DO UPDATE SET seconds = time_spent.seconds + excluded.seconds"
+    )
+    conn.execute(text(sql), {"u": user_id, "slug": slug, "stage": stage, "n": interval})
+    beat = "INSERT INTO beats (user_id, at) VALUES (:u, now()) ON CONFLICT (user_id) DO UPDATE SET at = now()"
+    conn.execute(text(beat), {"u": user_id})
+
+
+def time_of(conn: Connection, user_id: int) -> Sequence[RowMapping]:
+    return _all(conn, "SELECT exercise_slug, stage, seconds FROM time_spent WHERE user_id = :u", u=user_id)
+
+
+_EVALUATION = (
+    "SELECT id, title, minutes, slugs, released, started_at, closed_at, "
+    "(started_at IS NOT NULL AND closed_at IS NULL AND now() < started_at + make_interval(mins => minutes)) AS open, "
+    "greatest(0, floor(extract(epoch FROM started_at + make_interval(mins => minutes) - now())))::int AS seconds_left "
+    "FROM evaluations "
+)
+
+
+def evaluations(conn: Connection) -> Sequence[RowMapping]:
+    return _all(conn, _EVALUATION + "ORDER BY id DESC LIMIT :n", n=PAGE_SIZE)
+
+
+def evaluation(conn: Connection, evaluation_id: int) -> RowMapping | None:
+    return _one(conn, _EVALUATION + "WHERE id = :i", i=evaluation_id)
+
+
+def open_evaluation(conn: Connection) -> RowMapping | None:
+    sql = (
+        _EVALUATION + "WHERE started_at IS NOT NULL AND closed_at IS NULL "
+        "AND now() < started_at + make_interval(mins => minutes) ORDER BY id DESC LIMIT 1"
+    )
+    return _one(conn, sql)
+
+
+def insert_evaluation(conn: Connection, title: str, minutes: int, slugs: list[str]) -> None:
+    sql = "INSERT INTO evaluations (title, minutes, slugs) VALUES (:t, :m, :s)"
+    conn.execute(text(sql), {"t": title, "m": minutes, "s": slugs})
+
+
+def start_evaluation(conn: Connection, evaluation_id: int) -> None:
+    sql = "UPDATE evaluations SET started_at = now() WHERE id = :i AND started_at IS NULL"
+    conn.execute(text(sql), {"i": evaluation_id})
+
+
+def close_evaluation(conn: Connection, evaluation_id: int) -> None:
+    sql = "UPDATE evaluations SET closed_at = now() WHERE id = :i AND closed_at IS NULL"
+    conn.execute(text(sql), {"i": evaluation_id})
+
+
+def release_evaluation(conn: Connection, evaluation_id: int) -> None:
+    conn.execute(text("UPDATE evaluations SET released = true WHERE id = :i"), {"i": evaluation_id})
+
+
+def add_event(conn: Connection, evaluation_id: int, user_id: int, kind: str) -> None:
+    sql = "INSERT INTO evaluation_events (evaluation_id, user_id, kind) VALUES (:e, :u, :k)"
+    conn.execute(text(sql), {"e": evaluation_id, "u": user_id, "k": kind})
+
+
+def event_counts(conn: Connection, evaluation_id: int) -> Sequence[RowMapping]:
+    sql = "SELECT user_id, kind, count(*) AS n FROM evaluation_events WHERE evaluation_id = :e GROUP BY user_id, kind"
+    return _all(conn, sql, e=evaluation_id)
+
+
+def handed_in(conn: Connection, evaluation_id: int) -> Sequence[RowMapping]:
+    """The last thing each learner sent for each exercise; that is what counts."""
+    sql = (
+        "SELECT DISTINCT ON (user_id, exercise_slug) id, user_id, exercise_slug, status, score "
+        "FROM submissions WHERE evaluation_id = :e ORDER BY user_id, exercise_slug, id DESC"
+    )
+    return _all(conn, sql, e=evaluation_id)
+
+
+def all_learners(conn: Connection) -> Sequence[RowMapping]:
+    sql = "SELECT id, username FROM users WHERE role = 'learner' AND NOT disabled ORDER BY username LIMIT :n"
+    return _all(conn, sql, n=200)

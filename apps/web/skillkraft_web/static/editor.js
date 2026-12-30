@@ -1,23 +1,28 @@
 "use strict";
-// Turns the plain text box into a code editor. Without this script the text box still works.
+// Turns the plain text boxes into code editors. Without this script the text boxes still work.
 (function () {
-  const box = document.getElementById("code");
-  if (!box || !window.CodeMirror) return;
-  let escaped = false;
-  const editor = window.CodeMirror.fromTextArea(box, {
-    mode: "python",
-    lineNumbers: true,
-    indentUnit: 4,
-    screenReaderLabel: "test_solution.py",
-    extraKeys: {
-      Esc: function () { escaped = true; },
-      // After Esc, Tab moves to the next control instead of indenting, so the keyboard is never trapped.
-      Tab: function (cm) {
-        if (escaped) { escaped = false; return window.CodeMirror.Pass; }
-        if (cm.somethingSelected()) return cm.indentSelection("add");
-        return cm.replaceSelection("    ");
+  if (!window.CodeMirror) return;
+  document.querySelectorAll("textarea.editor").forEach(function (box) {
+    let tabMoves = false;
+    const editor = window.CodeMirror.fromTextArea(box, {
+      mode: "python",
+      lineNumbers: true,
+      indentUnit: 4,
+      screenReaderLabel: box.dataset.label,
+      extraKeys: {
+        // Ctrl+M frees the Tab key, so the keyboard is never trapped. Esc would leave full screen.
+        "Ctrl-M": function () { tabMoves = !tabMoves; },
+        Tab: function (cm) {
+          if (tabMoves) return window.CodeMirror.Pass;
+          if (cm.somethingSelected()) return cm.indentSelection("add");
+          return cm.replaceSelection("    ");
+        },
+        "Shift-Tab": function (cm) {
+          if (tabMoves) return window.CodeMirror.Pass;
+          return cm.indentSelection("subtract");
+        },
       },
-    },
+    });
+    editor.on("change", function () { editor.save(); });
   });
-  editor.on("change", function () { editor.save(); });
 })();

@@ -4,5 +4,32 @@
   "title": "Equivalence partitions: ticket prices",
   "brief": "A cinema charges by age. Ages 0 to 12 pay 5. Ages 13 to 64 pay 10. Ages 65 to 120 pay 7. Any other age raises ValueError.",
   "signature": "ticket_price(age: int) -> int",
-  "hint": "Pick one value from each group of ages, including the two groups that are not allowed."
+  "hint": "Pick one value from each group of ages, including the two groups that are not allowed.",
+  "lesson": [
+    "Equivalence partitioning splits the inputs into groups that the program should treat the same way. One value from each group is enough to stand for the group.",
+    "Include the groups that must be refused, not only the ones that are accepted."
+  ],
+  "example": "A form accepts a quantity from 1 to 9.\nGroups: below 1 (refuse), 1 to 9 (accept), above 9 (refuse).\nThree tests, one value from each group.",
+  "bug_notes": [
+    {
+      "clue": "Have you checked the price for the youngest group?",
+      "explanation": "Each group has its own rule. A group with no test can return anything and nobody notices."
+    },
+    {
+      "clue": "One of the paying groups has no test of its price.",
+      "explanation": "The oldest group is easy to forget. Every accepted group needs one value with its expected price."
+    },
+    {
+      "clue": "Which inputs should be refused at the low end?",
+      "explanation": "Invalid input is a partition too. Use pytest.raises to say that an error is the correct result."
+    },
+    {
+      "clue": "Which inputs should be refused at the high end?",
+      "explanation": "There are two invalid groups, one on each side. Testing one side says nothing about the other."
+    },
+    {
+      "clue": "Check what the middle group pays.",
+      "explanation": "A test that only checks that some price comes back is not enough. Assert the exact price."
+    }
+  ]
 }

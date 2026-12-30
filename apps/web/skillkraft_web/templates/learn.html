@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Learn: {{ exercise.title }}{% endblock %}
+{% block head %}<script src="/static/track.js" defer></script>{% endblock %}
+{% block main %}
+<h1>{{ exercise.title }}</h1>
+{% set step = "learn" %}{% include "_steps.html" %}
+<article class="card stack prose" data-track="/activity" data-slug="{{ exercise.slug }}" data-stage="learn" data-csrf="{{ user.csrf }}">
+  {% for paragraph in exercise.lesson %}<p>{{ paragraph }}</p>{% endfor %}
+  <h2>An example</h2>
+  <pre class="code">{{ exercise.example }}</pre>
+  <p><a class="button primary" href="/exercises/{{ exercise.slug }}">Start practising</a></p>
+</article>
+{% endblock %}

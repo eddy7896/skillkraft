@@ -31,7 +31,8 @@ def owner() -> Engine:
 @pytest.fixture(autouse=True)
 def clean(owner: Engine) -> None:
     with owner.begin() as conn:
-        conn.execute(text("TRUNCATE submissions, sessions, audit_events, users RESTART IDENTITY CASCADE"))
+        tables = "time_spent, beats, evaluation_events, evaluations, submissions, sessions, audit_events, users"
+        conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
         conn.execute(text("DELETE FROM releases"))
         conn.execute(text("INSERT INTO releases (session) VALUES (2)"))
 

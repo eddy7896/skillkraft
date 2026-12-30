@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Evaluation{% endblock %}
+{% block main %}
+<h1>Evaluation</h1>
+<p class="card">No evaluation is running. Your trainer starts it during a session.</p>
+{% if results %}
+<h2>My results</h2>
+<ul class="list">
+  {% for title, score in results %}<li class="card row"><strong class="grow">{{ title }}</strong><span class="badge {{ 'success' if score == 100 else 'warning' }}">{{ score }}%</span></li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

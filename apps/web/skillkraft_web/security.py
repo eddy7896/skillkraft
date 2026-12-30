@@ -6,6 +6,7 @@ from fastapi import HTTPException, Request
 from sqlalchemy import RowMapping
 
 from skillkraft_core import accounts
+from skillkraft_core import repositories as repo
 
 COOKIE = "sk_session"
 PUBLIC_PATHS = frozenset({"/login", "/healthz"})
@@ -27,6 +28,14 @@ class SignInRequired(Exception):
     pass
 
 
+class InEvaluation(Exception):
+    """An evaluation is running, so learning and practice are closed to learners."""
+
+
+# What a learner can still reach while an evaluation is open.
+EVALUATION_PATHS = ("/evaluation", "/logout", "/submissions/{submission_id}/sealed")
+
+
 async def guard(request: Request) -> None:
     """Applied to the whole app, so a new route is protected without doing anything."""
     path = request.scope["route"].path
@@ -44,6 +53,10 @@ async def guard(request: Request) -> None:
         if not isinstance(sent, str) or not secrets.compare_digest(sent.encode(), user["csrf"].encode()):
             raise HTTPException(403, "The page is out of date. Reload it and try again.")
     request.state.user = user
+    if user["role"] == "learner" and not path.startswith(EVALUATION_PATHS):
+        with request.app.state.engine.connect() as conn:
+            if repo.open_evaluation(conn) is not None:
+                raise InEvaluation
 
 
 def current_user(request: Request) -> RowMapping:

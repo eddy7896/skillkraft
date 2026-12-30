@@ -19,6 +19,7 @@
     {% if user %}
     <nav aria-label="Main">
       <a href="/">My progress</a>
+      <a href="/evaluation">Evaluation</a>
       {% if user.role == "admin" %}<a href="/admin/progress">Admin</a>{% endif %}
     </nav>
     <form method="post" action="/logout" class="who">

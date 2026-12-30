@@ -33,9 +33,17 @@ def learner(request: Request, user_id: int, number: PageNumber = 1) -> Response:
     if found is None:
         raise HTTPException(404, "There is no such account.")
     person, history, more = found
-    exercises = request.app.state.exercises
+    exercises = {**request.app.state.exercises, **request.app.state.unseen}
+    times = admin_service.time_spent(request.app.state.engine, user_id, exercises)
     return page(
-        request, "admin_learner.html", person=person, history=history, more=more, number=number, exercises=exercises
+        request,
+        "admin_learner.html",
+        person=person,
+        history=history,
+        more=more,
+        number=number,
+        exercises=exercises,
+        times=times,
     )
 
 
@@ -44,7 +52,8 @@ def submission(request: Request, submission_id: int) -> Response:
     found = admin_service.submission(request.app.state.engine, submission_id)
     if found is None:
         raise HTTPException(404, "There is no such submission.")
-    return page(request, "admin_submission.html", item=found, exercises=request.app.state.exercises)
+    exercises = {**request.app.state.exercises, **request.app.state.unseen}
+    return page(request, "admin_submission.html", item=found, exercises=exercises)
 
 
 @router.get("/admin/sessions")

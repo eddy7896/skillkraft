@@ -9,9 +9,9 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from skillkraft_core import db
-from skillkraft_core.content import load_exercises
+from skillkraft_core.content import load_evaluations, load_exercises
 from skillkraft_core.settings import Settings, from_environment
-from skillkraft_web import admin_routes, routes, security
+from skillkraft_web import admin_routes, evaluation_routes, routes, security
 
 HERE = Path(__file__).parent
 
@@ -22,14 +22,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = db.make_engine(settings.database_url)
     app.state.exercises = load_exercises(settings.content_dir)
+    app.state.unseen = load_evaluations(settings.content_dir)
     app.include_router(routes.router)
     app.include_router(admin_routes.router)
+    app.include_router(evaluation_routes.router)
     # Mounted files are style, script and fonts only; they hold nothing about any learner or answer.
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
     @app.exception_handler(security.SignInRequired)
     async def to_sign_in(_: Request, __: Exception) -> Response:
         return RedirectResponse("/login", status_code=303)
+
+    @app.exception_handler(security.InEvaluation)
+    async def to_evaluation(_: Request, __: Exception) -> Response:
+        return RedirectResponse("/evaluation", status_code=303)
 
     @app.exception_handler(StarletteHTTPException)
     async def explain(request: Request, error: StarletteHTTPException) -> Response:

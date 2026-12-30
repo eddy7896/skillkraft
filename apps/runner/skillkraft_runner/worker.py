@@ -10,7 +10,7 @@ from sqlalchemy import Engine
 
 from skillkraft_core import db
 from skillkraft_core import repositories as repo
-from skillkraft_core.content import Exercise, load_exercises
+from skillkraft_core.content import Exercise, load_evaluations, load_exercises
 from skillkraft_core.settings import Settings, from_environment
 from skillkraft_runner.sandbox import run_tests
 
@@ -23,22 +23,27 @@ log = logging.getLogger("skillkraft.runner")
 @dataclass(frozen=True)
 class Result:
     score: int
-    survived: int
+    survivors: list[int]
     output: str
+
+    @property
+    def survived(self) -> int:
+        return len(self.survivors)
 
 
 def score_code(exercise: Exercise, test: str, settings: Settings) -> Result:
     """Run on the correct version first; then count the bugged versions the tests catch."""
     correct = run_tests(exercise.solution, test, settings)
+    everything = list(range(len(exercise.bugs)))
     if correct.status == "timeout":
-        return Result(0, len(exercise.bugs), "Your tests took too long and were stopped.\n" + correct.output)
+        return Result(0, everything, "Your tests took too long and were stopped.\n" + correct.output)
     if correct.status != "passed":
-        return Result(0, len(exercise.bugs), "Your tests must pass on the correct code first.\n\n" + correct.output)
-    caught = sum(run_tests(bug, test, settings).status != "passed" for bug in exercise.bugs)
-    survived = len(exercise.bugs) - caught
+        return Result(0, everything, "Your tests must pass on the correct code first.\n\n" + correct.output)
+    survivors = [i for i, bug in enumerate(exercise.bugs) if run_tests(bug, test, settings).status == "passed"]
+    caught = len(exercise.bugs) - len(survivors)
     # The output of runs on bugged versions is never kept: it could show their code (E-SCR-2).
     shown = "\n".join(line for line in correct.output.splitlines() if "generated xml file" not in line)
-    return Result(caught * 100 // len(exercise.bugs), survived, shown)
+    return Result(caught * 100 // len(exercise.bugs), survivors, shown)
 
 
 def _requeue_after(settings: Settings, bug_count: int) -> int:
@@ -55,13 +60,13 @@ def process_one(engine: Engine, exercises: dict[str, Exercise], settings: Settin
         return False
     try:
         result = score_code(exercises[job["exercise_slug"]], job["code"], settings)
-        status, score, survived, output = "done", result.score, result.survived, result.output
+        status, score, survivors, output = "done", result.score, result.survivors, result.output
     except Exception:
         log.exception(json.dumps({"event": "run_failed", "submission": job["id"]}))
-        status, score, survived = "failed", None, None
+        status, score, survivors = "failed", None, []
         output = "The platform could not run your tests. Please run them again and tell your trainer."
     with engine.begin() as conn:
-        repo.finish_submission(conn, job["id"], status, score, survived, output)
+        repo.finish_submission(conn, job["id"], status, score, survivors, output)
     log.info(json.dumps({"event": "run_finished", "submission": job["id"], "status": status}))
     return True
 
@@ -79,7 +84,7 @@ def _loop(engine: Engine, exercises: dict[str, Exercise], settings: Settings) ->
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     settings = from_environment()
-    exercises = load_exercises(settings.content_dir)
+    exercises = {**load_exercises(settings.content_dir), **load_evaluations(settings.content_dir)}
     engine = db.make_engine(settings.database_url)
     for _ in range(settings.run_cap):
         threading.Thread(target=_loop, args=(engine, exercises, settings), daemon=True).start()

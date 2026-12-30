@@ -5,10 +5,12 @@
 <script src="/static/vendor/codemirror.js" defer></script>
 <script src="/static/vendor/python.js" defer></script>
 <script src="/static/editor.js" defer></script>
+<script src="/static/track.js" defer></script>
 {% endblock %}
 {% block main %}
 <h1>{{ exercise.title }}</h1>
-<div class="split">
+{% set step = "practice" %}{% include "_steps.html" %}
+<div class="split" data-track="/activity" data-slug="{{ exercise.slug }}" data-stage="practice" data-csrf="{{ user.csrf }}">
   <section class="stack">
     <div class="card">
       <h2>The task</h2>
@@ -21,12 +23,12 @@
   </section>
   <section class="stack">
     <form method="post" action="/exercises/{{ exercise.slug }}/submit"
-          hx-post="/exercises/{{ exercise.slug }}/submit" hx-target="#result" hx-swap="outerHTML"
+          hx-post="/exercises/{{ exercise.slug }}/submit" hx-target="#result-{{ exercise.slug }}" hx-swap="outerHTML"
           hx-disabled-elt="find button" class="stack">
       <input type="hidden" name="csrf" value="{{ user.csrf }}">
       <label for="code">test_solution.py</label>
-      <textarea id="code" name="code" rows="20" maxlength="20000" spellcheck="false">{{ code }}</textarea>
-      <p class="muted">Press Esc, then Tab, to leave the editor with the keyboard.</p>
+      <textarea id="code" name="code" class="editor" data-label="test_solution.py" rows="20" maxlength="20000" spellcheck="false">{{ code }}</textarea>
+      <p class="muted">Press Ctrl+M to switch the Tab key between indenting and moving on.</p>
       <button class="button primary">Run my tests</button>
     </form>
     {% include "_result.html" %}

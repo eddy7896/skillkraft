@@ -1,7 +1,7 @@
 """Routes read the request, call a service and render a page. No queries here (ADR-0001)."""
 
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Form, HTTPException, Request, Response
 from fastapi.responses import PlainTextResponse, RedirectResponse
@@ -82,8 +82,14 @@ def exercise_page(request: Request, slug: str) -> Response:
     exercise = exercise_or_404(request, slug)
     user = security.current_user(request)
     view, code, latest = services.open_exercise(request.app.state.engine, exercise, user["id"])
-    result = services.submission(request.app.state.engine, latest, user["id"]) if latest else None
-    return page(request, "exercise.html", exercise=view, code=code, result=result)
+    state = request.app.state
+    result = services.submission(state.engine, state.exercises, latest, user["id"]) if latest else None
+    return page(request, "exercise.html", exercise=view, code=code, result=result, box=f"result-{slug}")
+
+
+@router.get("/exercises/{slug}/learn")
+def lesson_page(request: Request, slug: str) -> Response:
+    return page(request, "learn.html", exercise=exercise_or_404(request, slug))
 
 
 @router.post("/exercises/{slug}/submit")
@@ -96,15 +102,32 @@ def submit(request: Request, slug: str, code: Annotated[str, Form()] = "") -> Re
     except services.CodeTooLong:
         return page(request, "message.html", 413, message="Your test file is too long to run.")
     except services.AlreadyRunning:
-        active = services.active_submission(engine, user["id"])
+        active = services.active_submission(engine, request.app.state.exercises, user["id"])
         return page(request, "result.html", 409, result=active, note="Your last run has not finished yet.")
-    return page(request, "result.html", result=services.submission(engine, submission_id, user["id"]))
+    found = services.submission(engine, request.app.state.exercises, submission_id, user["id"])
+    return page(request, "result.html", result=found)
 
 
 @router.get("/submissions/{submission_id}")
 def result(request: Request, submission_id: int) -> Response:
     user = security.current_user(request)
-    found = services.submission(request.app.state.engine, submission_id, user["id"])
+    found = services.submission(request.app.state.engine, request.app.state.exercises, submission_id, user["id"])
     if found is None:
         raise HTTPException(404, "There is no such result.")
     return page(request, "result.html", result=found)
+
+
+@router.get("/submissions/{submission_id}/sealed")
+def sealed_result(request: Request, submission_id: int) -> Response:
+    """The same page, at an address that stays open while an evaluation locks everything else."""
+    return result(request, submission_id)
+
+
+@router.post("/activity", status_code=204)
+def activity(
+    request: Request,
+    slug: Annotated[str, Form(max_length=60)],
+    stage: Annotated[Literal["learn", "practice"], Form()],
+) -> None:
+    exercise = exercise_or_404(request, slug)
+    services.record_time(request.app.state.engine, security.current_user(request)["id"], exercise.slug, stage)
