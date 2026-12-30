@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ exercise.title }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/vendor/codemirror.css">{% endblock %}
+{% block head %}
+<script src="/static/vendor/codemirror.js" defer></script>
+<script src="/static/vendor/python.js" defer></script>
+<script src="/static/editor.js" defer></script>
+{% endblock %}
+{% block main %}
+<h1>{{ exercise.title }}</h1>
+<div class="split">
+  <section class="stack">
+    <div class="card">
+      <h2>The task</h2>
+      <p>{{ exercise.brief }}</p>
+      <p>The code you are testing is in <code>solution.py</code>. You cannot see it. It offers:</p>
+      <pre class="code">{{ exercise.signature }}</pre>
+      <p class="muted">Your tests must pass on the correct code and fail on each broken version of it.</p>
+    </div>
+    <details class="card"><summary>Hint</summary><p>{{ exercise.hint }}</p></details>
+  </section>
+  <section class="stack">
+    <form method="post" action="/exercises/{{ exercise.slug }}/submit"
+          hx-post="/exercises/{{ exercise.slug }}/submit" hx-target="#result" hx-swap="outerHTML"
+          hx-disabled-elt="find button" class="stack">
+      <input type="hidden" name="csrf" value="{{ user.csrf }}">
+      <label for="code">test_solution.py</label>
+      <textarea id="code" name="code" rows="20" maxlength="20000" spellcheck="false">{{ code }}</textarea>
+      <p class="muted">Press Esc, then Tab, to leave the editor with the keyboard.</p>
+      <button class="button primary">Run my tests</button>
+    </form>
+    {% include "_result.html" %}
+  </section>
+</div>
+{% endblock %}

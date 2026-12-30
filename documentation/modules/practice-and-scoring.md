@@ -1,6 +1,6 @@
 # Module: practice and scoring
 Purpose: submit, run, score and show progress.
-Status: plan, nothing built, 2026-12-30.
+Status: Python release 1 built, not deployed, 2026-12-30.
 
 **Rules:** ADR-0003, ADR-0004; SSOT S1 to S6.
 **Workflow:** open an exercise, edit the test, run, see the queue position, then the score, output and hint.

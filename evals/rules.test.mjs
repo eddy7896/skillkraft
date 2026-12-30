@@ -59,10 +59,18 @@ test('E-DOC: the hub lists exactly the tasks in the implementation plan', () => 
   assert.deepEqual(json('hub/data/plan.json').items.map((t) => t.id).sort(), planned.sort());
 });
 
-// These need product code. They are reported as "todo", never as passing.
-test.todo('rule 1 (E-SBX-1, E-SBX-2): sandbox is offline, limited and removed (P1-2)');
-test.todo('rule 3 (E-AUTH-1): every private route denies by default (P1-1)');
-test.todo('rule 4 (E-AUTH-2): a learner cannot read another learner\'s work (P1-1)');
-test.todo('rule 5 (E-SCR-2): bugged versions never appear in a response (P1-3)');
-test.todo('rule 6 (E-SCR-1): only the runner sets scores (P1-3)');
+// Rules that need the running product are proven by the Python tests (`uv run pytest`, CI job "app").
+test('rules 1, 3, 4, 5, 6: the product tests that prove them exist and are not skipped', () => {
+  for (const [file, names] of [
+    ['tests/test_sandbox.py', ['test_no_network_no_root_read_only_no_secrets', 'test_an_infinite_loop_is_stopped']],
+    ['tests/test_access.py', ['test_every_private_route_rejects_no_login', 'test_a_learner_cannot_read_another_learners_submission']],
+    ['tests/test_scoring.py', ['test_the_web_role_cannot_set_a_score', 'test_submit_run_and_show_the_score_without_leaking_bugs']],
+  ]) {
+    const text = readFileSync(file, 'utf8');
+    for (const name of names) assert.ok(text.includes(`def ${name}(`), `${file} lost ${name}`);
+    assert.ok(!/pytest\.(mark\.)?(skip|xfail)/.test(text), `${file} skips a rule`);
+  }
+  assert.ok(readFileSync('.github/workflows/ci.yml', 'utf8').includes('uv run pytest'));
+});
+
 test.todo('rule 9 (E-TGT-1): load jobs cannot target shared or outside hosts (P5-1)');

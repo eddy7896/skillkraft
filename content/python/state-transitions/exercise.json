@@ -1,0 +1,8 @@
+{
+  "order": 5,
+  "session": 4,
+  "title": "State transitions: an online order",
+  "brief": "An order starts as \"new\". \"pay\" moves new to paid. \"ship\" moves paid to shipped. \"cancel\" moves new or paid to cancelled. Every other action raises ValueError.",
+  "signature": "next_state(state: str, action: str) -> str",
+  "hint": "Test each allowed move, then try moves that must be refused."
+}

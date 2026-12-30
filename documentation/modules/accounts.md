@@ -1,6 +1,6 @@
 # Module: accounts and admin
 Purpose: sign-in, roles and account management.
-Status: plan, nothing built, 2026-12-30.
+Status: Python release 1 built, not deployed, 2026-12-30.
 
 **Rules:** ADR-0002; SSOT A1 to A3, V1, V2.
 **Workflow:** the admin creates a batch of learners, sees each password once and hands them out; the learner signs in.

@@ -1,0 +1,11 @@
+{% if request.headers.get("hx-request") %}
+{% include "_result.html" %}
+{% else %}
+{% extends "base.html" %}
+{% block title %}Result{% endblock %}
+{% block main %}
+<h1>Result</h1>
+{% include "_result.html" %}
+{% if result %}<p><a href="/exercises/{{ result.exercise_slug }}">Back to the exercise</a></p>{% endif %}
+{% endblock %}
+{% endif %}

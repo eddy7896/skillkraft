@@ -1,0 +1,8 @@
+{
+  "order": 6,
+  "session": 5,
+  "title": "Data-driven tests: leap years",
+  "brief": "A year is a leap year when it divides by 4, except years that divide by 100, unless they also divide by 400.",
+  "signature": "is_leap(year: int) -> bool",
+  "hint": "Use pytest.mark.parametrize with a table of years and expected answers. Cover all three rules, and more than one kind of ordinary year, odd and even."
+}
