@@ -1,0 +1,36 @@
+{
+  "updatedAt": "2026-12-30",
+  "legend": [
+    {
+      "label": "Built and tested",
+      "class": "built"
+    },
+    {
+      "label": "Planned",
+      "class": "plan"
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "connect",
+      "title": "How the pieces connect",
+      "note": "From system_architecture.md. Nothing is built yet.",
+      "kind": "mermaid",
+      "source": "flowchart LR\n  B[Browser]:::plan --> C[Caddy]:::plan --> W[Web app]:::plan --> DB[(PostgreSQL)]:::plan\n  R[Runner]:::plan --> DB\n  R --> S[Sandbox containers]:::plan\n  C --> H[Shared practice apps]:::plan\n  classDef plan fill:#eef0f4,stroke:#7c7f8c,color:#1b1c21,stroke-dasharray: 4 4"
+    },
+    {
+      "id": "submit",
+      "title": "What happens to a submission",
+      "note": "Planned.",
+      "kind": "mermaid",
+      "source": "flowchart TD\n  A[Learner submits]:::plan --> B[Signed in and allowed?]:::plan --> C[Queued]:::plan --> D[Run on correct version]:::plan\n  D -->|fails| E[Score 0 with output]:::plan\n  D -->|passes| F[Run on each bugged version]:::plan --> G[Score and hint]:::plan\n  classDef plan fill:#eef0f4,stroke:#7c7f8c,color:#1b1c21,stroke-dasharray: 4 4"
+    },
+    {
+      "id": "release",
+      "title": "How work reaches the server",
+      "note": "Branch and pull request flow; CI in .github/workflows/ci.yml.",
+      "kind": "mermaid",
+      "source": "flowchart LR\n  T[feature branch]:::plan --> S[staging]:::plan --> M[main]:::plan --> D[owner deploys]:::plan\n  classDef plan fill:#eef0f4,stroke:#7c7f8c,color:#1b1c21,stroke-dasharray: 4 4"
+    }
+  ]
+}

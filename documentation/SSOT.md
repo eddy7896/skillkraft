@@ -1,0 +1,33 @@
+# Product rules (single source of truth)
+Purpose: what the product does, as testable rules.
+Status: draft for Gate 3, 2026-12-30.
+
+Marks: `[OWNER]` decided by the owner, `[ADR-n]` decided in an ADR, `[DESIGN]` the assistant's proposal, `[GUARD]` guardrail.
+
+## Accounts
+- A1 Only an admin creates, disables and resets accounts. `[OWNER]`
+- A2 A generated password is shown once and stored only as a hash. `[ADR-2]`
+- A3 A disabled account cannot sign in and its login sessions end. `[DESIGN]`
+
+## Course
+- C1 There are 30 sessions of 40 to 50 minutes, each followed by self-practice. `[OWNER]`
+- C2 Languages are Python and JavaScript; the learner chooses where an exercise offers both. `[OWNER]`
+- C3 A learner can redo any released exercise at any time. `[DESIGN]`
+- C4 The admin releases sessions; unreleased exercises are invisible to learners. `[DESIGN]`
+
+## Submission and scoring
+- S1 A submission runs on the correct version first. If it fails there, the score is 0 and the output is shown. `[ADR-4]`
+- S2 Otherwise the score is the percentage of bugged versions caught, rounded down. `[ADR-4]`
+- S3 The best score per exercise counts; all attempts are kept. `[DESIGN]`
+- S4 Feedback says how many bugs survived and gives a hint, never the bugged code. `[GUARD]`
+- S5 A learner has at most one run waiting or running at a time. `[DESIGN]`
+- S6 A run past its time limit fails with a plain message and does not block the queue. `[ADR-3]`
+
+## Visibility
+- V1 A learner sees only their own submissions and scores. There is no leaderboard. `[OWNER]`
+- V2 The admin sees everything, including submitted code. `[OWNER]`
+
+## Practice apps
+- P1 The admin can reset the shared copy. `[ADR-5]`
+- P2 Load tests never target the shared copy. `[GUARD]`
+- P3 Practice apps contain made-up data only. `[GUARD]`

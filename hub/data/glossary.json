@@ -1,0 +1,59 @@
+{
+  "items": [
+    {
+      "term": "Admin",
+      "definition": "The person who manages accounts and teaches; also \"trainer\"",
+      "group": "Project"
+    },
+    {
+      "term": "Bugged version",
+      "definition": "A copy of the code under test with one planted defect",
+      "group": "Project"
+    },
+    {
+      "term": "Exercise",
+      "definition": "One practice task with starter files and scoring",
+      "group": "Project"
+    },
+    {
+      "term": "Learner",
+      "definition": "A person being trained",
+      "group": "Project"
+    },
+    {
+      "term": "Login session",
+      "definition": "A signed-in browser; not the same as a session",
+      "group": "Project"
+    },
+    {
+      "term": "Practice app",
+      "definition": "A small application we build for learners to test",
+      "group": "Project"
+    },
+    {
+      "term": "Run",
+      "definition": "One execution of a submission against one version",
+      "group": "Project"
+    },
+    {
+      "term": "Runner",
+      "definition": "The process that executes runs",
+      "group": "Project"
+    },
+    {
+      "term": "Sandbox",
+      "definition": "The throwaway container for one run",
+      "group": "Project"
+    },
+    {
+      "term": "Session",
+      "definition": "One 40 to 50 minute call of the course",
+      "group": "Project"
+    },
+    {
+      "term": "Submission",
+      "definition": "Files or code a learner sends to be scored",
+      "group": "Project"
+    }
+  ]
+}
