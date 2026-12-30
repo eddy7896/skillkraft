@@ -4,5 +4,32 @@
   "title": "Decision tables: shipping cost",
   "brief": "Members with an order of 50 or more ship free. Members with a smaller order pay 3. Others pay 5 for an order of 50 or more, and 8 for a smaller order.",
   "signature": "shipping(member: bool, amount: int) -> int",
-  "hint": "Two conditions make four rules. Test every rule, and think about an amount of exactly 50."
+  "hint": "Two conditions make four rules. Test every rule, and think about an amount of exactly 50.",
+  "lesson": [
+    "A decision table lists every combination of conditions and the result for each. Two yes-or-no conditions make four rules.",
+    "Write one test per rule. Where a condition compares numbers, use the exact limit."
+  ],
+  "example": "Umbrella: raining and going out.\nyes,yes: take it\nyes,no: leave it\nno,yes: leave it\nno,no: leave it",
+  "bug_notes": [
+    {
+      "clue": "A member's order of exactly the limit: what should it cost?",
+      "explanation": "When a rule says 'or more', the limit itself belongs to the higher group. Test it exactly."
+    },
+    {
+      "clue": "Do members with small orders pay anything?",
+      "explanation": "Each row of the table needs its own test. A missing row hides a wrong result."
+    },
+    {
+      "clue": "A non-member's order of exactly the limit: what should it cost?",
+      "explanation": "The same limit appears in more than one rule. Each rule needs its own edge test."
+    },
+    {
+      "clue": "What does a non-member pay for a small order?",
+      "explanation": "Check the exact amount for every rule, including the plainest one."
+    },
+    {
+      "clue": "Is membership still honoured when the order is small?",
+      "explanation": "Conditions can be combined wrongly. A test where one condition is true and the other false finds this."
+    }
+  ]
 }

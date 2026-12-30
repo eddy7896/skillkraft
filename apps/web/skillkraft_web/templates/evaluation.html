@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Evaluation{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/vendor/codemirror.css">{% endblock %}
+{% block head %}
+<script src="/static/vendor/codemirror.js" defer></script>
+<script src="/static/vendor/python.js" defer></script>
+<script src="/static/editor.js" defer></script>
+<script src="/static/proctor.js" defer></script>
+<script src="/static/track.js" defer></script>
+{% endblock %}
+{% block main %}
+<h1>{{ evaluation.title }}</h1>
+<section id="gate" class="card stack prose">
+  <h2>Before you begin</h2>
+  <p>This is an official evaluation. It must run in full screen, with your screen shared on the call.</p>
+  <p>Your trainer is told when you switch tab or window, leave full screen, or try to copy or paste. The platform records nothing else from your screen.</p>
+  <p id="warning" class="notice danger" role="alert" hidden></p>
+  <button type="button" class="button primary" id="enter">Enter full screen and continue</button>
+</section>
+<div id="work" data-csrf="{{ user.csrf }}" data-seconds="{{ evaluation.seconds_left }}" hidden>
+  <p class="card row"><strong>Time left</strong> <span id="clock" role="timer"></span>
+    <span class="muted">The last thing you send for each task counts.</span></p>
+  {% for task in tasks %}
+  <section class="split task" data-track="/evaluation/activity" data-slug="{{ task.slug }}" data-stage="evaluate" data-csrf="{{ user.csrf }}">
+    <div class="card">
+      <h2>{{ task.title }}</h2>
+      <p>{{ task.brief }}</p>
+      <pre class="code">{{ task.signature }}</pre>
+    </div>
+    <div class="stack">
+      <form method="post" action="/evaluation/{{ task.slug }}/submit" hx-post="/evaluation/{{ task.slug }}/submit"
+            hx-target="#result-{{ task.slug }}" hx-swap="outerHTML" hx-disabled-elt="find button" class="stack">
+        <input type="hidden" name="csrf" value="{{ user.csrf }}">
+        <label for="code-{{ task.slug }}">test_solution.py</label>
+        <textarea id="code-{{ task.slug }}" name="code" class="editor" data-label="Tests for {{ task.title }}" rows="14" maxlength="20000" spellcheck="false">{{ task.code }}</textarea>
+        <p class="muted">Press Ctrl+M to switch the Tab key between indenting and moving on.</p>
+        <button class="button primary">Send this task</button>
+      </form>
+      <div id="result-{{ task.slug }}" class="card" aria-live="polite">
+        <p class="muted">{{ "Sent. You can change it and send again." if task.sent else "Not sent yet." }}</p>
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

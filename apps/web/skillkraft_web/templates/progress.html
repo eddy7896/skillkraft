@@ -7,7 +7,7 @@
 <ul class="list">
   {% for e in exercises %}
   <li class="card row">
-    <a href="/exercises/{{ e.slug }}">{{ e.title }}</a>
+    <a href="/exercises/{{ e.slug }}/learn">{{ e.title }}</a>
     <span class="muted">Session {{ e.session }}</span>
     {% if e.best is none %}<span class="muted">Not tried yet</span>
     {% elif e.best == 100 %}<span class="badge success">✓ Complete, 100%</span>

@@ -59,6 +59,16 @@ def learner(engine: Engine, user_id: int, page: int) -> tuple[RowMapping, list[R
     return user, history, len(history) == repo.PAGE_SIZE
 
 
+def time_spent(engine: Engine, user_id: int, exercises: dict[str, Exercise]) -> list[tuple[str, dict[str, int]]]:
+    """Seconds on each step, for every exercise the learner has spent time on."""
+    with engine.connect() as conn:
+        rows = repo.time_of(conn, user_id)
+    found: dict[str, dict[str, int]] = {}
+    for row in rows:
+        found.setdefault(row["exercise_slug"], {})[row["stage"]] = row["seconds"]
+    return [(e.title, found[slug]) for slug, e in exercises.items() if slug in found]
+
+
 def submission(engine: Engine, submission_id: int) -> RowMapping | None:
     with engine.connect() as conn:
         return repo.any_submission(conn, submission_id)

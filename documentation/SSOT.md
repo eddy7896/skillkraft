@@ -20,8 +20,17 @@ Marks: `[OWNER]` decided by the owner, `[ADR-n]` decided in an ADR, `[DESIGN]` t
 - S2 Otherwise the score is the percentage of bugged versions caught, rounded down. `[ADR-4]`
 - S3 The best score per exercise counts; all attempts are kept. `[DESIGN]`
 - S4 Feedback says how many bugs survived and gives a hint, never the bugged code. `[GUARD]`
-- S5 A learner has at most one run waiting or running at a time. `[DESIGN]`
+- S5 A learner has at most one practice run waiting or running at a time, and one per task in an evaluation. `[DESIGN]`
 - S6 A run past its time limit fails with a plain message and does not block the queue. `[ADR-3]`
+
+## Learning and evaluation
+- L1 Each exercise follows Learn, Practise, Evaluate. `[OWNER]`
+- L2 Each surviving bug gets a clue and an explanation, without any code from the bug. `[OWNER]`
+- L3 The trainer sees the time each learner spent on each step. Time counts only while the page is visible and in use. `[DESIGN]`
+- E1 Only the trainer creates, starts and closes an evaluation, on exercises never used in practice. `[OWNER]`
+- E2 While one is open, learners can reach no lesson or practice page. `[DESIGN]`
+- E3 Leaving the tab, window or full screen, and copy or paste, are warned and recorded. The screen is watched on the video call, not by the platform. `[OWNER]`
+- E4 Scores stay hidden until the trainer releases them. `[OWNER]`
 
 ## Visibility
 - V1 A learner sees only their own submissions and scores. There is no leaderboard. `[OWNER]`
