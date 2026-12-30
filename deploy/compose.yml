@@ -78,7 +78,11 @@ services:
       DATABASE_URL: postgresql+psycopg://skillkraft_runner:${RUNNER_DB_PASSWORD:?}@db:5432/skillkraft
       RUNNER_KIND: newman
       RUN_CAP: ${NEWMAN_CAP:-1}
-    volumes: [ "${RUNNER_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock" ]
+    volumes:
+      - type: bind
+        source: ${RUNNER_DOCKER_SOCK:-/var/run/docker.sock}
+        target: /var/run/docker.sock
+        bind: { create_host_path: false }
     depends_on:
       setup: { condition: service_completed_successfully }
       newman-image: { condition: service_completed_successfully }

@@ -36,7 +36,9 @@ class Server:
         fake.parent.mkdir()
         fake.write_text(
             '#!/bin/sh\necho "$@" >> "$DOCKER_LOG"\n'
-            'case "$*" in *"up -d"*) exit "${BUILD_EXIT:-0}";; *" ps "*) echo "$DB_UP";; esac\n'
+            '[ -z "${DOCKER_HOST:-}" ] || echo "at $DOCKER_HOST: $*" >> "$DOCKER_LOG"\n'
+            'case "$*" in *"up -d"*) exit "${BUILD_EXIT:-0}";; *" ps "*) echo "$DB_UP";;\n'
+            '*"config --services"*) printf "db\\nweb\\nrunner\\ncaddy\\n";; esac\n'
         )
         fake.chmod(0o755)
         self.path = f"{fake.parent}{os.pathsep}{os.environ['PATH']}"
@@ -98,3 +100,26 @@ def test_a_server_override_and_a_list_of_services_are_respected(server):
     assert server.run(COMPOSE_OVERRIDE="/ops/local.yml", DEPLOY_SERVICES="web").returncode == 0
     build = next(line for line in server.log.read_text().splitlines() if "up -d --build" in line)
     assert "-f deploy/compose.yml -f /ops/local.yml" in build and build.endswith("up -d --build web")
+
+
+def test_services_the_checkout_does_not_have_are_left_out(server):
+    assert server.run(DEPLOY_SERVICES="web runner runner-jmeter").returncode == 0
+    build = next(line for line in server.log.read_text().splitlines() if "up -d --build" in line)
+    assert build.endswith("up -d --build web runner")
+    server.commit("second")
+    assert server.run(DEPLOY_SERVICES="runner-jmeter").returncode != 0, "never fall back to every service"
+    assert server.builds() == 1
+
+
+def test_sandbox_images_are_built_on_the_runners_own_docker(server):
+    tools = server.source / "apps" / "runner" / "tools"
+    (server.source / "apps" / "runner" / "sandbox").mkdir(parents=True)
+    tools.mkdir()
+    (server.source / "apps" / "runner" / "sandbox" / "Dockerfile").write_text("FROM scratch\n")
+    (tools / "newman.Dockerfile").write_text("FROM scratch\n")
+    server.commit("images")
+    assert server.run(RUNNER_DOCKER_HOST="unix:///run/x.sock").returncode == 0
+    lines = server.log.read_text()
+    assert "at unix:///run/x.sock: build --quiet --tag skillkraft-sandbox-python apps/runner/sandbox" in lines
+    assert "--tag skillkraft-tool-newman --file apps/runner/tools/newman.Dockerfile apps/runner/tools" in lines
+    assert "skillkraft-tool-jmeter" not in lines
