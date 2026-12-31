@@ -152,6 +152,28 @@ def record_time(engine: Engine, user_id: int, slug: str, stage: str) -> None:
         repo.add_time(conn, user_id, slug, stage, BEAT_SECONDS)
 
 
+def set_hand(engine: Engine, user_id: int, username: str, place: str | None) -> None:
+    """Raise the hand at a place, or lower it with None. Raising is kept in the activity log."""
+    with engine.begin() as conn:
+        if place is None:
+            repo.lower_hand(conn, user_id)
+            return
+        if not repo.hand_up(conn, user_id):
+            repo.add_audit(conn, "help", username)
+        repo.raise_hand(conn, user_id, place)
+
+
+def ticked(engine: Engine, user_id: int, tutorial: str) -> set[int]:
+    with engine.connect() as conn:
+        rows = repo.ticked_steps(conn)
+    return {r["step"] for r in rows if r["user_id"] == user_id and r["tutorial"] == tutorial}
+
+
+def tick(engine: Engine, user_id: int, tutorial: str, step: int, done: bool) -> None:
+    with engine.begin() as conn:
+        repo.tick_step(conn, user_id, tutorial, step, done)
+
+
 def sign_in(engine: Engine, username: str, password: str, address: str) -> str | None:
     with engine.begin() as conn:
         return accounts.sign_in(conn, username, password, address)

@@ -1,0 +1,7 @@
+{% if progress %}
+<div class="moved" role="status">
+  <p><strong>{% if progress.done >= progress.total %}🎉 Session {{ progress.session }} complete!{% else %}Session {{ progress.session }}: {{ progress.done }} of {{ progress.total }} done{% endif %}</strong></p>
+  <progress max="{{ progress.total }}" value="{{ progress.done }}" aria-label="Session progress"></progress>
+  {% if progress.done >= progress.total %}<p><a class="button primary" href="/courses/software-testing">See what is next →</a></p>{% endif %}
+</div>
+{% endif %}

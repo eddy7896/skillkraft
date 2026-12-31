@@ -25,7 +25,17 @@ def _titles(request: Request) -> dict[str, str]:
 
 @router.get("/admin/today")
 def today(request: Request, day: date | None = None) -> Response:
-    return page(request, "admin_today.html", view=tracking.day_view(request.app.state.engine, day))
+    view = tracking.day_view(request.app.state.engine, day, request.app.state.modules)
+    steps = sum(len(t.steps) for t in request.app.state.tutorials.values())
+    return page(request, "admin_today.html", view=view, all_steps=steps)
+
+
+@router.post("/admin/help/{user_id}/clear")
+def clear_help(request: Request, user_id: int) -> Response:
+    admin_service.lower_hand(request.app.state.engine, user_id)
+    if request.headers.get("hx-request"):
+        return today(request)
+    return RedirectResponse("/admin/today", status_code=303)
 
 
 @router.get("/admin/log")
@@ -78,6 +88,7 @@ def learner(request: Request, user_id: int, number: PageNumber = 1) -> Response:
         request,
         "admin_learner.html",
         days=days,
+        tutorials=tracking.tutorial_progress(request.app.state.engine, user_id, request.app.state.tutorials),
         rows=recent,
         words=tracking.WORDS,
         person=person,

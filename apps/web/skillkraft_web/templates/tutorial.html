@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ tutorial.title }}{% endblock %}
+{% block head %}<script src="/static/copy.js" defer></script>{% endblock %}
 {% block main %}
 <p><a href="/tutorials">← All tutorials</a></p>
 <article class="card focus stack guide">
@@ -10,14 +11,16 @@
   <ul>{% for need in tutorial.needs %}<li>{{ need }}</li>{% endfor %}</ul>
   <p class="notice">Practice sites belong to other people and can change. Type made-up data only, never your real name, email or password.</p>
   <h2>Steps</h2>
+  {% include "_tally.html" %}
   <ol class="stack">
     {% for step in tutorial.steps %}
-    <li>
+    <li id="step-{{ loop.index }}">
       <h3>{{ step.title }}</h3>
       <p>{{ step.do }}</p>
       {% if step.file %}<p class="muted">File: {{ step.file }}</p>{% endif %}
       {% if step.code %}<pre class="code" tabindex="0">{{ step.code }}</pre>{% endif %}
       {% if step.see %}<p><strong>You should see:</strong> {{ step.see }}</p>{% endif %}
+      {% set number = loop.index %}{% include "_tick.html" %}
     </li>
     {% endfor %}
   </ol>

@@ -1,0 +1,4 @@
+<div id="tally" class="tally" role="status"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <strong>{{ done | length }} of {{ tutorial.steps | length }} steps done{% if done | length == tutorial.steps | length %} 🎉{% endif %}</strong>
+  <progress max="{{ tutorial.steps | length }}" value="{{ done | length }}" aria-label="Steps done"></progress>
+</div>

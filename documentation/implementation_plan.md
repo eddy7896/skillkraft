@@ -31,5 +31,6 @@ Releases target sessions; dates depend on the session calendar (open question).
 | P5-8 | Workspace of courses and the course as a journey (Sessions and Modules tabs) | M | one stop per session, locked ones not linked, "You are here" matches Continue; closed during evaluations | P5-7 | review |
 | P5-9 | Daily tracking and activity log for the trainer | M | attendance, time, runs and log per day; admin only | P5-8 | review |
 | P5-10 | Tutorials on public practice targets, without Drive | M | complete steps per tool; signed in only; load only on the learner's own computer | P5-7 | review |
+| P5-11 | Live class board, raised hands, tutorial checklist, sortable tables, progress on success | M | own ticks and hand only; admin sees the board; works without reload | P5-9 | review |
 | P6-1 | Mobile target and upload checks | L | needs ADR-0005 M1 | P3-1 | todo |
 | P6-2 | Secret challenge sets | M | reference solutions score full | P4-2 | todo |

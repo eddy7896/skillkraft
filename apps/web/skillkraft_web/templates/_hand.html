@@ -1,0 +1,7 @@
+<form method="post" action="/help" class="hand" hx-post="/help" hx-swap="outerHTML" hx-target="this">
+  <input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <input type="hidden" name="place" value="{{ place }}">
+  <input type="hidden" name="up" value="{{ 'false' if hand_up else 'true' }}">
+  {% if hand_up %}<span class="chip warn" role="status">✋ Your trainer can see you need help</span> <button class="button">Lower hand</button>
+  {% else %}<button class="button">✋ I'm stuck</button>{% endif %}
+</form>

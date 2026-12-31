@@ -1,0 +1,6 @@
+<form id="tick-{{ number }}" method="post" action="/tutorials/{{ tutorial.slug }}/steps/{{ number }}"
+  hx-post="/tutorials/{{ tutorial.slug }}/steps/{{ number }}" hx-target="this" hx-swap="outerHTML">
+  <input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <input type="hidden" name="done" value="{{ 'false' if number in done else 'true' }}">
+  <button class="button{{ ' ticked' if number in done }}" aria-pressed="{{ 'true' if number in done else 'false' }}">{{ "✓ Done" if number in done else "Mark as done" }}<span class="sr">: step {{ number }}</span></button>
+</form>
