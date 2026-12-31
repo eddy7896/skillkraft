@@ -73,7 +73,7 @@
     // Send what is in each editor just before the time runs out.
     if (left <= 8 && !sentAtEnd) {
       sentAtEnd = true;
-      document.querySelectorAll("form[hx-post]").forEach(function (form, index) {
+      document.querySelectorAll("#work form[hx-post]").forEach(function (form, index) {
         setTimeout(function () { form.requestSubmit(); }, index * 500);
       });
     }
