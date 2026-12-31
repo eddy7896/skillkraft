@@ -113,3 +113,8 @@ def test_a_right_answer_shows_the_session_moving(owner, room):
     url = f"/modules/{module.slug}/questions/0"
     reply = learner.post(url, data={"csrf": token, "choice": str(module.quiz[0].answer)})
     assert f"Session {module.session}:" in reply.text and "<progress" in reply.text
+
+
+def test_the_evaluation_clock_sends_only_the_work_forms(room):
+    # It once sent every form on the page, raising each learner's hand as time ran out.
+    assert '"#work form[hx-post]"' in room[2].get("/static/proctor.js").text
