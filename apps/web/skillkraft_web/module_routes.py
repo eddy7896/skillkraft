@@ -102,4 +102,18 @@ def tool(request: Request, slug: str) -> Response:
     found = request.app.state.tools.get(slug)
     if found is None:
         raise HTTPException(404, "There is no such guide.")
-    return page(request, "tool.html", tool=found)
+    tutorials = [t for t in request.app.state.tutorials.values() if t.tool == slug]
+    return page(request, "tool.html", tool=found, tutorials=tutorials)
+
+
+@router.get("/tutorials")
+def tutorials(request: Request) -> Response:
+    return page(request, "tutorials.html", tutorials=request.app.state.tutorials.values())
+
+
+@router.get("/tutorials/{slug}")
+def tutorial(request: Request, slug: str) -> Response:
+    found = request.app.state.tutorials.get(slug)
+    if found is None:
+        raise HTTPException(404, "There is no such tutorial.")
+    return page(request, "tutorial.html", tutorial=found)
