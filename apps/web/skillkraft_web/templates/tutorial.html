@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ tutorial.title }}{% endblock %}
+{% block main %}
+<p><a href="/tutorials">← All tutorials</a></p>
+<article class="card focus stack guide">
+  <p class="eyebrow">{{ tutorial.minutes }} minutes · <a href="/tools/{{ tutorial.tool }}">Tool guide: {{ tutorial.tool|title }}</a></p>
+  <h1>{{ tutorial.title }}</h1>
+  <p>{{ tutorial.about }}</p>
+  <h2>Before you start</h2>
+  <ul>{% for need in tutorial.needs %}<li>{{ need }}</li>{% endfor %}</ul>
+  <p class="notice">Practice sites belong to other people and can change. Type made-up data only, never your real name, email or password.</p>
+  <h2>Steps</h2>
+  <ol class="stack">
+    {% for step in tutorial.steps %}
+    <li>
+      <h3>{{ step.title }}</h3>
+      <p>{{ step.do }}</p>
+      {% if step.file %}<p class="muted">File: {{ step.file }}</p>{% endif %}
+      {% if step.code %}<pre class="code" tabindex="0">{{ step.code }}</pre>{% endif %}
+      {% if step.see %}<p><strong>You should see:</strong> {{ step.see }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  <h2>Try it yourself</h2>
+  <ul>{% for task in tutorial.tasks %}<li>{{ task }}</li>{% endfor %}</ul>
+</article>
+{% endblock %}

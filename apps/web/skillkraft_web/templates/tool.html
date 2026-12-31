@@ -30,6 +30,10 @@
     <dd>{{ command.does }}</dd>
     {% endfor %}
   </dl>
+  {% if tutorials %}
+  <h2>Tutorials</h2>
+  <ul>{% for t in tutorials %}<li><a href="/tutorials/{{ t.slug }}">{{ t.title }}</a> ({{ t.minutes }} minutes)</li>{% endfor %}</ul>
+  {% endif %}
   {% if tool.practice %}
   <h2>Places to practise</h2>
   <p class="notice">These belong to other people. Use made-up data only, never your real name, email or password. Never load test a public site.</p>

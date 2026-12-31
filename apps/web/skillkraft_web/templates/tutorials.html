@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Tutorials{% endblock %}
+{% block main %}
+<h1>Tutorials</h1>
+<p class="prose">Write real tests on your own laptop, against free practice websites and apps. You do not need SkillKraft Drive for these.</p>
+<ul class="grid">
+  {% for t in tutorials %}
+  <li class="card module">
+    <p class="eyebrow">{{ t.minutes }} minutes</p>
+    <h2>{{ t.title }}</h2>
+    <p>{{ t.about }}</p>
+    <a class="button" href="/tutorials/{{ t.slug }}">Start<span class="sr">: {{ t.title }}</span></a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
