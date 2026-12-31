@@ -30,5 +30,14 @@
     <dd>{{ command.does }}</dd>
     {% endfor %}
   </dl>
+  {% if tool.practice %}
+  <h2>Places to practise</h2>
+  <p class="notice">These belong to other people. Use made-up data only, never your real name, email or password. Never load test a public site.</p>
+  <ul>
+    {% for link in tool.practice %}
+    <li><a href="{{ link.url }}" rel="noopener noreferrer">{{ link.name }}</a>: {{ link.about }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
 </article>
 {% endblock %}

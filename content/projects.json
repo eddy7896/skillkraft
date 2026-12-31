@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Restful-booker",
+    "url": "https://github.com/mwinteringham/restful-booker",
+    "about": "An API for Postman and JMeter. Needs Node.js and Git. Opens on port 3001.",
+    "run": "git clone https://github.com/mwinteringham/restful-booker\ncd restful-booker\nnpm install\nnpm start"
+  },
+  {
+    "name": "Restful-booker platform",
+    "url": "https://github.com/mwinteringham/restful-booker-platform",
+    "about": "A whole booking website with several services, for web and API tests. Needs Java and Node.js; see its page for versions. Opens on port 3003.",
+    "run": "git clone https://github.com/mwinteringham/restful-booker-platform\ncd restful-booker-platform\nbash build_locally.sh   # Windows: build_locally.cmd"
+  },
+  {
+    "name": "OWASP Juice Shop",
+    "url": "https://github.com/juice-shop/juice-shop",
+    "about": "A shop with many security faults on purpose. Needs Docker. Never put it on a public address.",
+    "run": "docker run --rm -p 127.0.0.1:3000:3000 bkimminich/juice-shop"
+  },
+  {
+    "name": "Swagger Petstore",
+    "url": "https://github.com/swagger-api/swagger-petstore",
+    "about": "The example pet shop API on your own computer. Needs Docker.",
+    "run": "docker run --rm -p 127.0.0.1:8080:8080 swaggerapi/petstore3:unstable"
+  },
+  {
+    "name": "Spring PetClinic",
+    "url": "https://github.com/spring-projects/spring-petclinic",
+    "about": "A clinic website with forms and lists, for Selenium. Needs Java and Git.",
+    "run": "git clone https://github.com/spring-projects/spring-petclinic\ncd spring-petclinic\n./mvnw spring-boot:run   # Windows: mvnw.cmd spring-boot:run"
+  },
+  {
+    "name": "RealWorld",
+    "url": "https://github.com/realworld-apps/realworld",
+    "about": "One blogging app built in many languages, with a shared API description. Pick a version and follow its page.",
+    "run": "git clone https://github.com/realworld-apps/realworld"
+  }
+]

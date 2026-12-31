@@ -13,4 +13,15 @@
   </li>
   {% endfor %}
 </ul>
+<h2>Open-source projects to test</h2>
+<p class="prose">Run these on your own computer, then test them as you like. Only a copy on your own computer may be load tested.</p>
+<ul class="grid">
+  {% for p in projects %}
+  <li class="card module">
+    <h3><a href="{{ p.url }}" rel="noopener noreferrer">{{ p.name }}</a></h3>
+    <p>{{ p.about }}</p>
+    <pre class="code">{{ p.run }}</pre>
+  </li>
+  {% endfor %}
+</ul>
 {% endblock %}

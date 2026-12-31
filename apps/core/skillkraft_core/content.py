@@ -117,6 +117,7 @@ class Tool:
     install: tuple[tuple[str, tuple[dict[str, str], ...]], ...]
     how: tuple[str, ...]
     commands: tuple[dict[str, str], ...]
+    practice: tuple[dict[str, str], ...] = ()
 
 
 def load_tools(content_dir: Path) -> dict[str, Tool]:
@@ -124,8 +125,14 @@ def load_tools(content_dir: Path) -> dict[str, Tool]:
     for data in json.loads((content_dir / "tools.json").read_text()):
         data["install"] = tuple((name, tuple(data["install"][key])) for key, name in SYSTEMS)
         data["how"], data["commands"] = tuple(data["how"]), tuple(data["commands"])
+        data["practice"] = tuple(data["practice"])
         found[data["slug"]] = Tool(**data)
     return found
+
+
+def load_projects(content_dir: Path) -> tuple[dict[str, str], ...]:
+    """Open-source projects a learner can run on their own computer and test."""
+    return tuple(json.loads((content_dir / "projects.json").read_text()))
 
 
 def _question(data: dict[str, object]) -> Question:
