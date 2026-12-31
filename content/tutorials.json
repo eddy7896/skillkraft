@@ -201,7 +201,7 @@
   "about": "Tap and type in the WebdriverIO demo app on an Android emulator.",
   "needs": [
    "Android emulator and Appium set up (see the Android and Appium guides). Do that a day before: the downloads are large",
-   "About 10 GB of free disk space"
+   "Several gigabytes of free disk space"
   ],
   "steps": [
    {
