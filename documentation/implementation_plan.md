@@ -32,5 +32,6 @@ Releases target sessions; dates depend on the session calendar (open question).
 | P5-9 | Daily tracking and activity log for the trainer | M | attendance, time, runs and log per day; admin only | P5-8 | review |
 | P5-10 | Tutorials on public practice targets, without Drive | M | complete steps per tool; signed in only; load only on the learner's own computer | P5-7 | review |
 | P5-11 | Live class board, raised hands, tutorial checklist, sortable tables, progress on success | M | own ticks and hand only; admin sees the board; works without reload | P5-9 | review |
+| P5-12 | Tool work, feedback, mock competition and results report in evaluations | L | references score full; sealed until release; admin only report | P5-11 | review |
 | P6-1 | Mobile target and upload checks | L | needs ADR-0005 M1 | P3-1 | todo |
 | P6-2 | Secret challenge sets | M | reference solutions score full | P4-2 | todo |

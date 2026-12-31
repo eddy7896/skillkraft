@@ -6,6 +6,7 @@ from sqlalchemy import Engine
 
 from skillkraft_core import repositories as repo
 from skillkraft_core.content import Exercise, Module, Upload
+from skillkraft_web.evaluation_service import Outcome
 from skillkraft_web.services import PLAYGROUND_PREFIX, ExerciseView, right_answers
 
 
@@ -133,7 +134,7 @@ def build(
     uploads: dict[str, Upload],
     user_id: int,
     see_all: bool,
-    results: list[tuple[str, str, int]],
+    results: list[Outcome],
 ) -> Board:
     with engine.connect() as conn:
         released = repo.released_sessions(conn)
@@ -141,8 +142,8 @@ def build(
         answers = repo.practice_answers(conn, [user_id])
         run = repo.examples_run(conn, user_id)
     latest: dict[str, int] = {}
-    for module_slug, _, score in results:
-        latest.setdefault(module_slug, score)
+    for result in results:
+        latest.setdefault(result.module, result.score)
     cards = []
     for number, module in enumerate(modules.values(), 1):
         chosen = {a["question"]: a["choice"] for a in answers if a["module"] == module.slug}

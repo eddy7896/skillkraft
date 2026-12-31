@@ -10,6 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from skillkraft_core import db
 from skillkraft_core.content import (
+    load_evaluation_uploads,
     load_evaluations,
     load_exercises,
     load_modules,
@@ -44,8 +45,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.tools = load_tools(settings.content_dir)
     app.state.projects = load_projects(settings.content_dir)
     app.state.tutorials = load_tutorials(settings.content_dir)
+    app.state.sealed_uploads = load_evaluation_uploads(settings.content_dir)
+    # What an evaluation can hold, by the name its runs are kept under.
+    app.state.papers = {**app.state.unseen, **{u.job: u for u in app.state.sealed_uploads.values()}}
     # Everything a run can be scored against, by the name it is queued under. Used for clues.
-    app.state.scored = {**app.state.exercises, **{u.job: u for u in app.state.uploads.values()}}
+    every_upload = [*app.state.uploads.values(), *app.state.sealed_uploads.values()]
+    app.state.scored = {**app.state.exercises, **{u.job: u for u in every_upload}}
     app.include_router(routes.router)
     app.include_router(admin_routes.router)
     app.include_router(evaluation_routes.router)

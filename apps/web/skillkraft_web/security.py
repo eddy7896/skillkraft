@@ -33,7 +33,7 @@ class InEvaluation(Exception):
 
 
 # What a learner can still reach while an evaluation is open.
-EVALUATION_PATHS = ("/evaluation", "/logout", "/help", "/submissions/{submission_id}/sealed")
+EVALUATION_PATHS = ("/evaluation", "/logout", "/help", "/downloads", "/submissions/{submission_id}/sealed")
 
 
 async def guard(request: Request) -> None:

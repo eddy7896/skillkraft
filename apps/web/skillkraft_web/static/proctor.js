@@ -7,6 +7,8 @@
   const warning = document.getElementById("warning");
   if (!work) return;
   let started = false;
+  // Tool work happens outside the browser: the trainer watches the shared screen instead (ADR-0020).
+  const tools = work.dataset.tools === "true";
 
   function report(kind) {
     fetch("/evaluation/events", { method: "POST", body: new URLSearchParams({ csrf: work.dataset.csrf, kind: kind }), signal: AbortSignal.timeout(5000) });
@@ -23,35 +25,41 @@
     if (inside) document.querySelectorAll(".CodeMirror").forEach(function (el) { el.CodeMirror.refresh(); });
   }
 
+  function begin() {
+    if (!started) report("joined");
+    started = true;
+    show(true);
+  }
   document.getElementById("enter").addEventListener("click", function () {
-    document.documentElement.requestFullscreen().then(function () {
-      if (!started) report("joined");
-      started = true;
-      show(true);
+    if (tools) begin();
+    else document.documentElement.requestFullscreen().then(begin);
+  });
+
+  function watchScreen() {
+    document.addEventListener("fullscreenchange", function () {
+      if (document.fullscreenElement) return;
+      show(false);
+      broke("fullscreen", "You left full screen.");
     });
-  });
-  document.addEventListener("fullscreenchange", function () {
-    if (document.fullscreenElement) return;
-    show(false);
-    broke("fullscreen", "You left full screen.");
-  });
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") broke("hidden", "You left this tab.");
-  });
-  window.addEventListener("blur", function () {
-    if (document.visibilityState === "visible") broke("blur", "You left this window.");
-  });
-  [["paste", "paste", "Pasting is off."], ["drop", "paste", "Dropping text is off."],
-   ["copy", "copy", "Copying is off."], ["cut", "copy", "Copying is off."]].forEach(function (rule) {
-    document.addEventListener(rule[0], function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      broke(rule[1], rule[2]);
-      // The warning sits on the gate; show it without hiding the work.
-      gate.hidden = false;
-    }, true);
-  });
-  document.addEventListener("contextmenu", function (event) { event.preventDefault(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") broke("hidden", "You left this tab.");
+    });
+    window.addEventListener("blur", function () {
+      if (document.visibilityState === "visible") broke("blur", "You left this window.");
+    });
+    [["paste", "paste", "Pasting is off."], ["drop", "paste", "Dropping text is off."],
+     ["copy", "copy", "Copying is off."], ["cut", "copy", "Copying is off."]].forEach(function (rule) {
+      document.addEventListener(rule[0], function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        broke(rule[1], rule[2]);
+        // The warning sits on the gate; show it without hiding the work.
+        gate.hidden = false;
+      }, true);
+    });
+    document.addEventListener("contextmenu", function (event) { event.preventDefault(); });
+  }
+  if (!tools) watchScreen();
 
   document.querySelectorAll("fieldset.answer").forEach(function (set) {
     set.addEventListener("change", function (event) {

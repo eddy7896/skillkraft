@@ -5,11 +5,12 @@
 <div id="watch" class="card scroll" role="region" aria-label="Learners in this evaluation" tabindex="0"
   {% if evaluation.open %}hx-get="/admin/evaluations/{{ evaluation.id }}" hx-trigger="every 3s" hx-select="#watch" hx-target="this" hx-swap="outerHTML"{% endif %}>
   <table>
-    <thead><tr><th scope="col">Learner</th><th scope="col">Rule breaks</th><th scope="col">Multiple choice</th>
-      {% for slug in evaluation.slugs %}<th scope="col">{{ unseen[slug].title }}</th>{% endfor %}<th scope="col">Total</th></tr></thead>
+    <thead><tr><th scope="col">Rank</th><th scope="col">Learner</th><th scope="col">Rule breaks</th><th scope="col">Multiple choice</th>
+      {% for slug in evaluation.slugs %}<th scope="col">{{ papers[slug].title }}</th>{% endfor %}<th scope="col">Total</th></tr></thead>
     <tbody>
       {% for row in rows %}
       <tr data-learner="{{ row.username }}" data-breaks="{{ row.total }}">
+        <td>{{ loop.index }}</td>
         <th scope="row">{{ row.username }}</th>
         <td>
           {% if not row.joined %}<span class="muted">Not joined</span>
@@ -28,5 +29,6 @@
     </tbody>
   </table>
 </div>
-<p><a href="/admin/evaluations">All evaluations</a></p>
+<p class="muted">The ranking is by total score so far. Only you see it.</p>
+<p class="row"><a href="/admin/evaluations">All evaluations</a> <a href="/admin/evaluations/{{ evaluation.id }}/report">What the class missed</a></p>
 {% endblock %}

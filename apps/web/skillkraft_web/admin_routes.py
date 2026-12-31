@@ -19,7 +19,7 @@ def _titles(request: Request) -> dict[str, str]:
     titles = {slug: e.title for slug, e in {**state.exercises, **state.unseen}.items()}
     for slug, module in state.modules.items():
         titles.update({f"example:{slug}:{i}": f"Example: {x.title}" for i, x in enumerate(module.examples)})
-    titles.update({u.job: u.title for u in state.uploads.values()})
+    titles.update({u.job: u.title for u in [*state.uploads.values(), *state.sealed_uploads.values()]})
     return titles
 
 

@@ -1,0 +1,18 @@
+{% extends "admin_base.html" %}
+{% block title %}Report: {{ evaluation.title }}{% endblock %}
+{% block admin %}
+<h1>{{ evaluation.title }}: what the class missed</h1>
+{% if tasks %}
+<h2>Tasks</h2>
+<div class="card scroll" role="region" aria-label="Tasks" tabindex="0">
+  <table><thead><tr><th scope="col">Task</th><th scope="col">Average score</th><th scope="col">Sat it</th></tr></thead>
+    <tbody>{% for t in tasks %}<tr><th scope="row">{{ t.title }}</th><td>{{ t.right }}%</td><td>{{ t.takers }}</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endif %}
+<h2>Questions, most missed first</h2>
+<div class="card scroll" role="region" aria-label="Questions" tabindex="0">
+  <table><thead><tr><th scope="col">Question</th><th scope="col">Got it right</th></tr></thead>
+    <tbody>{% for q in questions %}<tr><th scope="row">{{ q.title }}</th><td>{{ q.right }} of {{ q.takers }}</td></tr>{% endfor %}</tbody></table>
+</div>
+<p><a href="/admin/evaluations">All evaluations</a></p>
+{% endblock %}

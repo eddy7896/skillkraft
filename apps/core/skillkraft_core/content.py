@@ -259,9 +259,14 @@ class Upload:
         return f"{UPLOAD_PREFIX}{self.tool}:{self.slug}"
 
 
-def load_uploads(content_dir: Path) -> dict[str, Upload]:
+def load_evaluation_uploads(content_dir: Path) -> dict[str, Upload]:
+    """Tool tasks kept for official evaluations; they never appear in practice."""
+    return load_uploads(content_dir, "evaluation-uploads")
+
+
+def load_uploads(content_dir: Path, folder: str = "uploads") -> dict[str, Upload]:
     found = []
-    for path in (content_dir / "uploads").glob("*/task.json"):
+    for path in (content_dir / folder).glob("*/task.json"):
         data = json.loads(path.read_text())
         extension = UPLOAD_FILES[data["tool"]]
         starter = path.parent / f"starter.{extension}"

@@ -12,15 +12,31 @@
   <input id="minutes" name="minutes" type="number" min="5" max="180" value="30" required>
   <label for="module">Module</label>
   <select id="module" name="module">{% for m in modules.values() if m.exam %}<option value="{{ m.slug }}">{{ m.title }}</option>{% endfor %}</select>
-  <p class="muted">10 unseen questions. Browser modules: 8 multiple choice and 2 test-writing tasks. Laptop modules: 10 multiple choice.</p>
+  <p class="muted">10 unseen questions. Browser modules: 8 multiple choice and 2 test-writing tasks. Laptop modules: 10 multiple choice, plus an unseen tool task where one exists.</p>
   <button class="button primary">Create</button>
 </form>
+<details class="card prose">
+  <summary>New mock competition (several modules in one sitting)</summary>
+  <form method="post" action="/admin/evaluations" class="stack">
+    <input type="hidden" name="csrf" value="{{ user.csrf }}">
+    <label for="mock-title">Title</label>
+    <input id="mock-title" name="title" maxlength="80" required>
+    <label for="mock-minutes">Time limit in minutes</label>
+    <input id="mock-minutes" name="minutes" type="number" min="5" max="180" value="120" required>
+    <fieldset><legend>Modules to include</legend>
+      {% for m in modules.values() if m.exam %}<label class="check"><input type="checkbox" name="module" value="{{ m.slug }}"> Session {{ m.session }}: {{ m.title }}</label>{% endfor %}
+    </fieldset>
+    <p class="muted">All their unseen questions and tasks. With a tool task in it, the whole sitting has no screen rules: watch the shared screens.</p>
+    <button class="button primary">Create mock</button>
+  </form>
+</details>
 <ul class="list">
   {% for item in evaluations %}
   <li class="card row">
-    <div class="grow"><h2>{{ item.title }}</h2><span class="muted">{{ modules[item.module].title if item.module in modules else "" }}, {{ item.minutes }} minutes</span></div>
+    <div class="grow"><h2>{{ item.title }}</h2><span class="muted">{% if item.modules | length > 1 %}Mock of {{ item.modules | length }} modules{% else %}{{ modules[item.module].title if item.module in modules else "" }}{% endif %}, {{ item.minutes }} minutes</span></div>
     <span class="badge {{ 'success' if item.open else 'warning' }}">{{ "Open" if item.open else ("Not started" if not item.started_at else ("Released" if item.released else "Finished")) }}</span>
     <a href="/admin/evaluations/{{ item.id }}">Watch<span class="sr"> {{ item.title }}</span></a>
+    {% if item.started_at %}<a href="/admin/evaluations/{{ item.id }}/report">Report<span class="sr"> {{ item.title }}</span></a>{% endif %}
     {% for action, label, show in [("start", "Start", not item.started_at), ("close", "Close now", item.open), ("release", "Release scores", item.started_at and not item.open and not item.released)] %}
     {% if show %}
     <form method="post" action="/admin/evaluations/{{ item.id }}/{{ action }}">
