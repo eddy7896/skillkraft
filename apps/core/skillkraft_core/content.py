@@ -130,6 +130,29 @@ def load_tools(content_dir: Path) -> dict[str, Tool]:
     return found
 
 
+@dataclass(frozen=True)
+class Tutorial:
+    """A guided walk through real tests against a public practice target."""
+
+    slug: str
+    tool: str
+    title: str
+    about: str
+    minutes: int
+    needs: tuple[str, ...]
+    steps: tuple[dict[str, str], ...]
+    tasks: tuple[str, ...]
+
+
+def load_tutorials(content_dir: Path) -> dict[str, Tutorial]:
+    found = {}
+    for data in json.loads((content_dir / "tutorials.json").read_text()):
+        for key in ("needs", "steps", "tasks"):
+            data[key] = tuple(data[key])
+        found[data["slug"]] = Tutorial(**data)
+    return found
+
+
 def load_projects(content_dir: Path) -> tuple[dict[str, str], ...]:
     """Open-source projects a learner can run on their own computer and test."""
     return tuple(json.loads((content_dir / "projects.json").read_text()))

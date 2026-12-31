@@ -21,6 +21,7 @@
       {% set path = request.url.path %}
       <a href="/" {% if path == "/" or path.startswith(("/courses", "/modules", "/exercises")) %}aria-current="page"{% endif %}>Workspace</a>
       <a href="/tools" {% if path.startswith("/tools") %}aria-current="page"{% endif %}>Tools</a>
+      <a href="/tutorials" {% if path.startswith("/tutorials") %}aria-current="page"{% endif %}>Tutorials</a>
       <a href="/evaluation" {% if path.startswith("/evaluation") %}aria-current="page"{% endif %}>Evaluation</a>
       {% if user.role == "admin" %}<a href="/admin/today" {% if path.startswith("/admin") %}aria-current="page"{% endif %}>Admin</a>{% endif %}
     </nav>

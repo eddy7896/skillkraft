@@ -15,6 +15,7 @@ from skillkraft_core.content import (
     load_modules,
     load_projects,
     load_tools,
+    load_tutorials,
     load_uploads,
 )
 from skillkraft_core.settings import Settings, from_environment
@@ -42,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.uploads = load_uploads(settings.content_dir)
     app.state.tools = load_tools(settings.content_dir)
     app.state.projects = load_projects(settings.content_dir)
+    app.state.tutorials = load_tutorials(settings.content_dir)
     # Everything a run can be scored against, by the name it is queued under. Used for clues.
     app.state.scored = {**app.state.exercises, **{u.job: u for u in app.state.uploads.values()}}
     app.include_router(routes.router)

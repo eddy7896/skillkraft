@@ -1,0 +1,290 @@
+[
+ {
+  "slug": "api-first-tests",
+  "tool": "postman",
+  "title": "Your first API tests on ReqRes",
+  "minutes": 40,
+  "about": "Send requests to a free practice API and let Postman check the answers for you.",
+  "needs": [
+   "Postman installed, signed in to a free account so it can keep your requests",
+   "Internet"
+  ],
+  "steps": [
+   {
+    "title": "Make a collection",
+    "do": "Open Postman, choose Collections, then make a new collection called ReqRes. A collection is a folder of requests.",
+    "see": "An empty collection named ReqRes."
+   },
+   {
+    "title": "Send your first request",
+    "do": "Add a request to the collection, leave the method on GET, paste this address and press Send.",
+    "code": "https://reqres.in/api/users?page=2",
+    "see": "Status 200 OK and a list of users. If you see 429, you sent too many in a minute: wait and try again."
+   },
+   {
+    "title": "Make Postman check it",
+    "do": "Open Scripts, then Post-response (older versions call this tab Tests). Paste these lines and press Send again.",
+    "code": "pm.test(\"is OK\", () => pm.response.to.have.status(200));\npm.test(\"page 2\", () => pm.expect(pm.response.json().page).to.eql(2));",
+    "see": "Two green passes under Test Results."
+   },
+   {
+    "title": "Test something that should not exist",
+    "do": "New GET request to the address below. A good tester checks the unhappy path too. Write a test that expects 404.",
+    "code": "https://reqres.in/api/users/23",
+    "see": "Status 404 Not Found, and your test passes."
+   },
+   {
+    "title": "Send data",
+    "do": "New POST request to https://reqres.in/api/users. Choose Body, raw, JSON and paste this.",
+    "code": "{\"name\": \"ana\", \"job\": \"tester\"}",
+    "see": "Status 201 Created with your name, job, an id and the time. ReqRes only pretends: it does not keep the user."
+   },
+   {
+    "title": "Check a refusal",
+    "do": "New POST request to https://reqres.in/api/login with this body, which has no password. Write tests for status 400 and for the error message.",
+    "code": "{\"email\": \"eve.holt@reqres.in\"}",
+    "see": "Status 400 and the message Missing password."
+   }
+  ],
+  "tasks": [
+   "Test that page 2 lists at least one user.",
+   "Send an update (PUT) to /users/2 and check the answer carries your new job.",
+   "Change one expected value so a test fails, and read what Postman tells you."
+  ]
+ },
+ {
+  "slug": "api-chaining",
+  "tool": "postman",
+  "title": "Sign in, create, delete: a whole journey",
+  "minutes": 45,
+  "about": "Carry a token and an id from one request to the next on Restful-booker, a practice booking API.",
+  "needs": [
+   "The first ReqRes tutorial done",
+   "Internet. Other people use this site too, so data can change under you"
+  ],
+  "steps": [
+   {
+    "title": "Sign in and keep the token",
+    "do": "New collection Booking. POST to https://restful-booker.herokuapp.com/auth with this raw JSON body. These are the site's published demo details.",
+    "code": "{\"username\": \"admin\", \"password\": \"password123\"}",
+    "see": "A token in the answer."
+   },
+   {
+    "title": "Save the token",
+    "do": "In the Post-response script of that request, paste this and send again.",
+    "code": "pm.collectionVariables.set(\"token\", pm.response.json().token);\npm.test(\"got a token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\"));",
+    "see": "A pass, and the token saved in the collection's variables."
+   },
+   {
+    "title": "Create a booking",
+    "do": "POST to https://restful-booker.herokuapp.com/booking with a header Accept: application/json and this body.",
+    "code": "{\n  \"firstname\": \"Ana\",\n  \"lastname\": \"Test\",\n  \"totalprice\": 100,\n  \"depositpaid\": true,\n  \"bookingdates\": {\"checkin\": \"2027-02-01\", \"checkout\": \"2027-02-03\"}\n}",
+    "see": "Status 200 and a bookingid."
+   },
+   {
+    "title": "Keep its id",
+    "do": "Add this to that request's Post-response script and send again.",
+    "code": "pm.collectionVariables.set(\"id\", pm.response.json().bookingid);",
+    "see": "The id is saved."
+   },
+   {
+    "title": "Read it back",
+    "do": "GET https://restful-booker.herokuapp.com/booking/{{id}} with the Accept header. {{id}} is replaced by the saved value.",
+    "code": "pm.test(\"same name\", () => pm.expect(pm.response.json().firstname).to.eql(\"Ana\"));",
+    "see": "The same names and price you sent."
+   },
+   {
+    "title": "Delete it",
+    "do": "DELETE https://restful-booker.herokuapp.com/booking/{{id}} with a header Cookie: token={{token}}. Then send Read it back again.",
+    "see": "Delete answers 201 Created, which is odd for a delete: a tester writes that down. Reading it then gives 404."
+   }
+  ],
+  "tasks": [
+   "Try to delete without the token and test what comes back.",
+   "Send a booking with no firstname. Is the answer what a user would expect?",
+   "Press Run collection and check every test passes in order."
+  ]
+ },
+ {
+  "slug": "newman-run",
+  "tool": "newman",
+  "title": "Run your API tests from the terminal",
+  "minutes": 30,
+  "about": "Newman runs a Postman collection without Postman's window, the way a build server does.",
+  "needs": [
+   "Node.js and Newman installed (see the Newman guide)",
+   "Internet"
+  ],
+  "steps": [
+   {
+    "title": "Save the collection",
+    "do": "Make a folder, then save this text in it as a file named reqres.json. It holds the four ReqRes tests.",
+    "file": "reqres.json",
+    "code": "{\n  \"info\": {\n    \"name\": \"ReqRes first tests\",\n    \"schema\": \"https://schema.getpostman.com/json/collection/v2.1.0/collection.json\"\n  },\n  \"item\": [\n    {\n      \"name\": \"List users\",\n      \"request\": {\n        \"method\": \"GET\",\n        \"header\": [],\n        \"url\": \"https://reqres.in/api/users?page=2\"\n      },\n      \"event\": [\n        {\n          \"listen\": \"test\",\n          \"script\": {\n            \"type\": \"text/javascript\",\n            \"exec\": [\n              \"pm.test(\\\"is OK\\\", () => pm.response.to.have.status(200));\",\n              \"pm.test(\\\"page 2\\\", () => pm.expect(pm.response.json().page).to.eql(2));\"\n            ]\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"Missing user\",\n      \"request\": {\n        \"method\": \"GET\",\n        \"header\": [],\n        \"url\": \"https://reqres.in/api/users/23\"\n      },\n      \"event\": [\n        {\n          \"listen\": \"test\",\n          \"script\": {\n            \"type\": \"text/javascript\",\n            \"exec\": [\n              \"pm.test(\\\"not found\\\", () => pm.response.to.have.status(404));\"\n            ]\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"Create user\",\n      \"request\": {\n        \"method\": \"POST\",\n        \"header\": [\n          {\n            \"key\": \"Content-Type\",\n            \"value\": \"application/json\"\n          }\n        ],\n        \"url\": \"https://reqres.in/api/users\",\n        \"body\": {\n          \"mode\": \"raw\",\n          \"raw\": \"{\\\"name\\\": \\\"ana\\\", \\\"job\\\": \\\"tester\\\"}\",\n          \"options\": {\n            \"raw\": {\n              \"language\": \"json\"\n            }\n          }\n        }\n      },\n      \"event\": [\n        {\n          \"listen\": \"test\",\n          \"script\": {\n            \"type\": \"text/javascript\",\n            \"exec\": [\n              \"pm.test(\\\"created\\\", () => pm.response.to.have.status(201));\",\n              \"pm.test(\\\"has the name\\\", () => pm.expect(pm.response.json().name).to.eql(\\\"ana\\\"));\"\n            ]\n          }\n        }\n      ]\n    },\n    {\n      \"name\": \"Login without password\",\n      \"request\": {\n        \"method\": \"POST\",\n        \"header\": [\n          {\n            \"key\": \"Content-Type\",\n            \"value\": \"application/json\"\n          }\n        ],\n        \"url\": \"https://reqres.in/api/login\",\n        \"body\": {\n          \"mode\": \"raw\",\n          \"raw\": \"{\\\"email\\\": \\\"eve.holt@reqres.in\\\"}\",\n          \"options\": {\n            \"raw\": {\n              \"language\": \"json\"\n            }\n          }\n        }\n      },\n      \"event\": [\n        {\n          \"listen\": \"test\",\n          \"script\": {\n            \"type\": \"text/javascript\",\n            \"exec\": [\n              \"pm.test(\\\"refused\\\", () => pm.response.to.have.status(400));\",\n              \"pm.test(\\\"says why\\\", () => pm.expect(pm.response.json().error).to.eql(\\\"Missing password\\\"));\"\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}",
+    "see": "A file named reqres.json."
+   },
+   {
+    "title": "Run it",
+    "do": "In a terminal in that folder, run this.",
+    "code": "newman run reqres.json",
+    "see": "4 requests and 7 assertions, 0 failed."
+   },
+   {
+    "title": "Break a test on purpose",
+    "do": "Open reqres.json, change to.eql(2) to to.eql(3), save and run it again.",
+    "see": "1 failed, with the value expected and the value received. Change it back."
+   },
+   {
+    "title": "Repeat it",
+    "do": "Run the whole collection three times in a row.",
+    "code": "newman run reqres.json -n 3",
+    "see": "Three times the requests. ReqRes allows 20 a minute, so more rounds will answer 429."
+   }
+  ],
+  "tasks": [
+   "Add one request of your own to the file or export it from Postman, and run it.",
+   "Find out what the --bail option changes."
+  ]
+ },
+ {
+  "slug": "web-selenium",
+  "tool": "selenium",
+  "title": "Test a web shop with Selenium",
+  "minutes": 50,
+  "about": "Drive Chrome from Python on Swag Labs, a shop made for practising tests.",
+  "needs": [
+   "Python and Google Chrome installed",
+   "Internet"
+  ],
+  "steps": [
+   {
+    "title": "Look first",
+    "do": "Open https://www.saucedemo.com in Chrome. The login page shows the demo names and password. Right-click the name box and choose Inspect.",
+    "see": "The box has id=\"user-name\". Tests find things by such names."
+   },
+   {
+    "title": "Set up the project",
+    "do": "Make a folder, open a terminal in it and make a private Python environment for this project. If a command is later 'not found', you have probably opened a new terminal: run the activate line again.",
+    "code": "mkdir shop-tests\ncd shop-tests\npython3 -m venv .venv\nsource .venv/bin/activate\n# Windows PowerShell: py -m venv .venv   then   .venv\\Scripts\\Activate.ps1\npip install selenium pytest",
+    "see": "Both packages installed."
+   },
+   {
+    "title": "Write the tests",
+    "do": "Save this as test_shop.py in that folder. sign_in is written once and used by all three tests.",
+    "file": "test_shop.py",
+    "code": "import pytest\nfrom selenium import webdriver\nfrom selenium.webdriver.common.by import By\nfrom selenium.webdriver.support.ui import WebDriverWait\n\nSHOP = \"https://www.saucedemo.com\"\n\n\n@pytest.fixture\ndef driver():\n    browser = webdriver.Chrome()\n    browser.implicitly_wait(5)\n    yield browser\n    browser.quit()\n\n\ndef sign_in(driver, name, password):\n    driver.get(SHOP)\n    driver.find_element(By.ID, \"user-name\").send_keys(name)\n    driver.find_element(By.ID, \"password\").send_keys(password)\n    driver.find_element(By.ID, \"login-button\").click()\n\n\ndef test_sign_in(driver):\n    sign_in(driver, \"standard_user\", \"secret_sauce\")\n    WebDriverWait(driver, 10).until(lambda d: d.find_element(By.CLASS_NAME, \"title\").text == \"Products\")\n\n\ndef test_locked_out_user_is_refused(driver):\n    sign_in(driver, \"locked_out_user\", \"secret_sauce\")\n    error = WebDriverWait(driver, 10).until(lambda d: d.find_element(By.CSS_SELECTOR, \"[data-test=error]\"))\n    assert \"locked out\" in error.text\n\n\ndef test_add_to_basket(driver):\n    sign_in(driver, \"standard_user\", \"secret_sauce\")\n    driver.find_element(By.ID, \"add-to-cart-sauce-labs-backpack\").click()\n    assert driver.find_element(By.CLASS_NAME, \"shopping_cart_badge\").text == \"1\"\n"
+   },
+   {
+    "title": "Run them",
+    "do": "Run this and watch Chrome open, work and close.",
+    "code": "pytest -v test_shop.py",
+    "see": "3 passed."
+   },
+   {
+    "title": "Make one fail",
+    "do": "Change Products to Product in the first test and run again.",
+    "see": "A failure after about ten seconds: the test waited for text that never came. Change it back."
+   }
+  ],
+  "tasks": [
+   "Test that a wrong password shows an error.",
+   "Add two things to the basket and check the number.",
+   "Remove one and check the number again.",
+   "Complete a checkout with made-up details."
+  ]
+ },
+ {
+  "slug": "android-appium",
+  "tool": "appium",
+  "title": "Test an Android app with Appium",
+  "minutes": 50,
+  "about": "Tap and type in the WebdriverIO demo app on an Android emulator.",
+  "needs": [
+   "Android emulator and Appium set up (see the Android and Appium guides). Do that a day before: the downloads are large",
+   "About 10 GB of free disk space"
+  ],
+  "steps": [
+   {
+    "title": "Get the app",
+    "do": "Download the file android.wdio.native.app.v2.2.0.apk from https://github.com/webdriverio/native-demo-app/releases into a new folder.",
+    "see": "The APK file in your folder."
+   },
+   {
+    "title": "Start the emulator and Appium",
+    "do": "Start your virtual phone in Android Studio. Then start Appium in a terminal and leave it running.",
+    "code": "appium",
+    "see": "Appium says it is listening on port 4723."
+   },
+   {
+    "title": "Set up the project",
+    "do": "In a second terminal, in the folder with the APK, make a private Python environment.",
+    "code": "python3 -m venv .venv\nsource .venv/bin/activate\n# Windows PowerShell: py -m venv .venv   then   .venv\\Scripts\\Activate.ps1\npip install Appium-Python-Client pytest",
+    "see": "Both packages installed."
+   },
+   {
+    "title": "Write the tests",
+    "do": "Save this as test_app.py next to the APK. ACCESSIBILITY_ID is the name the app gives each control; Appium Inspector shows them.",
+    "file": "test_app.py",
+    "code": "import os\n\nimport pytest\nfrom appium import webdriver\nfrom appium.options.android import UiAutomator2Options\nfrom appium.webdriver.common.appiumby import AppiumBy\nfrom selenium.webdriver.support.ui import WebDriverWait\n\nAPP = os.path.abspath(\"android.wdio.native.app.v2.2.0.apk\")\n\n\n@pytest.fixture\ndef phone():\n    options = UiAutomator2Options()\n    options.app = APP\n    driver = webdriver.Remote(\"http://127.0.0.1:4723\", options=options)\n    yield driver\n    driver.quit()\n\n\ndef find(phone, name):\n    return WebDriverWait(phone, 30).until(lambda p: p.find_element(AppiumBy.ACCESSIBILITY_ID, name))\n\n\ndef see(phone, text):\n    selector = f'new UiSelector().text(\"{text}\")'\n    return WebDriverWait(phone, 15).until(lambda p: p.find_element(AppiumBy.ANDROID_UIAUTOMATOR, selector))\n\n\ndef sign_in(phone, email, password):\n    find(phone, \"Login\").click()\n    find(phone, \"input-email\").send_keys(email)\n    find(phone, \"input-password\").send_keys(password)\n    find(phone, \"button-LOGIN\").click()\n\n\ndef test_sign_in(phone):\n    sign_in(phone, \"ana@example.com\", \"longenough1\")\n    assert see(phone, \"You are logged in!\")\n\n\ndef test_short_password_is_refused(phone):\n    sign_in(phone, \"ana@example.com\", \"short\")\n    assert see(phone, \"Please enter at least 8 characters\")\n"
+   },
+   {
+    "title": "Run them",
+    "do": "Run this and watch the phone.",
+    "code": "pytest -v test_app.py",
+    "see": "The app installs, opens and signs in. 2 passed."
+   }
+  ],
+  "tasks": [
+   "Test that an email without @ is refused.",
+   "Open the Sign up tab and test that two different passwords are refused.",
+   "Open the Forms tab and test the switch."
+  ]
+ },
+ {
+  "slug": "load-jmeter",
+  "tool": "jmeter",
+  "title": "Your first load test, on your own computer",
+  "minutes": 45,
+  "about": "Run Restful-booker on your laptop and send it 50 requests with JMeter.",
+  "needs": [
+   "JMeter, Git and Node.js installed",
+   "Only ever load test a copy on your own computer, never a public site"
+  ],
+  "steps": [
+   {
+    "title": "Start your own copy",
+    "do": "Run these, then leave this terminal open.",
+    "code": "git clone https://github.com/mwinteringham/restful-booker\ncd restful-booker\nnpm install\nnpm start",
+    "see": "http://localhost:3001/ping answers Created."
+   },
+   {
+    "title": "Save the test plan",
+    "do": "In another folder, save this as booker.jmx. It means: 10 visitors arrive over 10 seconds, each lists the bookings 5 times, and each answer must be 200.",
+    "file": "booker.jmx",
+    "code": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<jmeterTestPlan version=\"1.2\" properties=\"5.0\">\n  <hashTree>\n    <TestPlan guiclass=\"TestPlanGui\" testclass=\"TestPlan\" testname=\"Booking load test\">\n      <elementProp name=\"TestPlan.user_defined_variables\" elementType=\"Arguments\" guiclass=\"ArgumentsPanel\" testclass=\"Arguments\">\n        <collectionProp name=\"Arguments.arguments\"/>\n      </elementProp>\n    </TestPlan>\n    <hashTree>\n      <ThreadGroup guiclass=\"ThreadGroupGui\" testclass=\"ThreadGroup\" testname=\"Ten visitors\">\n        <stringProp name=\"ThreadGroup.num_threads\">10</stringProp>\n        <stringProp name=\"ThreadGroup.ramp_time\">10</stringProp>\n        <elementProp name=\"ThreadGroup.main_controller\" elementType=\"LoopController\" guiclass=\"LoopControlPanel\" testclass=\"LoopController\">\n          <boolProp name=\"LoopController.continue_forever\">false</boolProp>\n          <stringProp name=\"LoopController.loops\">5</stringProp>\n        </elementProp>\n      </ThreadGroup>\n      <hashTree>\n        <HTTPSamplerProxy guiclass=\"HttpTestSampleGui\" testclass=\"HTTPSamplerProxy\" testname=\"List bookings\">\n          <stringProp name=\"HTTPSampler.domain\">localhost</stringProp>\n          <stringProp name=\"HTTPSampler.port\">3001</stringProp>\n          <stringProp name=\"HTTPSampler.protocol\">http</stringProp>\n          <stringProp name=\"HTTPSampler.path\">/booking</stringProp>\n          <stringProp name=\"HTTPSampler.method\">GET</stringProp>\n          <elementProp name=\"HTTPsampler.Arguments\" elementType=\"Arguments\" guiclass=\"HTTPArgumentsPanel\" testclass=\"Arguments\">\n            <collectionProp name=\"Arguments.arguments\"/>\n          </elementProp>\n        </HTTPSamplerProxy>\n        <hashTree>\n          <ResponseAssertion guiclass=\"AssertionGui\" testclass=\"ResponseAssertion\" testname=\"Status is 200\">\n            <collectionProp name=\"Asserion.test_strings\">\n              <stringProp name=\"code\">200</stringProp>\n            </collectionProp>\n            <stringProp name=\"Assertion.test_field\">Assertion.response_code</stringProp>\n            <intProp name=\"Assertion.test_type\">8</intProp>\n          </ResponseAssertion>\n          <hashTree/>\n        </hashTree>\n      </hashTree>\n    </hashTree>\n  </hashTree>\n</jmeterTestPlan>\n",
+    "see": "A file named booker.jmx."
+   },
+   {
+    "title": "Look at it",
+    "do": "Start JMeter, choose File, Open and pick booker.jmx. Click each part in the tree on the left.",
+    "see": "Booking load test, Ten visitors, List bookings and Status is 200."
+   },
+   {
+    "title": "Run it from the terminal",
+    "do": "Close JMeter, then run this in the folder with the plan. The report folder must not exist yet.",
+    "code": "jmeter -n -t booker.jmx -l results.jtl -e -o report",
+    "see": "summary = 50 requests with Err: 0 (0.00%)."
+   },
+   {
+    "title": "Read the report",
+    "do": "Open report/index.html in your browser.",
+    "see": "Response times, how many requests a second and the error share."
+   }
+  ],
+  "tasks": [
+   "Raise the visitors to 50. Delete results.jtl and report first. What happens to the response times?",
+   "Stop your copy of the app and run again. What does the report say?",
+   "Always set a number of loops: a plan that loops for ever fills your disk."
+  ]
+ }
+]
