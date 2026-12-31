@@ -2,6 +2,19 @@
 {% block title %}{{ person.username }}{% endblock %}
 {% block admin %}
 <h1>{{ person.username }}</h1>
+<h2>Last 14 days</h2>
+<div class="card scroll" role="region" aria-label="Last 14 days" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Day</th><th scope="col">Time on lessons</th><th scope="col">Runs</th></tr></thead>
+    <tbody>
+      {% for day, time, runs in days %}
+      <tr><th scope="row"><a href="/admin/log?day={{ day.isoformat() }}&amp;learner={{ person.username | urlencode }}">{{ day.strftime("%a %d %b") }}</a></th><td>{{ time }}</td><td>{{ runs }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<h2>Recent activity</h2>
+{% include "_events.html" %}
 <h2>Time spent</h2>
 {% if not times %}<p class="card">No time recorded yet.</p>{% else %}
 <div class="card scroll" role="region" aria-label="Time spent" tabindex="0">

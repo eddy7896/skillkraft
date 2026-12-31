@@ -221,6 +221,7 @@ def sign_in(conn: Connection, username: str, password: str, address: str) -> str
         return None
     token = secrets.token_urlsafe(32)
     repo.insert_session(conn, _hash_token(token), user["id"], secrets.token_urlsafe(32), SESSION_HOURS)
+    repo.add_audit(conn, "login", username, address)
     return token
 
 
