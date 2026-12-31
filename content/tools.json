@@ -56,7 +56,8 @@
         "run": "cd ..",
         "does": "Go up one folder."
       }
-    ]
+    ],
+    "practice": []
   },
   {
     "slug": "python",
@@ -124,6 +125,18 @@
         "run": "uvicorn app:app --port 8000",
         "does": "Start SkillKraft Drive, then open http://127.0.0.1:8000. Ctrl+C stops it."
       }
+    ],
+    "practice": [
+      {
+        "name": "Exercism Python",
+        "url": "https://exercism.org/tracks/python",
+        "about": "Small Python exercises with tests already written. Read the tests too."
+      },
+      {
+        "name": "pytest getting started",
+        "url": "https://docs.pytest.org/en/stable/getting-started.html",
+        "about": "The official first steps."
+      }
     ]
   },
   {
@@ -178,6 +191,23 @@
       {
         "run": "pytest test_web.py",
         "does": "Run one file."
+      }
+    ],
+    "practice": [
+      {
+        "name": "pytest getting started",
+        "url": "https://docs.pytest.org/en/stable/getting-started.html",
+        "about": "The official first steps."
+      },
+      {
+        "name": "Exercism Python",
+        "url": "https://exercism.org/tracks/python",
+        "about": "Small Python exercises with tests already written. Read the tests too."
+      },
+      {
+        "name": "pytest on GitHub",
+        "url": "https://github.com/pytest-dev/pytest",
+        "about": "A large real project: read how its own tests are written."
       }
     ]
   },
@@ -237,6 +267,38 @@
       {
         "run": "{{baseUrl}}/docs",
         "does": "In the address bar: open the list of every endpoint."
+      }
+    ],
+    "practice": [
+      {
+        "name": "ReqRes",
+        "url": "https://reqres.in",
+        "about": "A fake user API for first requests. It limits how often you can call it and may ask for a free key."
+      },
+      {
+        "name": "JSONPlaceholder",
+        "url": "https://jsonplaceholder.typicode.com",
+        "about": "Fake posts and users. Changes are pretended, not saved."
+      },
+      {
+        "name": "Restful-booker",
+        "url": "https://restful-booker.herokuapp.com/apidoc/index.html",
+        "about": "A hotel booking API with sign in, create, change and delete. It has faults on purpose."
+      },
+      {
+        "name": "Swagger Petstore",
+        "url": "https://petstore3.swagger.io",
+        "about": "The classic example API, with its description to read."
+      },
+      {
+        "name": "DummyJSON",
+        "url": "https://dummyjson.com",
+        "about": "Fake products, carts and sign in."
+      },
+      {
+        "name": "Postman Learning Center",
+        "url": "https://learning.postman.com",
+        "about": "The official lessons."
       }
     ]
   },
@@ -303,6 +365,23 @@
         "run": "newman run starter.json --iteration-data names.csv",
         "does": "Repeat the collection once for each row of a CSV file."
       }
+    ],
+    "practice": [
+      {
+        "name": "ReqRes",
+        "url": "https://reqres.in",
+        "about": "A fake user API for first requests. It limits how often you can call it and may ask for a free key."
+      },
+      {
+        "name": "JSONPlaceholder",
+        "url": "https://jsonplaceholder.typicode.com",
+        "about": "Fake posts and users. Changes are pretended, not saved."
+      },
+      {
+        "name": "Restful-booker",
+        "url": "https://restful-booker.herokuapp.com/apidoc/index.html",
+        "about": "A hotel booking API with sign in, create, change and delete. It has faults on purpose."
+      }
     ]
   },
   {
@@ -367,6 +446,38 @@
       {
         "run": "driver.save_screenshot(\"page.png\")",
         "does": "In code: take a picture of the page."
+      }
+    ],
+    "practice": [
+      {
+        "name": "Swag Labs",
+        "url": "https://www.saucedemo.com",
+        "about": "A small shop for sign in, sorting, basket and checkout. The page shows the made-up logins."
+      },
+      {
+        "name": "The Internet",
+        "url": "https://the-internet.herokuapp.com",
+        "about": "One page for each tricky thing: waiting, pop-ups, frames, uploads."
+      },
+      {
+        "name": "Selenium's web form",
+        "url": "https://www.selenium.dev/selenium/web/web-form.html",
+        "about": "Every kind of input box on one page, made by the Selenium project."
+      },
+      {
+        "name": "Practice Test Login",
+        "url": "https://practicetestautomation.com/practice-test-login/",
+        "about": "A first sign-in test with a pass case and fail cases."
+      },
+      {
+        "name": "DemoQA",
+        "url": "https://demoqa.com",
+        "about": "Forms, tables, buttons and drag and drop."
+      },
+      {
+        "name": "ParaBank",
+        "url": "https://parabank.parasoft.com/parabank/index.htm",
+        "about": "A pretend bank, for longer journeys."
       }
     ]
   },
@@ -439,6 +550,18 @@
         "run": "allure --version",
         "does": "Check that it is installed."
       }
+    ],
+    "practice": [
+      {
+        "name": "Allure demo report",
+        "url": "https://demo.allurereport.org",
+        "about": "A finished report to click through."
+      },
+      {
+        "name": "Allure documentation",
+        "url": "https://allurereport.org/docs/",
+        "about": "How to add steps and attachments."
+      }
     ]
   },
   {
@@ -503,6 +626,23 @@
       {
         "run": "jmeter -n -t load/starter.jmx -l result2.jtl -e -o report",
         "does": "Run it and build an HTML report in an empty folder called report."
+      }
+    ],
+    "practice": [
+      {
+        "name": "JMeter: a web test plan",
+        "url": "https://jmeter.apache.org/usermanual/build-web-test-plan.html",
+        "about": "The official first plan."
+      },
+      {
+        "name": "Restful-booker on your laptop",
+        "url": "https://github.com/mwinteringham/restful-booker",
+        "about": "Run your own copy and put load on that."
+      },
+      {
+        "name": "Swagger Petstore on your laptop",
+        "url": "https://github.com/swagger-api/swagger-petstore",
+        "about": "Another copy you can run and load."
       }
     ]
   },
@@ -591,7 +731,8 @@
         "run": "adb uninstall dev.skillkraft.cloud",
         "does": "Remove the app."
       }
-    ]
+    ],
+    "practice": []
   },
   {
     "slug": "appium",
@@ -680,6 +821,23 @@
       {
         "run": "pytest android/test_app.py",
         "does": "Run the starter phone test."
+      }
+    ],
+    "practice": [
+      {
+        "name": "WebdriverIO demo app",
+        "url": "https://github.com/webdriverio/native-demo-app/releases",
+        "about": "An Android app made for practising. Download the .apk file."
+      },
+      {
+        "name": "Sauce Labs My Demo App",
+        "url": "https://github.com/saucelabs/my-demo-app-android/releases",
+        "about": "A shop app for Android, to sign in and buy. Download the .apk file."
+      },
+      {
+        "name": "Appium documentation",
+        "url": "https://appium.io/docs/en/latest/",
+        "about": "The official guide."
       }
     ]
   }

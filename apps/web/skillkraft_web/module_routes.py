@@ -94,7 +94,7 @@ def answer(request: Request, slug: str, number: int, choice: Annotated[int, Form
 
 @router.get("/tools")
 def tools(request: Request) -> Response:
-    return page(request, "tools.html", tools=request.app.state.tools.values())
+    return page(request, "tools.html", tools=request.app.state.tools.values(), projects=request.app.state.projects)
 
 
 @router.get("/tools/{slug}")
