@@ -1,5 +1,6 @@
 {% extends "admin_base.html" %}
 {% block title %}Daily tracking{% endblock %}
+{% block head %}<script src="/static/tables.js" defer></script>{% endblock %}
 {% block admin %}
 <div class="module-head">
   <h1>{{ "Today" if view.is_today else view.day.strftime("%A %d %B") }}</h1>
@@ -8,6 +9,11 @@
     <button class="button">Show</button>
   </form>
 </div>
+<p class="row">
+  <label for="find">Find a learner</label> <input type="search" id="find" data-filter="board" autocomplete="off">
+  {% if view.is_today %}<span class="muted">This page updates every 10 seconds.</span>{% endif %}
+</p>
+<div id="board" {% if view.is_today %}hx-get="/admin/today" hx-trigger="every 10s" hx-select="#board" hx-swap="outerHTML"{% endif %}>
 <dl class="stats four">
   <div class="card"><dt>Came</dt><dd>{{ view.present }} of {{ view.learners | length }}</dd></div>
   <div class="card"><dt>Time on lessons</dt><dd>{{ view.total_time }}</dd></div>
@@ -18,16 +24,24 @@
 <p class="card">No learners yet. <a href="/admin/users">Create accounts</a>.</p>
 {% else %}
 <div class="card scroll" role="region" aria-label="Learners on this day" tabindex="0">
-  <table>
-    <thead><tr><th scope="col">Learner</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col">Runs</th><th scope="col">Full marks</th><th scope="col">First and last (IST)</th></tr></thead>
+  <table id="today" data-sortable data-group="board">
+    <thead><tr><th scope="col">Learner</th><th scope="col">Status</th>{% if view.is_today %}<th scope="col">Now on</th><th scope="col">Needs you</th>{% endif %}<th scope="col">Time</th><th scope="col">Runs</th><th scope="col">Full marks</th><th scope="col">Tutorial steps</th><th scope="col">First and last (IST)</th></tr></thead>
     <tbody>
       {% for x in view.learners %}
       <tr data-learner="{{ x.username }}" data-runs="{{ x.runs }}">
         <th scope="row"><a href="/admin/learners/{{ x.id }}">{{ x.username }}</a></th>
         <td><span class="chip {{ 'done' if x.status == 'Active' else 'warn' if x.status == 'Signed in' else '' }}">{{ x.status }}</span></td>
-        <td>{{ x.time }}</td>
+        {% if view.is_today %}<td>{{ x.now_on or "–" }}</td>
+        <td>{% for flag in x.flags %}<span class="chip warn">{{ flag }}</span> {% endfor %}{% if x.hand is not none %}
+          <span class="muted block">on {{ x.hand }}</span>
+          <form method="post" action="/admin/help/{{ x.id }}/clear" hx-post="/admin/help/{{ x.id }}/clear" hx-target="#board" hx-select="#board" hx-swap="outerHTML">
+            <input type="hidden" name="csrf" value="{{ user.csrf }}">
+            <button class="button">Lower hand<span class="sr"> of {{ x.username }}</span></button>
+          </form>{% endif %}{% if not x.flags %}–{% endif %}</td>{% endif %}
+        <td data-sort="{{ x.seconds }}">{{ x.time }}</td>
         <td>{{ x.runs }}</td>
         <td>{{ x.full_marks }}</td>
+        <td data-sort="{{ x.steps }}">{{ x.steps }} of {{ all_steps }}</td>
         <td>{{ x.first ~ " – " ~ x.last if x.first else "–" }}</td>
       </tr>
       {% endfor %}
@@ -37,19 +51,20 @@
 <h2>Last 14 days</h2>
 <p class="muted">Minutes on lessons each day. Time on laptop tools is not counted.</p>
 <div class="card scroll" role="region" aria-label="Minutes each day" tabindex="0">
-  <table class="heat">
+  <table class="heat" data-sortable data-group="board">
     <thead><tr><th scope="col">Learner</th>{% for day, _ in view.learners[0].days %}<th scope="col">{{ day.strftime("%d %b") }}</th>{% endfor %}</tr></thead>
     <tbody>
       {% for x in view.learners %}
       <tr><th scope="row">{{ x.username }}</th>
         {% for day, seconds in x.days %}
-        <td class="{{ 'high' if seconds >= 1800 else 'low' if seconds else '' }}">{{ (seconds + 59) // 60 if seconds else "–" }}</td>
+        <td class="{{ 'high' if seconds >= 1800 else 'low' if seconds else '' }}" data-sort="{{ seconds }}">{% if seconds %}<a href="/admin/log?day={{ day.isoformat() }}&amp;learner={{ x.username | urlencode }}" aria-label="{{ (seconds + 59) // 60 }} minutes, {{ x.username }} on {{ day.strftime('%d %b') }}">{{ (seconds + 59) // 60 }}</a>{% else %}–{% endif %}</td>
         {% endfor %}
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
-<p class="muted">Filled: 30 minutes or more. Outlined: under 30 minutes.</p>
+<p class="muted">Filled: 30 minutes or more. Outlined: under 30 minutes. Choose a number to see that day.</p>
 {% endif %}
+</div>
 {% endblock %}

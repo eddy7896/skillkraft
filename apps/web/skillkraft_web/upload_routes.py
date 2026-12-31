@@ -6,7 +6,7 @@ from fastapi import APIRouter, File, HTTPException, Request, Response, UploadFil
 
 from skillkraft_core.content import UPLOAD_FILES, Upload
 from skillkraft_web import security, services
-from skillkraft_web.routes import module_or_404, page
+from skillkraft_web.routes import module_or_404, page, result_page
 
 router = APIRouter()
 
@@ -54,5 +54,5 @@ def submit(request: Request, slug: str, upload: Annotated[UploadFile, File()]) -
         return page(request, "message.html", 413, message="That file is too large. Export only what the task needs.")
     except services.AlreadyRunning:
         active = services.active_submission(engine, request.app.state.scored, user["id"])
-        return page(request, "result.html", 409, result=active, note="Your last run has not finished yet.")
-    return page(request, "result.html", result=services.submission(engine, request.app.state.scored, run, user["id"]))
+        return result_page(request, active, 409, "Your last run has not finished yet.")
+    return result_page(request, services.submission(engine, request.app.state.scored, run, user["id"]))

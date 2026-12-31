@@ -33,7 +33,7 @@ class InEvaluation(Exception):
 
 
 # What a learner can still reach while an evaluation is open.
-EVALUATION_PATHS = ("/evaluation", "/logout", "/submissions/{submission_id}/sealed")
+EVALUATION_PATHS = ("/evaluation", "/logout", "/help", "/submissions/{submission_id}/sealed")
 
 
 async def guard(request: Request) -> None:
@@ -53,10 +53,16 @@ async def guard(request: Request) -> None:
         if not isinstance(sent, str) or not secrets.compare_digest(sent.encode(), user["csrf"].encode()):
             raise HTTPException(403, "The page is out of date. Reload it and try again.")
     request.state.user = user
-    if user["role"] == "learner" and not path.startswith(EVALUATION_PATHS):
-        with request.app.state.engine.connect() as conn:
-            if repo.open_evaluation(conn) is not None:
-                raise InEvaluation
+    if user["role"] == "learner":
+        _learner(request, user["id"], path)
+
+
+def _learner(request: Request, user_id: int, path: str) -> None:
+    """Note whether their hand is up, and keep them in a running evaluation."""
+    with request.app.state.engine.connect() as conn:
+        request.state.hand_up = repo.hand_up(conn, user_id)
+        if not path.startswith(EVALUATION_PATHS) and repo.open_evaluation(conn) is not None:
+            raise InEvaluation
 
 
 def current_user(request: Request) -> RowMapping:

@@ -17,7 +17,8 @@ templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 
 def page(request: Request, name: str, status: int = 200, **values: Any) -> Response:
     user = getattr(request.state, "user", None)
-    return templates.TemplateResponse(request, name, {"user": user, **values}, status_code=status)
+    hand_up = getattr(request.state, "hand_up", False)
+    return templates.TemplateResponse(request, name, {"user": user, "hand_up": hand_up, **values}, status_code=status)
 
 
 def module_or_404(request: Request, slug: str) -> Module:
@@ -112,6 +113,37 @@ def course_modules(request: Request, slug: str) -> Response:
     return _course(request, slug, "modules")
 
 
+def session_progress(request: Request, module_slug: str) -> dict[str, int]:
+    """How much of this module's session the learner has done, to show right after a success."""
+    number = request.app.state.modules[module_slug].session
+    cards = [c for c in _board(request).cards if c.session == number]
+    done, total = sum(c.practice_done for c in cards), sum(c.practice_total for c in cards)
+    return {"session": number, "done": done, "total": total}
+
+
+def result_page(request: Request, result: dict[str, Any] | None, status: int = 200, note: str = "") -> Response:
+    progress = None
+    if result and result["status"] == "done" and result["score"] == 100 and not result["playground"]:
+        task = request.app.state.scored.get(result["exercise_slug"])
+        progress = session_progress(request, task.module) if task else None
+    return page(request, "result.html", status, result=result, note=note, progress=progress)
+
+
+@router.post("/help")
+def raise_hand(
+    request: Request,
+    up: Annotated[bool, Form()],
+    place: Annotated[str, Form(max_length=100)] = "",
+) -> Response:
+    """A learner says they are stuck, or takes it back. Always about the signed-in learner."""
+    user = security.current_user(request)
+    services.set_hand(request.app.state.engine, user["id"], user["username"], place if up else None)
+    request.state.hand_up = up
+    if request.headers.get("hx-request"):
+        return page(request, "_hand.html", place=place)
+    return RedirectResponse(place if place.startswith("/") and not place.startswith("//") else "/", status_code=303)
+
+
 @router.get("/exercises/{slug}")
 def exercise_page(request: Request, slug: str) -> Response:
     exercise = exercise_or_404(request, slug)
@@ -143,9 +175,9 @@ def submit(request: Request, slug: str, code: Annotated[str, Form()] = "") -> Re
         return page(request, "message.html", 413, message="Your test file is too long to run.")
     except services.AlreadyRunning:
         active = services.active_submission(engine, request.app.state.scored, user["id"])
-        return page(request, "result.html", 409, result=active, note="Your last run has not finished yet.")
+        return result_page(request, active, 409, "Your last run has not finished yet.")
     found = services.submission(engine, request.app.state.scored, submission_id, user["id"])
-    return page(request, "result.html", result=found)
+    return result_page(request, found)
 
 
 @router.get("/submissions/{submission_id}")
@@ -154,7 +186,7 @@ def result(request: Request, submission_id: int) -> Response:
     found = services.submission(request.app.state.engine, request.app.state.scored, submission_id, user["id"])
     if found is None:
         raise HTTPException(404, "There is no such result.")
-    return page(request, "result.html", result=found)
+    return result_page(request, found)
 
 
 @router.get("/submissions/{submission_id}/sealed")

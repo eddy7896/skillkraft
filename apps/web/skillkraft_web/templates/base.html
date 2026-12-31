@@ -25,11 +25,14 @@
       <a href="/evaluation" {% if path.startswith("/evaluation") %}aria-current="page"{% endif %}>Evaluation</a>
       {% if user.role == "admin" %}<a href="/admin/today" {% if path.startswith("/admin") %}aria-current="page"{% endif %}>Admin</a>{% endif %}
     </nav>
-    <form method="post" action="/logout" class="who">
+    <div class="who">
+    {% if user.role == "learner" %}{% set place = request.url.path %}{% include "_hand.html" %}{% endif %}
+    <form method="post" action="/logout" class="row">
       <input type="hidden" name="csrf" value="{{ user.csrf }}">
       <span>{{ user.username }}</span>
       <button class="button quiet">Sign out</button>
     </form>
+    </div>
     {% endif %}
   </header>
   <main id="main">{% block main %}{% endblock %}</main>
