@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+{% block title %}Results{% endblock %}
+{% block head %}<script src="/static/tables.js" defer></script>{% endblock %}
+{% block admin %}
+<div class="module-head"><h1>Evaluation results</h1>{% if sittings %}<a class="button" href="/admin/results.csv">Download CSV</a>{% endif %}</div>
+{% if not sittings %}<p class="card">No evaluation has finished yet.</p>{% else %}
+<p class="row"><label for="find">Find a learner</label> <input type="search" id="find" data-filter="results" autocomplete="off"></p>
+<div class="card scroll" role="region" aria-label="Scores over time" tabindex="0">
+  <table data-sortable data-group="results">
+    <thead><tr><th scope="col">Learner</th>{% for s in sittings %}<th scope="col">{{ s.title }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for name in learners %}
+      <tr data-learner="{{ name }}"><th scope="row">{{ name }}</th>
+        {% for s in sittings %}<td data-sort="{{ s.scores.get(name, -1) }}">{{ s.scores[name] ~ "%" if name in s.scores else "–" }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted">Oldest on the left. A dash means they did not sit it.</p>
+{% endif %}
+{% endblock %}

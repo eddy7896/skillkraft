@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}
+<p><a href="/evaluation">← My results</a></p>
+<h1>{{ title }}</h1>
+{% if attempts %}
+<h2>Tasks</h2>
+<ul class="list">
+  {% for a in attempts %}
+  <li class="card stack">
+    <p class="row"><strong class="grow">{{ a.title }}</strong>
+      {% if a.score is none %}<span class="chip warn">Not sent</span>{% elif a.score == 100 %}<span class="chip done">✓ 100%</span>{% else %}<span class="chip warn">{{ a.score }}%</span>{% endif %}</p>
+    {% if a.clues %}<ul>{% for clue, explanation in a.clues %}<li><strong>{{ clue }}</strong> {{ explanation }}</li>{% endfor %}</ul>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+<h2>Questions</h2>
+<ol class="list">
+  {% for q in answered %}
+  <li class="card stack">
+    <p><strong>{{ q.question }}</strong></p>
+    <p class="feedback {{ 'right' if q.right else 'wrong' }}">{{ "✓ Correct." if q.right else ("Not quite." if q.picked else "Not answered.") }}{% if q.picked %} You chose: {{ q.picked }}{% endif %}</p>
+    <p class="muted">{{ q.explanation }}</p>
+  </li>
+  {% endfor %}
+</ol>
+{% endblock %}

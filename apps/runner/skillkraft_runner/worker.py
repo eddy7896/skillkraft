@@ -15,6 +15,7 @@ from skillkraft_core.content import (
     UPLOAD_PREFIX,
     Exercise,
     Upload,
+    load_evaluation_uploads,
     load_evaluations,
     load_exercises,
     load_uploads,
@@ -91,7 +92,7 @@ def load_jobs(settings: Settings) -> Jobs:
     """What this runner can score, by the name a run is queued under."""
     if settings.runner_kind == "python":
         return {**load_exercises(settings.content_dir), **load_evaluations(settings.content_dir)}
-    uploads = load_uploads(settings.content_dir).values()
+    uploads = [*load_uploads(settings.content_dir).values(), *load_evaluation_uploads(settings.content_dir).values()]
     return {u.job: u for u in uploads if u.tool == settings.runner_kind}
 
 

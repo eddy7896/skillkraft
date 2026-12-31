@@ -286,7 +286,7 @@ def time_of(conn: Connection, user_id: int) -> Sequence[RowMapping]:
 
 
 _EVALUATION = (
-    "SELECT id, title, minutes, module, slugs, released, started_at, closed_at, "
+    "SELECT id, title, minutes, module, modules, slugs, released, started_at, closed_at, "
     "(started_at IS NOT NULL AND closed_at IS NULL AND now() < started_at + make_interval(mins => minutes)) AS open, "
     "greatest(0, floor(extract(epoch FROM started_at + make_interval(mins => minutes) - now())))::int AS seconds_left "
     "FROM evaluations "
@@ -309,9 +309,9 @@ def open_evaluation(conn: Connection) -> RowMapping | None:
     return _one(conn, sql)
 
 
-def insert_evaluation(conn: Connection, title: str, minutes: int, module: str, slugs: list[str]) -> None:
-    sql = "INSERT INTO evaluations (title, minutes, module, slugs) VALUES (:t, :m, :mod, :s)"
-    conn.execute(text(sql), {"t": title, "m": minutes, "mod": module, "s": slugs})
+def insert_evaluation(conn: Connection, title: str, minutes: int, modules: list[str], slugs: list[str]) -> None:
+    sql = "INSERT INTO evaluations (title, minutes, module, modules, slugs) VALUES (:t, :m, :first, :all, :s)"
+    conn.execute(text(sql), {"t": title, "m": minutes, "first": modules[0], "all": modules, "s": slugs})
 
 
 def start_evaluation(conn: Connection, evaluation_id: int) -> None:
@@ -370,7 +370,7 @@ def practice_answers(conn: Connection, user_ids: Sequence[int]) -> Sequence[RowM
 
 
 def evaluation_answers(conn: Connection, evaluation_id: int) -> Sequence[RowMapping]:
-    sql = "SELECT user_id, question, choice FROM quiz_answers WHERE evaluation_id = :e"
+    sql = "SELECT user_id, module, question, choice FROM quiz_answers WHERE evaluation_id = :e"
     return _all(conn, sql, e=evaluation_id)
 
 
