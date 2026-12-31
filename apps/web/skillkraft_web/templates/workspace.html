@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Workspace{% endblock %}
+{% block main %}
+<p class="eyebrow">Hello, {{ user.username }}</p>
+<h1>Your workspace</h1>
+<p class="muted">Pick a course to carry on with your journey.</p>
+<ul class="courses">
+  <li class="card course">
+    <p class="eyebrow">30 sessions</p>
+    <h2><a href="/courses/{{ course }}">Software Testing</a></h2>
+    <p>From your first test to web, performance and mobile testing.</p>
+    <ol class="trail" aria-label="Stages">
+      {% for stage in stages %}
+      {% set here = stage.stops | selectattr("state", "equalto", "current") | list %}
+      <li class="{{ 'here' if here else 'past' if stage.done == stage.stops | length else '' }}">{{ stage.name }}{% if here %}<span class="sr"> (you are here)</span>{% endif %}</li>
+      {% endfor %}
+    </ol>
+    <p class="muted">{{ board.heading }}{% if board.action %}: {{ board.action }}{% endif %}</p>
+    <div class="row">
+      {% if board.href %}<a class="button primary large" href="{{ board.href }}">{{ "Start" if board.heading == "Start here" else "Continue" }} →</a>{% endif %}
+      <a class="button large" href="/courses/{{ course }}">Open course</a>
+    </div>
+  </li>
+</ul>
+{% endblock %}

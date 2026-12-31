@@ -57,7 +57,7 @@ def test_a_laptop_module_shows_its_labs_without_an_editor(owner, client):
     assert "Step 1 of 4" in learn
     lab = client.get(f"/modules/{module.slug}/practise?step=1").text
     assert module.labs[0].title in lab and "Open the task" not in lab
-    assert module.title in client.get("/").text
+    assert module.title in client.get("/courses/software-testing/modules").text
 
 
 @pytest.mark.parametrize("slug", sorted(MODULES))
@@ -94,7 +94,7 @@ def test_practice_questions_explain_only_after_an_answer(owner, client):
     assert "Not quite" in sent.text and question.explanation in sent.text
     right = client.post("/modules/first-test/questions/0", data={"csrf": csrf, "choice": str(question.answer)})
     assert "Correct" in right.text
-    assert "1 of 10" in client.get("/").text
+    assert "1 of 10" in client.get("/courses/software-testing/modules").text
     assert client.post("/modules/first-test/questions/7", data={"csrf": csrf, "choice": "0"}).status_code == 404
     assert client.get("/modules/boundaries/practise").status_code == 404
 
@@ -124,11 +124,11 @@ def test_practise_shows_the_writing_tasks_first_then_the_questions(owner, client
 
 def test_the_dashboard_says_what_to_do_next_and_locks_unreleased_modules(owner, client):
     csrf = sign_in(client, "l01", add_user(owner, "l01"))
-    home = client.get("/").text
+    home = client.get("/courses/software-testing/modules").text
     assert "Start here" in home and "/modules/first-test/learn" in home
     assert "Boundary values" in home and "/modules/boundaries" not in home
     example = MODULES["first-test"].examples[0]
     data = {"csrf": csrf, "source": example.source, "test": example.test}
     client.post("/modules/first-test/examples/0/run", data=data)
-    after = client.get("/").text
+    after = client.get("/courses/software-testing/modules").text
     assert "Continue where you left off" in after and "/modules/first-test/learn?step=6" in after

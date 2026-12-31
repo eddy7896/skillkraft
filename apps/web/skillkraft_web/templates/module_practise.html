@@ -2,6 +2,7 @@
 {% block title %}Practise: {{ module.title }}{% endblock %}
 {% block head %}<script src="/static/track.js" defer></script>{% endblock %}
 {% block main %}
+<p class="crumb"><a href="/courses/software-testing">← Software Testing</a></p>
 <div class="module-head"><h1>{{ module.title }}</h1>{% set step = "practice" %}{% set module_slug = module.slug %}{% include "_steps.html" %}</div>
 {% set label = "Task" if lab else "Question" %}{% include "_stepper.html" %}
 <div data-track="/activity" data-slug="{{ module.slug }}" data-stage="practice" data-csrf="{{ user.csrf }}">

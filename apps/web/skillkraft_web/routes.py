@@ -77,14 +77,39 @@ def logout(request: Request) -> Response:
     return response
 
 
-@router.get("/")
-def home(request: Request) -> Response:
+COURSE = "software-testing"
+
+
+def _board(request: Request) -> dashboard.Board:
     state = request.app.state
     user = security.current_user(request)
     see_all = user["role"] == "admin"
     results = evaluation_service.released_results(state.engine, state.modules, user["id"])
-    board = dashboard.build(state.engine, state.modules, state.exercises, state.uploads, user["id"], see_all, results)
-    return page(request, "progress.html", board=board)
+    return dashboard.build(state.engine, state.modules, state.exercises, state.uploads, user["id"], see_all, results)
+
+
+@router.get("/")
+def home(request: Request) -> Response:
+    """The workspace: the courses a learner has. There is one."""
+    board = _board(request)
+    return page(request, "workspace.html", board=board, stages=dashboard.journey(board), course=COURSE)
+
+
+def _course(request: Request, slug: str, tab: str) -> Response:
+    if slug != COURSE:
+        raise HTTPException(404, "There is no such course.")
+    board = _board(request)
+    return page(request, "course.html", board=board, stages=dashboard.journey(board), course=COURSE, tab=tab)
+
+
+@router.get("/courses/{slug}")
+def course_sessions(request: Request, slug: str) -> Response:
+    return _course(request, slug, "sessions")
+
+
+@router.get("/courses/{slug}/modules")
+def course_modules(request: Request, slug: str) -> Response:
+    return _course(request, slug, "modules")
 
 
 @router.get("/exercises/{slug}")

@@ -1,20 +1,8 @@
-{% extends "base.html" %}
-{% block title %}My modules{% endblock %}
-{% block main %}
-<section class="hero">
-  <div class="grow">
-    <p class="eyebrow">{{ board.heading }}</p>
-    <h1>{{ board.action or "My modules" }}</h1>
-  </div>
-  {% if board.href %}<a class="button primary large" href="{{ board.href }}">{{ "Start" if board.heading == "Start here" else "Continue" }} →</a>{% endif %}
-</section>
-<ul class="grid">
-  {% for m in board.cards %}
   <li class="card module {{ 'locked' if m.locked }}">
     <div class="row">
       <span class="number" aria-hidden="true">{{ m.number }}</span>
       <div class="grow">
-        <h2>{% if m.locked %}{{ m.title }}{% else %}<a href="/modules/{{ m.slug }}/learn">{{ m.title }}</a>{% endif %}</h2>
+        <h3>{% if m.locked %}{{ m.title }}{% else %}<a href="/modules/{{ m.slug }}/learn">{{ m.title }}</a>{% endif %}</h3>
         <span class="muted">Session {{ m.session }}</span>
       </div>
       {% if m.locked %}<span class="chip">Locked</span>{% elif m.complete and m.practice_total %}<span class="chip done">✓ Done</span>{% endif %}
@@ -32,6 +20,3 @@
     </dl>
     {% endif %}
   </li>
-  {% endfor %}
-</ul>
-{% endblock %}
