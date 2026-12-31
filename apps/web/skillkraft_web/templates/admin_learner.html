@@ -13,6 +13,13 @@
     </tbody>
   </table>
 </div>
+<h2>Tutorials</h2>
+<div class="card scroll" role="region" aria-label="Tutorials" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Tutorial</th><th scope="col">Steps done</th></tr></thead>
+    <tbody>{% for title, ticked, total in tutorials %}<tr><th scope="row">{{ title }}</th><td>{{ ticked }} of {{ total }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
 <h2>Recent activity</h2>
 {% include "_events.html" %}
 <h2>Time spent</h2>

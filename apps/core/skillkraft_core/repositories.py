@@ -234,8 +234,53 @@ def add_time(conn: Connection, user_id: int, slug: str, stage: str, interval: in
         "ON CONFLICT (user_id, exercise_slug, stage) DO UPDATE SET seconds = time_spent.seconds + excluded.seconds"
     )
     conn.execute(text(sql), {"u": user_id, "slug": slug, "stage": stage, "n": interval, "tz": TIME_ZONE})
-    beat = "INSERT INTO beats (user_id, at) VALUES (:u, now()) ON CONFLICT (user_id) DO UPDATE SET at = now()"
-    conn.execute(text(beat), {"u": user_id})
+    beat = (
+        "INSERT INTO beats (user_id, at, slug, stage) VALUES (:u, now(), :slug, :stage) "
+        "ON CONFLICT (user_id) DO UPDATE SET at = now(), slug = excluded.slug, stage = excluded.stage"
+    )
+    conn.execute(text(beat), {"u": user_id, "slug": slug, "stage": stage})
+
+
+def last_beats(conn: Connection) -> Sequence[RowMapping]:
+    """Where each learner last was on a lesson, and how many minutes ago."""
+    sql = "SELECT user_id, slug, stage, floor(extract(epoch FROM now() - at) / 60)::int AS minutes FROM beats"
+    return _all(conn, sql)
+
+
+def raise_hand(conn: Connection, user_id: int, place: str) -> None:
+    sql = (
+        "INSERT INTO help_requests (user_id, place) VALUES (:u, :p) "
+        "ON CONFLICT (user_id) DO UPDATE SET place = excluded.place"
+    )
+    conn.execute(text(sql), {"u": user_id, "p": place})
+
+
+def lower_hand(conn: Connection, user_id: int) -> None:
+    conn.execute(text("DELETE FROM help_requests WHERE user_id = :u"), {"u": user_id})
+
+
+def hand_up(conn: Connection, user_id: int) -> bool:
+    return _one(conn, "SELECT 1 AS up FROM help_requests WHERE user_id = :u", u=user_id) is not None
+
+
+def raised_hands(conn: Connection) -> Sequence[RowMapping]:
+    sql = (
+        "SELECT user_id, place, floor(extract(epoch FROM now() - asked_at) / 60)::int AS minutes FROM help_requests"
+    )
+    return _all(conn, sql)
+
+
+def tick_step(conn: Connection, user_id: int, tutorial: str, step: int, done: bool) -> None:
+    values = {"u": user_id, "t": tutorial, "s": step}
+    if done:
+        sql = "INSERT INTO tutorial_steps (user_id, tutorial, step) VALUES (:u, :t, :s) ON CONFLICT DO NOTHING"
+    else:
+        sql = "DELETE FROM tutorial_steps WHERE user_id = :u AND tutorial = :t AND step = :s"
+    conn.execute(text(sql), values)
+
+
+def ticked_steps(conn: Connection) -> Sequence[RowMapping]:
+    return _all(conn, "SELECT user_id, tutorial, step FROM tutorial_steps")
 
 
 def time_of(conn: Connection, user_id: int) -> Sequence[RowMapping]:

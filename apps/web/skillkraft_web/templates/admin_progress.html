@@ -1,5 +1,6 @@
 {% extends "admin_base.html" %}
 {% block title %}Learner progress{% endblock %}
+{% block head %}<script src="/static/tables.js" defer></script>{% endblock %}
 {% block admin %}
 <h1>Learner progress</h1>
 <dl class="stats">
@@ -10,8 +11,9 @@
 {% if not rows %}
 <p class="card">No learners yet. <a href="/admin/users">Create accounts</a>.</p>
 {% else %}
+<p class="row"><label for="find">Find a learner</label> <input type="search" id="find" data-filter="scores" autocomplete="off"></p>
 <div class="card scroll" role="region" aria-label="Best score per learner and exercise" tabindex="0">
-  <table>
+  <table data-sortable data-group="scores">
     <thead><tr><th scope="col">Learner</th>{% for m in modules %}<th scope="col">{{ m.title }}<span class="muted block">Session {{ m.session }}</span></th>{% endfor %}</tr></thead>
     <tbody>
       {% for row in rows %}

@@ -3,9 +3,11 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Form, HTTPException, Query, Request, Response
+from fastapi.responses import RedirectResponse
 
+from skillkraft_core.content import Tutorial
 from skillkraft_web import dashboard, security, services
-from skillkraft_web.routes import module_or_404, page
+from skillkraft_web.routes import module_or_404, page, result_page, session_progress
 
 router = APIRouter()
 
@@ -80,7 +82,7 @@ def run_example(
         return page(request, "message.html", 413, message="That is too long to run.")
     except services.AlreadyRunning:
         return page(request, "message.html", 409, message="Your last run has not finished. Try again in a moment.")
-    return page(request, "result.html", result=services.submission(engine, request.app.state.scored, run, user["id"]))
+    return result_page(request, services.submission(engine, request.app.state.scored, run, user["id"]))
 
 
 @router.post("/modules/{slug}/questions/{number}")
@@ -89,7 +91,11 @@ def answer(request: Request, slug: str, number: int, choice: Annotated[int, Form
     if not 0 <= number < len(module.quiz):
         raise HTTPException(404, "There is no such question.")
     services.answer(request.app.state.engine, security.current_user(request)["id"], module.slug, number, choice)
-    return page(request, "_question.html", module_slug=module.slug, index=number, q=module.quiz[number], chosen=choice)
+    question = module.quiz[number]
+    progress = session_progress(request, module.slug) if choice == question.answer else None
+    return page(
+        request, "_question.html", module_slug=module.slug, index=number, q=question, chosen=choice, progress=progress
+    )
 
 
 @router.get("/tools")
@@ -113,7 +119,27 @@ def tutorials(request: Request) -> Response:
 
 @router.get("/tutorials/{slug}")
 def tutorial(request: Request, slug: str) -> Response:
-    found = request.app.state.tutorials.get(slug)
+    found = _tutorial_or_404(request, slug)
+    user = security.current_user(request)
+    done = services.ticked(request.app.state.engine, user["id"], slug)
+    return page(request, "tutorial.html", tutorial=found, done=done)
+
+
+def _tutorial_or_404(request: Request, slug: str) -> Tutorial:
+    found: Tutorial | None = request.app.state.tutorials.get(slug)
     if found is None:
         raise HTTPException(404, "There is no such tutorial.")
-    return page(request, "tutorial.html", tutorial=found)
+    return found
+
+
+@router.post("/tutorials/{slug}/steps/{number}")
+def tick(request: Request, slug: str, number: int, done: Annotated[bool, Form()]) -> Response:
+    found = _tutorial_or_404(request, slug)
+    if not 1 <= number <= len(found.steps):
+        raise HTTPException(404, "There is no such step.")
+    user = security.current_user(request)
+    services.tick(request.app.state.engine, user["id"], slug, number, done)
+    if not request.headers.get("hx-request"):
+        return RedirectResponse(f"/tutorials/{slug}#step-{number}", status_code=303)
+    ticked = services.ticked(request.app.state.engine, user["id"], slug)
+    return page(request, "_tick_reply.html", tutorial=found, number=number, done=ticked)

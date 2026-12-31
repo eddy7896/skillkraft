@@ -6,5 +6,6 @@
   </fieldset>
   <div class="row"><button class="button primary">Check answer</button></div>
   <div aria-live="polite">{% if chosen is not none %}<p class="feedback {{ 'right' if chosen == q.answer else 'wrong' }}">
-    <strong>{{ "✓ Correct." if chosen == q.answer else "Not quite." }}</strong> {{ q.explanation }}</p>{% endif %}</div>
+    <strong>{{ "✓ Correct." if chosen == q.answer else "Not quite." }}</strong> {{ q.explanation }}</p>{% endif %}
+  {% include "_progress.html" %}</div>
 </form>

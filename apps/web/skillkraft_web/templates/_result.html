@@ -16,6 +16,7 @@
     {% if result.sealed %}<p class="badge success">✓ Sent. Your trainer releases the score later.</p>
     {% elif result.score == 100 %}<p class="badge success">✓ Score 100%: every broken version was caught.</p>
     {% else %}<p class="badge warning">Score {{ result.score }}%: {{ result.survived }} broken version(s) got past your checks.</p>{% endif %}
+    {% include "_progress.html" %}
     {% if result.clues %}
       <h3>Clues for what got past</h3>
       <ul class="stack">

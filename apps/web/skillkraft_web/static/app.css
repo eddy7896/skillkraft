@@ -228,3 +228,15 @@ progress::-moz-progress-bar { background: var(--color-primary); }
 .heat tbody th { text-align: left; }
 .heat td.low { box-shadow: inset 0 0 0 var(--size-focus-ring) var(--color-primary); }
 .heat td.high { background: var(--color-primary); color: var(--color-on-primary); font-weight: var(--weight-semibold); }
+
+/* Interactive: raised hand, progress after a success, ticked steps, sortable tables. */
+.who .hand { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-micro-2); }
+.moved { border-left: var(--space-micro-1) solid var(--color-success); padding-left: var(--space-micro-2); margin: var(--space-2) 0; }
+.moved progress, .tally progress { width: 100%; }
+.tally { position: sticky; top: var(--space-6); background: var(--color-surface); padding: var(--space-1) 0; border-bottom: 1px solid var(--color-border); }
+.button.ticked { border-color: var(--color-success); background: var(--color-primary-soft); }
+.button.copy { margin-bottom: var(--space-micro-1); }
+.sort { font: inherit; font-weight: var(--weight-semibold); color: inherit; background: none; border: 0; padding: 0; min-height: var(--size-target-min); cursor: pointer; }
+th[aria-sort="ascending"] .sort::after { content: " ↑"; }
+th[aria-sort="descending"] .sort::after { content: " ↓"; }
+.heat td a { display: block; min-width: var(--size-target-min); color: inherit; }

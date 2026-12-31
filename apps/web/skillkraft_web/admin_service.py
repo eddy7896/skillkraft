@@ -145,3 +145,8 @@ def reset_password(engine: Engine, user_id: int) -> tuple[str, str] | None:
 def set_disabled(engine: Engine, user_id: int, disabled: bool) -> None:
     with engine.begin() as conn:
         accounts.set_disabled(conn, user_id, disabled)
+
+
+def lower_hand(engine: Engine, user_id: int) -> None:
+    with engine.begin() as conn:
+        repo.lower_hand(conn, user_id)
