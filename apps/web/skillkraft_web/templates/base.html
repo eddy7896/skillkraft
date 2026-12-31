@@ -22,7 +22,7 @@
       <a href="/" {% if path == "/" or path.startswith(("/courses", "/modules", "/exercises")) %}aria-current="page"{% endif %}>Workspace</a>
       <a href="/tools" {% if path.startswith("/tools") %}aria-current="page"{% endif %}>Tools</a>
       <a href="/evaluation" {% if path.startswith("/evaluation") %}aria-current="page"{% endif %}>Evaluation</a>
-      {% if user.role == "admin" %}<a href="/admin/progress" {% if path.startswith("/admin") %}aria-current="page"{% endif %}>Admin</a>{% endif %}
+      {% if user.role == "admin" %}<a href="/admin/today" {% if path.startswith("/admin") %}aria-current="page"{% endif %}>Admin</a>{% endif %}
     </nav>
     <form method="post" action="/logout" class="who">
       <input type="hidden" name="csrf" value="{{ user.csrf }}">

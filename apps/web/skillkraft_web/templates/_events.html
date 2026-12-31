@@ -1,0 +1,17 @@
+{% if not rows %}<p class="card">Nothing recorded.</p>{% else %}
+<div class="card scroll" role="region" aria-label="Activity" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">When (IST)</th><th scope="col">Learner</th><th scope="col">What happened</th><th scope="col">Detail</th></tr></thead>
+    <tbody>
+      {% for e in rows %}
+      <tr>
+        <td>{{ e.local.strftime("%d %b %H:%M:%S") }}</td>
+        <td>{% if e.user_id %}<a href="/admin/learners/{{ e.user_id }}">{{ e.username }}</a>{% else %}{{ e.username }}{% endif %}</td>
+        <td><span class="chip {{ 'warn' if e.kind == 'login_failed' or e.kind.startswith('screen_') and e.kind != 'screen_joined' }}">{{ words.get(e.kind, e.kind) }}</span></td>
+        <td>{% if e.slug %}<a href="/admin/submissions/{{ e.run }}">{{ titles.get(e.slug, e.slug) if titles else e.slug }}</a>{% if e.score is not none %} · {{ e.score }}%{% endif %}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}

@@ -1,6 +1,7 @@
 """The only module that queries the database (ADR-0001)."""
 
 from collections.abc import Sequence
+from datetime import date
 from typing import Any
 
 from psycopg import sql as pgsql
@@ -216,16 +217,23 @@ def finish_submission(
     conn.execute(text(sql), values)
 
 
+# The course runs in India, so a day starts at midnight there.
+TIME_ZONE = "Asia/Kolkata"
+
+
 def add_time(conn: Connection, user_id: int, slug: str, stage: str, interval: int) -> None:
     """Credit at most one interval, and never more than the time since this learner's last beat."""
     sql = (
         "WITH last AS (SELECT at FROM beats WHERE user_id = :u FOR UPDATE), "
         "credit AS (SELECT least(:n, "
-        "coalesce(floor(extract(epoch FROM now() - (SELECT at FROM last))), :n))::int AS s) "
+        "coalesce(floor(extract(epoch FROM now() - (SELECT at FROM last))), :n))::int AS s), "
+        "today AS (INSERT INTO daily_time (user_id, day, seconds) "
+        "SELECT :u, (now() AT TIME ZONE :tz)::date, s FROM credit ON CONFLICT (user_id, day) "
+        "DO UPDATE SET seconds = daily_time.seconds + excluded.seconds, last_at = now()) "
         "INSERT INTO time_spent (user_id, exercise_slug, stage, seconds) SELECT :u, :slug, :stage, s FROM credit "
         "ON CONFLICT (user_id, exercise_slug, stage) DO UPDATE SET seconds = time_spent.seconds + excluded.seconds"
     )
-    conn.execute(text(sql), {"u": user_id, "slug": slug, "stage": stage, "n": interval})
+    conn.execute(text(sql), {"u": user_id, "slug": slug, "stage": stage, "n": interval, "tz": TIME_ZONE})
     beat = "INSERT INTO beats (user_id, at) VALUES (:u, now()) ON CONFLICT (user_id) DO UPDATE SET at = now()"
     conn.execute(text(beat), {"u": user_id})
 
@@ -326,3 +334,39 @@ def evaluation_answers(conn: Connection, evaluation_id: int) -> Sequence[RowMapp
 def examples_run(conn: Connection, user_id: int) -> set[str]:
     sql = "SELECT DISTINCT exercise_slug FROM submissions WHERE user_id = :u AND exercise_slug LIKE 'example:%'"
     return {row["exercise_slug"] for row in _all(conn, sql, u=user_id)}
+
+
+# Everything that happened, from the records the platform already keeps.
+_EVENTS = (
+    "SELECT u.id AS user_id, a.username, a.at, a.kind, NULL AS slug, NULL::int AS score, NULL::int AS run "
+    "FROM audit_events a LEFT JOIN users u ON u.username = a.username "
+    "UNION ALL SELECT s.user_id, u.username, s.created_at, "
+    "CASE WHEN s.evaluation_id IS NOT NULL THEN 'evaluation_run' WHEN s.source IS NOT NULL THEN 'example' "
+    "ELSE 'run' END, s.exercise_slug, s.score, s.id FROM submissions s JOIN users u ON u.id = s.user_id "
+    "UNION ALL SELECT e.user_id, u.username, e.at, 'screen_' || e.kind, NULL, NULL, NULL "
+    "FROM evaluation_events e JOIN users u ON u.id = e.user_id"
+)
+
+
+def events(conn: Connection, first: date, last: date, username: str, limit: int, offset: int) -> Sequence[RowMapping]:
+    """Newest first, for the local days first to last. An empty username means everyone."""
+    sql = (
+        f"SELECT *, at AT TIME ZONE :tz AS local FROM ({_EVENTS}) AS e "  # noqa: S608 - fixed text, bound values
+        "WHERE (at AT TIME ZONE :tz)::date BETWEEN :first AND :last AND (:u = '' OR username = :u) "
+        "ORDER BY at DESC LIMIT :n OFFSET :o"
+    )
+    return _all(conn, sql, tz=TIME_ZONE, first=first, last=last, u=username, n=limit, o=offset)
+
+
+def today(conn: Connection) -> date:
+    found: date = conn.execute(text("SELECT (now() AT TIME ZONE :tz)::date"), {"tz": TIME_ZONE}).scalar_one()
+    return found
+
+
+def daily_time(conn: Connection, first: date, last: date) -> Sequence[RowMapping]:
+    sql = "SELECT user_id, day, seconds FROM daily_time WHERE day BETWEEN :first AND :last"
+    return _all(conn, sql, first=first, last=last)
+
+
+def all_learner_names(conn: Connection) -> Sequence[RowMapping]:
+    return _all(conn, "SELECT id, username FROM users WHERE role = 'learner' AND NOT disabled ORDER BY username")
