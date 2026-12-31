@@ -46,13 +46,13 @@ def test_an_unreleased_exercise_is_invisible_until_released(owner, app, admin):
     trainer, csrf = admin
     with TestClient(app, base_url="https://testserver") as learner:
         token = sign_in(learner, "l01", add_user(owner, "l01"))
-        assert "boundaries" not in learner.get("/").text
+        assert "boundaries" not in learner.get("/courses/software-testing/modules").text
         assert learner.get("/exercises/boundaries").status_code == 404
         sent = learner.post("/exercises/boundaries/submit", data={"csrf": token, "code": "x"})
         assert sent.status_code == 404
 
         assert trainer.post("/admin/sessions/3", data={"csrf": csrf, "released": "true"}).status_code == 200
-        assert "boundaries" in learner.get("/").text
+        assert "boundaries" in learner.get("/courses/software-testing/modules").text
         assert learner.get("/exercises/boundaries").status_code == 200
 
         trainer.post("/admin/sessions/3", data={"csrf": csrf, "released": "false"})

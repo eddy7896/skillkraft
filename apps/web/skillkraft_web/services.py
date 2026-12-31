@@ -125,6 +125,8 @@ def _view(row: RowMapping, exercises: dict[str, Any]) -> dict[str, Any]:
     """What a learner may see of a run. Evaluation runs are sealed: no score, survivors or clues."""
     sealed = row["evaluation_id"] is not None
     hidden: dict[str, Any] = {"score": None, "survived": None, "survivors": []} if sealed else {}
+    if sealed and row["status"] == "done":
+        hidden["output"] = ""  # it would show whether the work passes, and could carry the solution
     exercise = exercises.get(row["exercise_slug"])
     notes = exercise.bug_notes if exercise and not sealed else ()
     clues = [notes[i] for i in row["survivors"] if i < len(notes)]

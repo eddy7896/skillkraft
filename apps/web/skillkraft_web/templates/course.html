@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Software Testing{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/">← Workspace</a></p>
+<section class="hero">
+  <div class="grow">
+    <p class="eyebrow">{{ board.heading }}</p>
+    <h1>{{ board.action or "Software Testing" }}</h1>
+  </div>
+  {% if board.href %}<a class="button primary large" href="{{ board.href }}">{{ "Start" if board.heading == "Start here" else "Continue" }} →</a>{% endif %}
+</section>
+<nav class="tabs" aria-label="Course">
+  <a href="/courses/{{ course }}" {% if tab == "sessions" %}aria-current="page"{% endif %}>Sessions</a>
+  <a href="/courses/{{ course }}/modules" {% if tab == "modules" %}aria-current="page"{% endif %}>Modules</a>
+</nav>
+{% for stage in stages %}
+  {% if tab == "sessions" %}
+  <section class="stage">
+    <p class="eyebrow">Stage {{ loop.index }} of {{ stages | length }} · {{ stage.done }} of {{ stage.stops | length }} sessions done</p>
+    <h2>{{ stage.name }}</h2>
+    <p class="muted">{{ stage.goal }}</p>
+    <ol class="path">
+      {% for stop in stage.stops %}
+      <li class="stop {{ stop.state }}" {% if stop.state == "current" %}aria-current="step"{% endif %}>
+        <span class="number" aria-hidden="true">{{ "✓" if stop.state == "done" else stop.session }}</span>
+        <div class="card stack">
+          <p class="eyebrow">Session {{ stop.session }} · {{ stop.label }}</p>
+          {% for m in stop.cards %}
+          <div class="row">
+            <h3 class="grow">{% if m.locked %}{{ m.title }}{% else %}<a href="/modules/{{ m.slug }}/learn">{{ m.title }}</a>{% endif %}</h3>
+            {% if stop.state == "current" and not m.locked %}
+            <a class="button primary" href="/modules/{{ m.slug }}/learn">Learn</a>
+            <a class="button" href="/modules/{{ m.slug }}/practise">Practise</a>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% else %}
+  <section>
+    <h2>{{ stage.name }}</h2>
+    <ul class="grid">
+      {% for m in stage.cards %}
+      {% include "_module_card.html" %}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+{% endfor %}
+{% endblock %}

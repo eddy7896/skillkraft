@@ -9,6 +9,7 @@
 <script src="/static/track.js" defer></script>
 {% endblock %}
 {% block main %}
+<p class="crumb"><a href="/courses/software-testing">← Software Testing</a></p>
 <div class="module-head"><h1>{{ module.title }}</h1>{% set step = "learn" %}{% set module_slug = module.slug %}{% include "_steps.html" %}</div>
 {% set label = "Step" %}{% include "_stepper.html" %}
 <div data-track="/activity" data-slug="{{ module.slug }}" data-stage="learn" data-csrf="{{ user.csrf }}">
