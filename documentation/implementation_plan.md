@@ -27,5 +27,6 @@ Releases target sessions; dates depend on the session calendar (open question).
 | P5-4 | Automatic build on the server from main | S | tests pass; a merge to main appears on the server | P5-3 | in progress |
 | P5-5 | Download the practice app from the platform | S | signed-in download works; access test | P5-3 | done |
 | P5-6 | Beginner help: code line by line, plain-words results, concept pictures, friendlier look | M | every line noted, every module has a picture, summaries silent on sealed runs; owner reviews the boards | P5-5 | review |
+| P5-7 | Tool guides: what, why, install (Windows, Mac, Linux), use, commands | S | every guide complete; signed-in only; open from the first day | P5-6 | review |
 | P6-1 | Mobile target and upload checks | L | needs ADR-0005 M1 | P3-1 | todo |
 | P6-2 | Secret challenge sets | M | reference solutions score full | P4-2 | todo |

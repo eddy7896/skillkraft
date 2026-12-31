@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ tool.title }}{% endblock %}
+{% block main %}
+<p><a href="/tools">← All tools</a></p>
+<article class="card focus stack guide">
+  <p class="eyebrow">{{ tool.sessions }}</p>
+  <h1>{{ tool.title }}</h1>
+  <h2>What it is</h2>
+  <p>{{ tool.what }}</p>
+  <h2>What it is used for</h2>
+  <p>{{ tool.used_for }}</p>
+  <h2>Install it</h2>
+  <p class="muted">Open the one that matches your laptop.</p>
+  {% for system, steps in tool.install %}
+  <details name="system">
+    <summary>{{ system }}</summary>
+    <ol>
+      {% for step in steps %}
+      <li>{{ step.do }}{% if step.run %}<pre class="code">{{ step.run }}</pre>{% endif %}</li>
+      {% endfor %}
+    </ol>
+  </details>
+  {% endfor %}
+  <h2>How to use it</h2>
+  <ol>{% for line in tool.how %}<li>{{ line }}</li>{% endfor %}</ol>
+  <h2>Commands to try</h2>
+  <dl class="commands">
+    {% for command in tool.commands %}
+    <dt><pre class="code">{{ command.run }}</pre></dt>
+    <dd>{{ command.does }}</dd>
+    {% endfor %}
+  </dl>
+</article>
+{% endblock %}

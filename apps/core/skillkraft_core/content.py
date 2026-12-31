@@ -102,6 +102,32 @@ class Module:
     labs: tuple[Lab, ...] = ()
 
 
+SYSTEMS = (("windows", "Windows"), ("mac", "Mac"), ("linux", "Linux"))
+
+
+@dataclass(frozen=True)
+class Tool:
+    """A guide to one tool of the course, open to every learner from the first day."""
+
+    slug: str
+    title: str
+    sessions: str
+    what: str
+    used_for: str
+    install: tuple[tuple[str, tuple[dict[str, str], ...]], ...]
+    how: tuple[str, ...]
+    commands: tuple[dict[str, str], ...]
+
+
+def load_tools(content_dir: Path) -> dict[str, Tool]:
+    found = {}
+    for data in json.loads((content_dir / "tools.json").read_text()):
+        data["install"] = tuple((name, tuple(data["install"][key])) for key, name in SYSTEMS)
+        data["how"], data["commands"] = tuple(data["how"]), tuple(data["commands"])
+        found[data["slug"]] = Tool(**data)
+    return found
+
+
 def _question(data: dict[str, object]) -> Question:
     options = data.pop("options")
     assert isinstance(options, list)  # noqa: S101 - content is checked by tests
