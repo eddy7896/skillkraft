@@ -1,0 +1,686 @@
+[
+  {
+    "slug": "terminal",
+    "title": "The terminal",
+    "sessions": "From session 1",
+    "what": "A window where you type commands instead of clicking. On Windows it is PowerShell; on Mac and Linux it is Terminal.",
+    "used_for": "Starting the practice app, installing tools and running tests.",
+    "install": {
+      "windows": [
+        {
+          "do": "Nothing to install. Press the Windows key, type PowerShell and press Enter."
+        }
+      ],
+      "mac": [
+        {
+          "do": "Nothing to install. Press Command and Space, type Terminal and press Enter."
+        }
+      ],
+      "linux": [
+        {
+          "do": "Nothing to install. Press Ctrl, Alt and T."
+        }
+      ]
+    },
+    "how": [
+      "Type one command and press Enter. Read what it says before typing the next.",
+      "You are always inside one folder. Move into another with cd.",
+      "Press the up arrow to get your last command back, Tab to finish a file name and Ctrl+C to stop a running program."
+    ],
+    "commands": [
+      {
+        "run": "pwd",
+        "does": "Show which folder you are in."
+      },
+      {
+        "run": "ls",
+        "does": "List what is in this folder."
+      },
+      {
+        "run": "mkdir practice",
+        "does": "Make a folder called practice."
+      },
+      {
+        "run": "cd practice",
+        "does": "Go into that folder."
+      },
+      {
+        "run": "echo hello > note.txt",
+        "does": "Put the word hello into a new file."
+      },
+      {
+        "run": "cat note.txt",
+        "does": "Show what is in the file."
+      },
+      {
+        "run": "cd ..",
+        "does": "Go up one folder."
+      }
+    ]
+  },
+  {
+    "slug": "python",
+    "title": "Python",
+    "sessions": "From session 2",
+    "what": "The programming language used in this course.",
+    "used_for": "Writing tests and running the practice app, SkillKraft Drive, on your laptop.",
+    "install": {
+      "windows": [
+        {
+          "do": "Go to https://www.python.org/downloads and download Python 3.12 or newer."
+        },
+        {
+          "do": "Run the installer and tick 'Add python.exe to PATH' before you press Install."
+        },
+        {
+          "do": "Reopen PowerShell and check it.",
+          "run": "python --version"
+        }
+      ],
+      "mac": [
+        {
+          "do": "Go to https://www.python.org/downloads, download the macOS installer for 3.12 or newer and run it."
+        },
+        {
+          "do": "Check it.",
+          "run": "python3 --version"
+        }
+      ],
+      "linux": [
+        {
+          "do": "On Ubuntu or Debian, install Python with its environment tool.",
+          "run": "sudo apt update && sudo apt install python3 python3-venv python3-pip"
+        },
+        {
+          "do": "Check it shows 3.12 or newer.",
+          "run": "python3 --version"
+        }
+      ]
+    },
+    "how": [
+      "On Mac and Linux type python3 where these commands say python, until your environment is active.",
+      "Make one environment for each project folder, so its libraries stay separate: python -m venv .venv",
+      "Activate it every time you open a new terminal. Windows: .venv\\Scripts\\activate. Mac and Linux: source .venv/bin/activate",
+      "If Windows refuses to run the activate script, first run: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
+    ],
+    "commands": [
+      {
+        "run": "python -m venv .venv",
+        "does": "Make an environment in this folder."
+      },
+      {
+        "run": "python -c \"print(2 + 3)\"",
+        "does": "Run one line of Python."
+      },
+      {
+        "run": "pip install pytest",
+        "does": "Add a library to the active environment."
+      },
+      {
+        "run": "pip install -r requirements.txt",
+        "does": "Install everything SkillKraft Drive needs (run it in its folder)."
+      },
+      {
+        "run": "uvicorn app:app --port 8000",
+        "does": "Start SkillKraft Drive, then open http://127.0.0.1:8000. Ctrl+C stops it."
+      }
+    ]
+  },
+  {
+    "slug": "pytest",
+    "title": "pytest",
+    "sessions": "From session 2",
+    "what": "A Python tool that finds your tests, runs them and tells you which passed.",
+    "used_for": "Unit tests, and also the Selenium and Appium tests later on.",
+    "install": {
+      "windows": [
+        {
+          "do": "Activate your Python environment, then install it.",
+          "run": "pip install pytest"
+        }
+      ],
+      "mac": [
+        {
+          "do": "Activate your Python environment, then install it.",
+          "run": "pip install pytest"
+        }
+      ],
+      "linux": [
+        {
+          "do": "Activate your Python environment, then install it.",
+          "run": "pip install pytest"
+        }
+      ]
+    },
+    "how": [
+      "Name your test file test_something.py.",
+      "Name each test function so that it starts with test_.",
+      "Check results with assert. Run pytest in the folder that holds the file.",
+      "Read a failure from the bottom up: the last lines name the problem."
+    ],
+    "commands": [
+      {
+        "run": "pytest",
+        "does": "Run every test in this folder."
+      },
+      {
+        "run": "pytest -v",
+        "does": "Show each test's name and result."
+      },
+      {
+        "run": "pytest -x",
+        "does": "Stop at the first failure."
+      },
+      {
+        "run": "pytest -k sign_in",
+        "does": "Run only tests with sign_in in their name."
+      },
+      {
+        "run": "pytest test_web.py",
+        "does": "Run one file."
+      }
+    ]
+  },
+  {
+    "slug": "postman",
+    "title": "Postman",
+    "sessions": "Sessions 10 to 15",
+    "what": "A program for sending requests to an API and checking the replies.",
+    "used_for": "Testing the interface of SkillKraft Drive without using its web page.",
+    "install": {
+      "windows": [
+        {
+          "do": "Go to https://www.postman.com/downloads, download the Windows app and run it."
+        },
+        {
+          "do": "Sign in with a free account. Without one you cannot save or export collections. Ask your trainer which email to use."
+        }
+      ],
+      "mac": [
+        {
+          "do": "Go to https://www.postman.com/downloads, download the Mac app and move it to Applications."
+        },
+        {
+          "do": "Sign in with a free account. Without one you cannot save or export collections. Ask your trainer which email to use."
+        }
+      ],
+      "linux": [
+        {
+          "do": "Install the app.",
+          "run": "sudo snap install postman"
+        },
+        {
+          "do": "Sign in with a free account. Without one you cannot save or export collections. Ask your trainer which email to use."
+        }
+      ]
+    },
+    "how": [
+      "Start SkillKraft Drive first.",
+      "Import the starter collection from the project folder: Import, then choose postman/starter.json.",
+      "Make an environment with a variable baseUrl set to http://127.0.0.1:8000 and write {{baseUrl}} in your requests.",
+      "Add checks in the post-response script, then use Run collection.",
+      "Export the collection as v2.1 and upload that file to the platform."
+    ],
+    "commands": [
+      {
+        "run": "pm.test(\"is OK\", () => pm.response.to.have.status(200));",
+        "does": "In a script: the status must be 200."
+      },
+      {
+        "run": "pm.test(\"is quick\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+        "does": "In a script: the reply must take under 2 seconds."
+      },
+      {
+        "run": "pm.environment.set(\"token\", pm.response.json().data.token);",
+        "does": "In a script: keep a token for later requests."
+      },
+      {
+        "run": "{{baseUrl}}/docs",
+        "does": "In the address bar: open the list of every endpoint."
+      }
+    ]
+  },
+  {
+    "slug": "newman",
+    "title": "Newman",
+    "sessions": "Sessions 11 to 15",
+    "what": "Runs a Postman collection from the terminal.",
+    "used_for": "Running your whole collection with one command, the way a build server does.",
+    "install": {
+      "windows": [
+        {
+          "do": "Install Node.js first: go to https://nodejs.org, download the LTS installer (version 24.15 or newer) and keep the default choices. Close and reopen the terminal. If PowerShell refuses to run npm, run: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
+        },
+        {
+          "do": "Install Newman.",
+          "run": "npm install -g newman"
+        }
+      ],
+      "mac": [
+        {
+          "do": "Install Node.js first: go to https://nodejs.org and download the LTS installer (version 24.15 or newer). Reopen the terminal."
+        },
+        {
+          "do": "Install Newman.",
+          "run": "npm install -g newman"
+        },
+        {
+          "do": "If it says permission denied on Mac or Linux, install Node.js with nvm as shown on the Node.js download page, so no sudo is needed."
+        }
+      ],
+      "linux": [
+        {
+          "do": "Install Node.js first: go to https://nodejs.org/en/download, choose Linux and run the commands it shows for version 24. The version in your system's package list is usually too old."
+        },
+        {
+          "do": "Install Newman.",
+          "run": "npm install -g newman"
+        },
+        {
+          "do": "If it says permission denied on Mac or Linux, install Node.js with nvm as shown on the Node.js download page, so no sudo is needed."
+        }
+      ]
+    },
+    "how": [
+      "Export your collection from Postman.",
+      "Start SkillKraft Drive.",
+      "Run the collection and read the table at the end: every failed check is listed."
+    ],
+    "commands": [
+      {
+        "run": "newman --version",
+        "does": "Check that it is installed."
+      },
+      {
+        "run": "newman run starter.json --env-var baseUrl=http://127.0.0.1:8000",
+        "does": "Run a collection against your laptop."
+      },
+      {
+        "run": "newman run starter.json -e local.postman_environment.json",
+        "does": "Use an exported environment file."
+      },
+      {
+        "run": "newman run starter.json --iteration-data names.csv",
+        "does": "Repeat the collection once for each row of a CSV file."
+      }
+    ]
+  },
+  {
+    "slug": "selenium",
+    "title": "Selenium",
+    "sessions": "Sessions 16 to 20",
+    "what": "A library that controls a real browser from your Python code.",
+    "used_for": "Testing web pages: opening them, typing, clicking and reading what appears.",
+    "install": {
+      "windows": [
+        {
+          "do": "Install Google Chrome from https://www.google.com/chrome."
+        },
+        {
+          "do": "In your Python environment, install the library.",
+          "run": "pip install selenium pytest"
+        }
+      ],
+      "mac": [
+        {
+          "do": "Install Google Chrome from https://www.google.com/chrome."
+        },
+        {
+          "do": "In your Python environment, install the library.",
+          "run": "pip install selenium pytest"
+        }
+      ],
+      "linux": [
+        {
+          "do": "Download the .deb file from https://www.google.com/chrome, then install it from your Downloads folder.",
+          "run": "sudo apt install ./google-chrome-stable_current_amd64.deb"
+        },
+        {
+          "do": "In your Python environment, install the library.",
+          "run": "pip install selenium pytest"
+        }
+      ]
+    },
+    "how": [
+      "Start SkillKraft Drive.",
+      "Open a browser with webdriver.Chrome(). Selenium fetches the matching driver itself the first time, so you need the internet once.",
+      "Find things by ID, act on them, and wait with WebDriverWait, never with a fixed sleep.",
+      "Always close the browser with quit()."
+    ],
+    "commands": [
+      {
+        "run": "python -c \"import selenium; print(selenium.__version__)\"",
+        "does": "Check the library is installed."
+      },
+      {
+        "run": "pytest web/test_web.py",
+        "does": "Run the starter web test."
+      },
+      {
+        "run": "driver.get(\"http://127.0.0.1:8000/cloud\")",
+        "does": "In code: open a page."
+      },
+      {
+        "run": "driver.find_element(By.ID, \"email\").send_keys(\"ana@drive.test\")",
+        "does": "In code: type into a box."
+      },
+      {
+        "run": "driver.save_screenshot(\"page.png\")",
+        "does": "In code: take a picture of the page."
+      }
+    ]
+  },
+  {
+    "slug": "allure",
+    "title": "Allure Report",
+    "sessions": "Session 18",
+    "what": "Turns test results into a web page with steps, history and attachments.",
+    "used_for": "Showing other people what passed, what failed and the evidence.",
+    "install": {
+      "windows": [
+        {
+          "do": "Install Node.js first: go to https://nodejs.org, download the LTS installer (version 24.15 or newer) and keep the default choices. Close and reopen the terminal. If PowerShell refuses to run npm, run: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
+        },
+        {
+          "do": "Install a JDK from https://adoptium.net and tick the option that sets JAVA_HOME."
+        },
+        {
+          "do": "Install both parts.",
+          "run": "npm install -g allure-commandline; pip install allure-pytest"
+        }
+      ],
+      "mac": [
+        {
+          "do": "Install Node.js first: go to https://nodejs.org and download the LTS installer (version 24.15 or newer). Reopen the terminal."
+        },
+        {
+          "do": "Install a JDK from https://adoptium.net."
+        },
+        {
+          "do": "Install both parts.",
+          "run": "npm install -g allure-commandline && pip install allure-pytest"
+        },
+        {
+          "do": "If it says permission denied on Mac or Linux, install Node.js with nvm as shown on the Node.js download page, so no sudo is needed."
+        }
+      ],
+      "linux": [
+        {
+          "do": "Install Node.js first: go to https://nodejs.org/en/download, choose Linux and run the commands it shows for version 24. The version in your system's package list is usually too old."
+        },
+        {
+          "do": "Install Java.",
+          "run": "sudo apt install openjdk-21-jdk"
+        },
+        {
+          "do": "Install both parts.",
+          "run": "npm install -g allure-commandline && pip install allure-pytest"
+        },
+        {
+          "do": "If it says permission denied on Mac or Linux, install Node.js with nvm as shown on the Node.js download page, so no sudo is needed."
+        }
+      ]
+    },
+    "how": [
+      "Run your tests and ask pytest to keep the results in a folder.",
+      "Ask Allure to build the report from that folder.",
+      "Read the failed tests first."
+    ],
+    "commands": [
+      {
+        "run": "pytest --alluredir=allure-results",
+        "does": "Run tests and keep the results."
+      },
+      {
+        "run": "allure serve allure-results",
+        "does": "Build the report and open it in the browser."
+      },
+      {
+        "run": "allure --version",
+        "does": "Check that it is installed."
+      }
+    ]
+  },
+  {
+    "slug": "jmeter",
+    "title": "Apache JMeter",
+    "sessions": "Sessions 21 to 24",
+    "what": "A program that sends many requests at once, as if many people were using the app.",
+    "used_for": "Load testing: measuring how fast the app answers and how often it fails.",
+    "install": {
+      "windows": [
+        {
+          "do": "Install a JDK (Java) from https://adoptium.net and tick the option that sets JAVA_HOME."
+        },
+        {
+          "do": "Download the zip from https://jmeter.apache.org/download_jmeter.cgi and unzip it."
+        },
+        {
+          "do": "Open the window by running bin\\jmeter.bat in the unzipped folder. To type just jmeter, add that bin folder to your PATH."
+        }
+      ],
+      "mac": [
+        {
+          "do": "If you have Homebrew (https://brew.sh), install it in one step.",
+          "run": "brew install jmeter"
+        },
+        {
+          "do": "Without Homebrew: install a JDK from https://adoptium.net, unzip JMeter from https://jmeter.apache.org/download_jmeter.cgi and run bin/jmeter."
+        }
+      ],
+      "linux": [
+        {
+          "do": "Install Java.",
+          "run": "sudo apt install openjdk-21-jdk"
+        },
+        {
+          "do": "Download the .tgz from https://jmeter.apache.org/download_jmeter.cgi and unpack it. Do not use the jmeter package in apt: it is very old."
+        },
+        {
+          "do": "Run bin/jmeter in the unpacked folder. To type just jmeter, add that bin folder to your PATH."
+        }
+      ]
+    },
+    "how": [
+      "Build the plan in the window and try it with one user.",
+      "Run the real load from the terminal with -n.",
+      "Open the report and read the errors first, then the 95th percentile.",
+      "Only ever load the app on your own laptop."
+    ],
+    "commands": [
+      {
+        "run": "jmeter -v",
+        "does": "Check the version."
+      },
+      {
+        "run": "jmeter",
+        "does": "Open the window to build a plan."
+      },
+      {
+        "run": "jmeter -n -t load/starter.jmx -l result.jtl",
+        "does": "Run a plan without the window."
+      },
+      {
+        "run": "jmeter -n -t load/starter.jmx -l result2.jtl -e -o report",
+        "does": "Run it and build an HTML report in an empty folder called report."
+      }
+    ]
+  },
+  {
+    "slug": "android",
+    "title": "Android Studio and emulator",
+    "sessions": "Sessions 25 to 28. Install it days before.",
+    "what": "Android's development program. Its emulator is a pretend phone on your laptop.",
+    "used_for": "Trying SkillKraft Drive on a phone and testing its Android app.",
+    "install": {
+      "windows": [
+        {
+          "do": "Download from https://developer.android.com/studio, run the installer and keep the default choices. It needs several gigabytes."
+        },
+        {
+          "do": "Open it, then More Actions, Virtual Device Manager, Create device. Pick a phone and a system image with Android 11 or newer."
+        },
+        {
+          "do": "Set ANDROID_HOME, then reopen PowerShell.",
+          "run": "setx ANDROID_HOME \"$env:LOCALAPPDATA\\Android\\Sdk\""
+        },
+        {
+          "do": "Add %LOCALAPPDATA%\\Android\\Sdk\\platform-tools to your PATH, so adb works. If the phone will not start, turn on virtualisation in the BIOS and the Windows Hypervisor Platform feature."
+        },
+        {
+          "do": "The script that builds the practice app does not work on Windows yet. Ask your trainer for the app file (APK)."
+        }
+      ],
+      "mac": [
+        {
+          "do": "Download from https://developer.android.com/studio and move it to Applications. It needs several gigabytes."
+        },
+        {
+          "do": "Open it, then More Actions, Virtual Device Manager, Create device. Pick a phone and a system image with Android 11 or newer."
+        },
+        {
+          "do": "Add these lines to the file ~/.zshrc, then reopen the terminal.",
+          "run": "export ANDROID_HOME=\"$HOME/Library/Android/sdk\"\nexport PATH=\"$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator\""
+        },
+        {
+          "do": "To build the practice app you also need a JDK 17 or newer from https://adoptium.net. Then run this in the android folder.",
+          "run": "sh build.sh"
+        }
+      ],
+      "linux": [
+        {
+          "do": "Install it.",
+          "run": "sudo snap install android-studio --classic"
+        },
+        {
+          "do": "Open it, then More Actions, Virtual Device Manager, Create device. Pick a phone and a system image with Android 11 or newer."
+        },
+        {
+          "do": "Add these lines to the file ~/.bashrc, then reopen the terminal.",
+          "run": "export ANDROID_HOME=\"$HOME/Android/Sdk\"\nexport PATH=\"$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator\""
+        },
+        {
+          "do": "To build the practice app, install Java and run the script in the android folder. The emulator needs virtualisation (KVM) switched on.",
+          "run": "sudo apt install openjdk-21-jdk zip && sh build.sh"
+        }
+      ]
+    },
+    "how": [
+      "Start the phone from the Virtual Device Manager and wait for its home screen.",
+      "Start SkillKraft Drive. The phone reaches your laptop at http://10.0.2.2:8000, not 127.0.0.1.",
+      "Install the app with adb and open it."
+    ],
+    "commands": [
+      {
+        "run": "adb devices",
+        "does": "List running phones."
+      },
+      {
+        "run": "adb install -r skillkraft-drive.apk",
+        "does": "Install or update the practice app (run it where the file is)."
+      },
+      {
+        "run": "adb shell am start -n dev.skillkraft.cloud/.MainActivity",
+        "does": "Open the app."
+      },
+      {
+        "run": "adb logcat -d",
+        "does": "Show the phone's log, for defect evidence."
+      },
+      {
+        "run": "adb uninstall dev.skillkraft.cloud",
+        "does": "Remove the app."
+      }
+    ]
+  },
+  {
+    "slug": "appium",
+    "title": "Appium",
+    "sessions": "Sessions 26 and 27",
+    "what": "A server that lets your test code control an Android phone, much as Selenium controls a browser.",
+    "used_for": "Automated tests on the phone, in its browser or in the practice app.",
+    "install": {
+      "windows": [
+        {
+          "do": "Install Android Studio and the emulator first (see that guide)."
+        },
+        {
+          "do": "Install Node.js first: go to https://nodejs.org, download the LTS installer (version 24.15 or newer) and keep the default choices. Close and reopen the terminal. If PowerShell refuses to run npm, run: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
+        },
+        {
+          "do": "Install a JDK 17 or newer from https://adoptium.net and tick the option that sets JAVA_HOME."
+        },
+        {
+          "do": "Install Appium, its Android driver and the Python library.",
+          "run": "npm install -g appium; appium driver install uiautomator2; pip install Appium-Python-Client pytest"
+        }
+      ],
+      "mac": [
+        {
+          "do": "Install Android Studio and the emulator first (see that guide)."
+        },
+        {
+          "do": "Install Node.js first: go to https://nodejs.org and download the LTS installer (version 24.15 or newer). Reopen the terminal."
+        },
+        {
+          "do": "Install a JDK 17 or newer from https://adoptium.net and set JAVA_HOME in ~/.zshrc.",
+          "run": "export JAVA_HOME=$(/usr/libexec/java_home)"
+        },
+        {
+          "do": "Install Appium, its Android driver and the Python library.",
+          "run": "npm install -g appium && appium driver install uiautomator2 && pip install Appium-Python-Client pytest"
+        },
+        {
+          "do": "If it says permission denied on Mac or Linux, install Node.js with nvm as shown on the Node.js download page, so no sudo is needed."
+        }
+      ],
+      "linux": [
+        {
+          "do": "Install Android Studio and the emulator first (see that guide)."
+        },
+        {
+          "do": "Install Node.js first: go to https://nodejs.org/en/download, choose Linux and run the commands it shows for version 24. The version in your system's package list is usually too old."
+        },
+        {
+          "do": "Install Java and set JAVA_HOME in ~/.bashrc.",
+          "run": "export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64"
+        },
+        {
+          "do": "Install Appium, its Android driver and the Python library.",
+          "run": "npm install -g appium && appium driver install uiautomator2 && pip install Appium-Python-Client pytest"
+        },
+        {
+          "do": "If it says permission denied on Mac or Linux, install Node.js with nvm as shown on the Node.js download page, so no sudo is needed."
+        }
+      ]
+    },
+    "how": [
+      "Start the emulator.",
+      "Start the Appium server in its own terminal and leave it running.",
+      "In a second terminal, run your test with pytest.",
+      "Find controls by their ID, for example dev.skillkraft.cloud:id/email."
+    ],
+    "commands": [
+      {
+        "run": "appium driver list --installed",
+        "does": "Check the Android driver is there."
+      },
+      {
+        "run": "appium driver doctor uiautomator2",
+        "does": "Find out what is missing from your setup."
+      },
+      {
+        "run": "appium",
+        "does": "Start the server."
+      },
+      {
+        "run": "appium --allow-insecure uiautomator2:chromedriver_autodownload",
+        "does": "Start it so it can also test the phone's Chrome."
+      },
+      {
+        "run": "pytest android/test_app.py",
+        "does": "Run the starter phone test."
+      }
+    ]
+  }
+]
