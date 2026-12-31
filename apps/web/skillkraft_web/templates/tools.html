@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Tools{% endblock %}
+{% block main %}
+<h1>Tools</h1>
+<p class="prose">What each tool is, how to install it on your laptop and commands to try. Install the big ones days before you need them.</p>
+<ul class="grid">
+  {% for t in tools %}
+  <li class="card module">
+    <p class="eyebrow">{{ t.sessions }}</p>
+    <h2>{{ t.title }}</h2>
+    <p>{{ t.what }}</p>
+    <a class="button" href="/tools/{{ t.slug }}">Open guide<span class="sr">: {{ t.title }}</span></a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

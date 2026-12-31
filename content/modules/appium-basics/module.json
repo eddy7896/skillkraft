@@ -5,7 +5,29 @@
   "concepts": [
     {
       "title": "Appium",
-      "text": "A server that drives phones and emulators using the same ideas as Selenium."
+      "text": "A server that drives phones and emulators using the same ideas as Selenium.",
+      "picture": {
+        "kind": "steps",
+        "title": "How a tap reaches the phone",
+        "steps": [
+          {
+            "name": "Your test",
+            "detail": "Python code on your laptop."
+          },
+          {
+            "name": "Appium server",
+            "detail": "Turns the command into phone actions."
+          },
+          {
+            "name": "Emulator",
+            "detail": "A pretend Android phone."
+          },
+          {
+            "name": "Your app",
+            "detail": "Reached from the phone at 10.0.2.2."
+          }
+        ]
+      }
     },
     {
       "title": "The emulator",
@@ -55,7 +77,15 @@
         "Reuse your page objects."
       ],
       "check": "A passing test on the emulator.",
-      "code": "from appium import webdriver\nfrom appium.options.android import UiAutomator2Options\n\noptions = UiAutomator2Options()\noptions.set_capability(\"browserName\", \"Chrome\")\ndriver = webdriver.Remote(\"http://127.0.0.1:4723\", options=options)\ndriver.get(\"http://10.0.2.2:8000\")"
+      "code": "from appium import webdriver\nfrom appium.options.android import UiAutomator2Options\n\noptions = UiAutomator2Options()\noptions.set_capability(\"browserName\", \"Chrome\")\ndriver = webdriver.Remote(\"http://127.0.0.1:4723\", options=options)\ndriver.get(\"http://10.0.2.2:8000\")",
+      "code_notes": [
+        "Bring in Appium's driver.",
+        "Settings for driving an Android device.",
+        "Start an empty set of settings.",
+        "Say which app to drive: the Chrome browser.",
+        "Connect to the Appium server running on your laptop.",
+        "Open your app. 10.0.2.2 is how the emulator reaches your laptop."
+      ]
     }
   ],
   "quiz": [

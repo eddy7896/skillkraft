@@ -13,7 +13,8 @@
     <h2>{{ lab.title }}</h2>
     <p class="lead">{{ lab.goal }}</p>
     <ol class="stack">{% for line in lab.steps %}<li>{{ line }}</li>{% endfor %}</ol>
-    {% if lab.code %}<pre class="code">{{ lab.code }}</pre>{% endif %}
+    {% if lab.code %}<pre class="code">{{ lab.code }}</pre>
+    <details><summary>Explain this code line by line</summary>{% with pairs = lab.explained %}{% include "_lines.html" %}{% endwith %}</details>{% endif %}
     {% include "_download.html" %}
     <p class="feedback right"><strong>Show your trainer:</strong> {{ lab.check }}</p>
   </article>

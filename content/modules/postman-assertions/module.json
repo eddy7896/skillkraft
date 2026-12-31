@@ -13,7 +13,29 @@
     },
     {
       "title": "Saving values",
-      "text": "A script can store part of a reply with pm.environment.set, for the next request to use."
+      "text": "A script can store part of a reply with pm.environment.set, for the next request to use.",
+      "picture": {
+        "kind": "steps",
+        "title": "Passing a value to the next request",
+        "steps": [
+          {
+            "name": "Send",
+            "detail": "Create a file with POST."
+          },
+          {
+            "name": "Check",
+            "detail": "pm.test confirms the status is 201."
+          },
+          {
+            "name": "Save",
+            "detail": "pm.environment.set keeps the new id as fileId."
+          },
+          {
+            "name": "Reuse",
+            "detail": "The next request uses {{fileId}} in its URL."
+          }
+        ]
+      }
     },
     {
       "title": "Newman",
@@ -33,7 +55,12 @@
         "Break one check on purpose and read the failure."
       ],
       "check": "A collection run where every test passes.",
-      "code": "pm.test(\"created\", () => pm.response.to.have.status(201));\npm.test(\"has an id\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));\npm.environment.set(\"fileId\", pm.response.json().id);"
+      "code": "pm.test(\"created\", () => pm.response.to.have.status(201));\npm.test(\"has an id\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));\npm.environment.set(\"fileId\", pm.response.json().id);",
+      "code_notes": [
+        "Check named 'created': the status of the reply must be 201.",
+        "Check that the reply body has an id and that it is a number.",
+        "Save the id as fileId, so later requests can use it."
+      ]
     },
     {
       "title": "Chain the requests",
@@ -58,7 +85,10 @@
         "Stop the app and run again to see how a failure looks."
       ],
       "check": "The Newman summary table.",
-      "code": "newman run Drive.postman_collection.json -e Drive.postman_environment.json"
+      "code": "newman run Drive.postman_collection.json -e Drive.postman_environment.json",
+      "code_notes": [
+        "Run the exported collection from the command line. -e gives the file with the environment variables."
+      ]
     }
   ],
   "quiz": [

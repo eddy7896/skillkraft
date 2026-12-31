@@ -9,7 +9,49 @@
     },
     {
       "title": "Statement and branch coverage",
-      "text": "Statement coverage counts the lines your tests ran. Branch coverage counts both outcomes of every decision. An if without else can have every line run while its false outcome is never tried."
+      "text": "Statement coverage counts the lines your tests ran. Branch coverage counts both outcomes of every decision. An if without else can have every line run while its false outcome is never tried.",
+      "picture": {
+        "kind": "table",
+        "title": "price(total, member): which paths did your tests try?",
+        "conditions": [
+          "A test with a member",
+          "A test with a non-member"
+        ],
+        "rules": [
+          {
+            "when": [
+              true,
+              true
+            ],
+            "then": "Full branch coverage",
+            "why": "Both outcomes of the if were tried."
+          },
+          {
+            "when": [
+              true,
+              false
+            ],
+            "then": "All lines, one branch",
+            "why": "Every line ran, but the non-member outcome was never tried."
+          },
+          {
+            "when": [
+              false,
+              true
+            ],
+            "then": "Lines missed",
+            "why": "The discount line never ran."
+          },
+          {
+            "when": [
+              false,
+              false
+            ],
+            "then": "Nothing covered",
+            "why": "No test ran the function."
+          }
+        ]
+      }
     },
     {
       "title": "What coverage cannot tell you",
@@ -25,19 +67,52 @@
       "title": "All lines, one branch",
       "note": "Every line runs, yet the case where the if is false is never tried. Add it.",
       "source": "def price(total, member):\n    if member:\n        total = total - 5\n    return total\n",
-      "test": "from solution import price\n\n\ndef test_member():\n    assert price(20, True) == 15\n"
+      "test": "from solution import price\n\n\ndef test_member():\n    assert price(20, True) == 15\n",
+      "source_notes": [
+        "Define a function with a price and whether the buyer is a member.",
+        "Is the buyer a member?",
+        "Members get 5 off.",
+        "Give back the price."
+      ],
+      "test_notes": [
+        "Bring price in from solution.py, so the test can use it.",
+        "Only one test, for a member.",
+        "Every line runs, yet the non-member path is never tried."
+      ]
     },
     {
       "title": "Covered but not checked",
       "note": "This passes although the function is wrong. Add an assertion and watch it fail.",
       "source": "def square(n):\n    return n + n\n",
-      "test": "from solution import square\n\n\ndef test_runs():\n    square(3)\n"
+      "test": "from solution import square\n\n\ndef test_runs():\n    square(3)\n",
+      "source_notes": [
+        "Meant to square a number.",
+        "A mistake: this adds the number to itself."
+      ],
+      "test_notes": [
+        "Bring square in from solution.py, so the test can use it.",
+        "A test with no check.",
+        "It runs the line but never looks at the answer, so the mistake is missed."
+      ]
     },
     {
       "title": "Unit and integration",
       "note": "Two small functions, then the two together.",
       "source": "def parse(text):\n    return [int(part) for part in text.split(\",\")]\n\n\ndef total(text):\n    return sum(parse(text))\n",
-      "test": "from solution import parse, total\n\n\ndef test_unit():\n    assert parse(\"1,2\") == [1, 2]\n\n\ndef test_together():\n    assert total(\"1,2,3\") == 6\n"
+      "test": "from solution import parse, total\n\n\ndef test_unit():\n    assert parse(\"1,2\") == [1, 2]\n\n\ndef test_together():\n    assert total(\"1,2,3\") == 6\n",
+      "source_notes": [
+        "Define a function that turns text such as 1,2 into numbers.",
+        "Split at the commas and turn each piece into a number.",
+        "Define a second function that uses the first.",
+        "Add the numbers up."
+      ],
+      "test_notes": [
+        "Bring in both functions.",
+        "A unit test: one function on its own.",
+        "Check only the splitting.",
+        "An integration test: the parts working together.",
+        "Text goes in, the total comes out."
+      ]
     }
   ],
   "quiz": [

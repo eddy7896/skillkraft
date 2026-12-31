@@ -13,7 +13,29 @@
     },
     {
       "title": "Waits",
-      "text": "Pages update later than your code runs. Wait for a condition with WebDriverWait, never with a fixed sleep."
+      "text": "Pages update later than your code runs. Wait for a condition with WebDriverWait, never with a fixed sleep.",
+      "picture": {
+        "kind": "steps",
+        "title": "Why waiting matters",
+        "steps": [
+          {
+            "name": "Click",
+            "detail": "Your code clicks Sign in."
+          },
+          {
+            "name": "Too early",
+            "detail": "The page has not updated yet. Reading it now fails."
+          },
+          {
+            "name": "Wait",
+            "detail": "WebDriverWait checks again and again, up to the limit."
+          },
+          {
+            "name": "Ready",
+            "detail": "The name appears and the test carries on at once."
+          }
+        ]
+      }
     },
     {
       "title": "One test, one browser",
@@ -32,7 +54,23 @@
         "Change the password and read the failure."
       ],
       "check": "A passing run.",
-      "code": "from selenium import webdriver\nfrom selenium.webdriver.common.by import By\nfrom selenium.webdriver.support import expected_conditions as EC\nfrom selenium.webdriver.support.ui import WebDriverWait\n\n\ndef test_sign_in():\n    driver = webdriver.Chrome()\n    try:\n        driver.get(\"http://127.0.0.1:8000\")\n        driver.find_element(By.ID, \"username\").send_keys(\"ana\")\n        driver.find_element(By.ID, \"password\").send_keys(\"ana-pass-1\")\n        driver.find_element(By.ID, \"login\").click()\n        WebDriverWait(driver, 5).until(EC.text_to_be_present_in_element((By.ID, \"who\"), \"ana\"))\n    finally:\n        driver.quit()"
+      "code": "from selenium import webdriver\nfrom selenium.webdriver.common.by import By\nfrom selenium.webdriver.support import expected_conditions as EC\nfrom selenium.webdriver.support.ui import WebDriverWait\n\n\ndef test_sign_in():\n    driver = webdriver.Chrome()\n    try:\n        driver.get(\"http://127.0.0.1:8000\")\n        driver.find_element(By.ID, \"username\").send_keys(\"ana\")\n        driver.find_element(By.ID, \"password\").send_keys(\"ana-pass-1\")\n        driver.find_element(By.ID, \"login\").click()\n        WebDriverWait(driver, 5).until(EC.text_to_be_present_in_element((By.ID, \"who\"), \"ana\"))\n    finally:\n        driver.quit()",
+      "code_notes": [
+        "Bring in the part of Selenium that drives the browser.",
+        "By says how to find an element, for example by its ID.",
+        "Ready-made conditions to wait for.",
+        "The tool that waits until a condition is true.",
+        "The test. pytest runs it because the name starts with test_.",
+        "Open a Chrome window.",
+        "try: run the steps, and always reach the clean-up below.",
+        "Go to the app.",
+        "Find the username box and type ana.",
+        "Find the password box and type the password.",
+        "Find the sign-in button and click it.",
+        "Wait up to 5 seconds until the page shows the name ana.",
+        "finally: runs even if a step failed.",
+        "Close the browser."
+      ]
     },
     {
       "title": "Wait for the list",

@@ -9,7 +9,49 @@
     },
     {
       "title": "Who may do what",
-      "text": "Authentication asks who you are, authorisation asks what you may do. Test that one user cannot read or change another user's data by changing an ID."
+      "text": "Authentication asks who you are, authorisation asks what you may do. Test that one user cannot read or change another user's data by changing an ID.",
+      "picture": {
+        "kind": "table",
+        "title": "Who may read this order?",
+        "conditions": [
+          "Signed in",
+          "Owns the order"
+        ],
+        "rules": [
+          {
+            "when": [
+              true,
+              true
+            ],
+            "then": "Show it (200)",
+            "why": "The right person."
+          },
+          {
+            "when": [
+              true,
+              false
+            ],
+            "then": "Refuse (403 or 404)",
+            "why": "Signed in is not enough."
+          },
+          {
+            "when": [
+              false,
+              true
+            ],
+            "then": "Refuse (401)",
+            "why": "The app cannot know who you are until you sign in."
+          },
+          {
+            "when": [
+              false,
+              false
+            ],
+            "then": "Refuse (401)",
+            "why": "Not signed in."
+          }
+        ]
+      }
     },
     {
       "title": "Accessibility basics",
@@ -25,19 +67,49 @@
       "title": "Escaping text",
       "note": "Without escape, the tag would run in a browser.",
       "source": "from html import escape\n\n\ndef comment(text):\n    return f\"<p>{escape(text)}</p>\"\n",
-      "test": "from solution import comment\n\n\ndef test_tags_are_shown_not_run():\n    assert comment(\"<b>\") == \"<p>&lt;b&gt;</p>\"\n"
+      "test": "from solution import comment\n\n\ndef test_tags_are_shown_not_run():\n    assert comment(\"<b>\") == \"<p>&lt;b&gt;</p>\"\n",
+      "source_notes": [
+        "Bring in escape, which makes special characters harmless.",
+        "Define a function that puts a comment on a page.",
+        "Escape the text first, then wrap it in a paragraph."
+      ],
+      "test_notes": [
+        "Bring comment in from solution.py, so the test can use it.",
+        "Try text that looks like an HTML tag.",
+        "It must be shown as text: < becomes &lt; and > becomes &gt;."
+      ]
     },
     {
       "title": "Another user's data",
       "note": "Change the ID and expect a refusal.",
       "source": "ORDERS = {1: \"ana\", 2: \"bo\"}\n\n\ndef can_view(user, order_id):\n    return ORDERS.get(order_id) == user\n",
-      "test": "from solution import can_view\n\n\ndef test_own_order():\n    assert can_view(\"ana\", 1)\n\n\ndef test_not_someone_elses():\n    assert not can_view(\"ana\", 2)\n"
+      "test": "from solution import can_view\n\n\ndef test_own_order():\n    assert can_view(\"ana\", 1)\n\n\ndef test_not_someone_elses():\n    assert not can_view(\"ana\", 2)\n",
+      "source_notes": [
+        "Who owns which order: order 1 is Ana's, order 2 is Bo's.",
+        "Define a function: may this user see this order?",
+        "Yes only if the user is the owner."
+      ],
+      "test_notes": [
+        "Bring can_view in from solution.py, so the test can use it.",
+        "The allowed case.",
+        "Ana can see their order.",
+        "The case that must be refused.",
+        "Ana must not see Bo's order by changing the number."
+      ]
     },
     {
       "title": "A field has a label",
       "note": "A simple automated accessibility check.",
       "source": "FORM = '<label for=\"email\">Email</label><input id=\"email\">'\n",
-      "test": "from solution import FORM\n\n\ndef test_the_input_has_a_label():\n    assert 'for=\"email\"' in FORM and 'id=\"email\"' in FORM\n"
+      "test": "from solution import FORM\n\n\ndef test_the_input_has_a_label():\n    assert 'for=\"email\"' in FORM and 'id=\"email\"' in FORM\n",
+      "source_notes": [
+        "A small piece of a web form: a label joined to an input box."
+      ],
+      "test_notes": [
+        "Bring FORM in from solution.py, so the test can use it.",
+        "An accessibility check.",
+        "The label's for and the input's id must match, so a screen reader can name the box."
+      ]
     }
   ],
   "quiz": [

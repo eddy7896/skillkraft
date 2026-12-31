@@ -9,7 +9,29 @@
     },
     {
       "title": "Pacing",
-      "text": "Give each part its share of time and move on when it ends."
+      "text": "Give each part its share of time and move on when it ends.",
+      "picture": {
+        "kind": "steps",
+        "title": "Pacing",
+        "steps": [
+          {
+            "name": "Plan",
+            "detail": "Give each part its share of the time."
+          },
+          {
+            "name": "Work",
+            "detail": "Start with what you can finish."
+          },
+          {
+            "name": "Move on",
+            "detail": "When a part's time ends, leave it."
+          },
+          {
+            "name": "Check",
+            "detail": "Run everything once more."
+          }
+        ]
+      }
     },
     {
       "title": "After the course",

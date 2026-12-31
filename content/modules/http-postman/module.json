@@ -5,7 +5,33 @@
   "concepts": [
     {
       "title": "The parts of a request",
-      "text": "A request has a method, a URL, headers and sometimes a body. The reply has a status code, headers and a body."
+      "text": "A request has a method, a URL, headers and sometimes a body. The reply has a status code, headers and a body.",
+      "picture": {
+        "kind": "steps",
+        "title": "One request and its reply",
+        "steps": [
+          {
+            "name": "Method and URL",
+            "detail": "POST /login: what to do and where."
+          },
+          {
+            "name": "Headers",
+            "detail": "Content-Type: application/json says the body is JSON."
+          },
+          {
+            "name": "Body",
+            "detail": "{\"username\": \"ana\", \"password\": \"...\"}"
+          },
+          {
+            "name": "Status code",
+            "detail": "The reply starts with a number: 200 means it worked."
+          },
+          {
+            "name": "Reply body",
+            "detail": "The server sends back data, here a token."
+          }
+        ]
+      }
     },
     {
       "title": "JSON",
@@ -45,7 +71,10 @@
         "Read the file back with GET /api/files/{id}."
       ],
       "check": "All four requests in the collection with 200 or 201.",
-      "code": "{\"username\": \"ana\", \"password\": \"ana-pass-1\"}"
+      "code": "{\"username\": \"ana\", \"password\": \"ana-pass-1\"}",
+      "code_notes": [
+        "The request body, written as JSON: two names, each with its value."
+      ]
     },
     {
       "title": "Make it refuse you",

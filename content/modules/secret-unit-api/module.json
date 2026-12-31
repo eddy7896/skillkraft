@@ -13,7 +13,38 @@
     },
     {
       "title": "Ask of each rule",
-      "text": "What is normal, what is at the edge, what must be refused?"
+      "text": "What is normal, what is at the edge, what must be refused?",
+      "picture": {
+        "kind": "line",
+        "title": "Ask three questions: a name of 1 to 20 characters",
+        "unit": "characters",
+        "min": 0,
+        "max": 30,
+        "start": 5,
+        "zones": [
+          {
+            "from": 0,
+            "to": 0,
+            "name": "Must be refused",
+            "ok": false,
+            "detail": "Empty: what happens with nothing?"
+          },
+          {
+            "from": 1,
+            "to": 20,
+            "name": "Normal and edges",
+            "ok": true,
+            "detail": "Test a normal length, then exactly 1 and exactly 20."
+          },
+          {
+            "from": 21,
+            "to": 30,
+            "name": "Must be refused",
+            "ok": false,
+            "detail": "Test exactly 21."
+          }
+        ]
+      }
     }
   ],
   "examples": [],

@@ -5,7 +5,38 @@
   "concepts": [
     {
       "title": "Start small",
-      "text": "Prove the plan works with one user before adding load."
+      "text": "Prove the plan works with one user before adding load.",
+      "picture": {
+        "kind": "line",
+        "title": "Adding users a little at a time",
+        "unit": "users",
+        "min": 1,
+        "max": 50,
+        "start": 1,
+        "zones": [
+          {
+            "from": 1,
+            "to": 1,
+            "name": "Prove it works",
+            "ok": true,
+            "detail": "One user. Read every request and reply."
+          },
+          {
+            "from": 2,
+            "to": 20,
+            "name": "Expected load",
+            "ok": true,
+            "detail": "The traffic the task describes."
+          },
+          {
+            "from": 21,
+            "to": 50,
+            "name": "Beyond it",
+            "ok": false,
+            "detail": "Stress: watch for errors and slow replies."
+          }
+        ]
+      }
     },
     {
       "title": "One change at a time",

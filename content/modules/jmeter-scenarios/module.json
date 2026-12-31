@@ -9,7 +9,29 @@
     },
     {
       "title": "Non-GUI runs",
-      "text": "Run load from the command line with -n. The window is for building the plan."
+      "text": "Run load from the command line with -n. The window is for building the plan.",
+      "picture": {
+        "kind": "steps",
+        "title": "A load run",
+        "steps": [
+          {
+            "name": "Build",
+            "detail": "Make the plan in the window and try it with one user."
+          },
+          {
+            "name": "Run",
+            "detail": "jmeter -n runs it without the window."
+          },
+          {
+            "name": "Report",
+            "detail": "-e -o builds the dashboard."
+          },
+          {
+            "name": "Explain",
+            "detail": "State the load, the numbers, pass or fail, and what next."
+          }
+        ]
+      }
     },
     {
       "title": "The HTML report",
@@ -43,7 +65,10 @@
         "Open report/index.html and find the 95th percentile and error rate."
       ],
       "check": "The HTML report.",
-      "code": "jmeter -n -t drive.jmx -l results.jtl -e -o report"
+      "code": "jmeter -n -t drive.jmx -l results.jtl -e -o report",
+      "code_notes": [
+        "Run without the window (-n), use this plan (-t), save results (-l), then build an HTML report (-e -o) in the folder report."
+      ]
     },
     {
       "title": "Say what it means",

@@ -9,7 +9,25 @@
     },
     {
       "title": "A page object",
-      "text": "A class for a page: its locators and its actions. Tests call actions and check results."
+      "text": "A class for a page: its locators and its actions. Tests call actions and check results.",
+      "picture": {
+        "kind": "steps",
+        "title": "Who does what",
+        "steps": [
+          {
+            "name": "Test",
+            "detail": "Says what should happen: sign in as ana, then expect the name."
+          },
+          {
+            "name": "Page object",
+            "detail": "Knows where the boxes and the button are."
+          },
+          {
+            "name": "Browser",
+            "detail": "Does the typing and clicking."
+          }
+        ]
+      }
     },
     {
       "title": "Fixtures",
@@ -31,7 +49,19 @@
         "Rewrite your sign in test with LoginPage."
       ],
       "check": "The test reads like a sentence and passes.",
-      "code": "class LoginPage:\n    USER = (By.ID, \"username\")\n    PASSWORD = (By.ID, \"password\")\n    BUTTON = (By.ID, \"login\")\n\n    def __init__(self, driver):\n        self.driver = driver\n\n    def sign_in(self, name, password):\n        self.driver.find_element(*self.USER).send_keys(name)\n        self.driver.find_element(*self.PASSWORD).send_keys(password)\n        self.driver.find_element(*self.BUTTON).click()"
+      "code": "class LoginPage:\n    USER = (By.ID, \"username\")\n    PASSWORD = (By.ID, \"password\")\n    BUTTON = (By.ID, \"login\")\n\n    def __init__(self, driver):\n        self.driver = driver\n\n    def sign_in(self, name, password):\n        self.driver.find_element(*self.USER).send_keys(name)\n        self.driver.find_element(*self.PASSWORD).send_keys(password)\n        self.driver.find_element(*self.BUTTON).click()",
+      "code_notes": [
+        "A page object: everything about the login page in one class.",
+        "Where the username box is.",
+        "Where the password box is.",
+        "Where the button is.",
+        "Runs when the page object is made.",
+        "Keep the browser, so the actions can use it.",
+        "One action a user can do: sign in.",
+        "Type the name.",
+        "Type the password.",
+        "Click the button."
+      ]
     },
     {
       "title": "Build a DrivePage",

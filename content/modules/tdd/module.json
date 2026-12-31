@@ -5,7 +5,44 @@
   "concepts": [
     {
       "title": "Red, green, refactor",
-      "text": "Write one small failing test, write just enough code to pass it, then tidy the code while the tests stay green. Each turn takes a few minutes."
+      "text": "Write one small failing test, write just enough code to pass it, then tidy the code while the tests stay green. Each turn takes a few minutes.",
+      "picture": {
+        "kind": "states",
+        "title": "Red, green, refactor",
+        "states": [
+          "red",
+          "green",
+          "refactor"
+        ],
+        "events": [
+          "write code",
+          "tidy up",
+          "write a test"
+        ],
+        "start": "red",
+        "moves": [
+          {
+            "from": "red",
+            "event": "write code",
+            "to": "green"
+          },
+          {
+            "from": "green",
+            "event": "tidy up",
+            "to": "refactor"
+          },
+          {
+            "from": "refactor",
+            "event": "write a test",
+            "to": "red"
+          },
+          {
+            "from": "green",
+            "event": "write a test",
+            "to": "red"
+          }
+        ]
+      }
     },
     {
       "title": "Why the test must fail first",
@@ -25,19 +62,49 @@
       "title": "Step one",
       "note": "The first test and the least code that passes it. Add a test for 7 and watch it fail.",
       "source": "def parity(n):\n    return \"even\"\n",
-      "test": "from solution import parity\n\n\ndef test_two_is_even():\n    assert parity(2) == \"even\"\n"
+      "test": "from solution import parity\n\n\ndef test_two_is_even():\n    assert parity(2) == \"even\"\n",
+      "source_notes": [
+        "Define a function that takes a number.",
+        "The simplest code that passes the first test: always say even."
+      ],
+      "test_notes": [
+        "Bring parity in from solution.py, so the test can use it.",
+        "The first test, written before the code.",
+        "2 must be reported as even."
+      ]
     },
     {
       "title": "Step two",
       "note": "A second test forced a real rule.",
       "source": "def parity(n):\n    return \"even\" if n % 2 == 0 else \"odd\"\n",
-      "test": "from solution import parity\n\n\ndef test_two_is_even():\n    assert parity(2) == \"even\"\n\n\ndef test_seven_is_odd():\n    assert parity(7) == \"odd\"\n"
+      "test": "from solution import parity\n\n\ndef test_two_is_even():\n    assert parity(2) == \"even\"\n\n\ndef test_seven_is_odd():\n    assert parity(7) == \"odd\"\n",
+      "source_notes": [
+        "The same function.",
+        "Now a real rule: no remainder means even, otherwise odd."
+      ],
+      "test_notes": [
+        "Bring parity in from solution.py, so the test can use it.",
+        "The first test stays.",
+        "It must still pass.",
+        "A new test that the old code failed.",
+        "7 must be reported as odd."
+      ]
     },
     {
       "title": "After refactoring",
       "note": "The code changed shape and the same tests still pass.",
       "source": "NAMES = (\"even\", \"odd\")\n\n\ndef parity(n):\n    return NAMES[n % 2]\n",
-      "test": "from solution import parity\n\n\ndef test_both():\n    assert [parity(0), parity(1), parity(-3)] == [\"even\", \"odd\", \"odd\"]\n"
+      "test": "from solution import parity\n\n\ndef test_both():\n    assert [parity(0), parity(1), parity(-3)] == [\"even\", \"odd\", \"odd\"]\n",
+      "source_notes": [
+        "The two answers, kept in order: position 0 and position 1.",
+        "The same function.",
+        "n % 2 is 0 or 1, so it picks the right word."
+      ],
+      "test_notes": [
+        "Bring parity in from solution.py, so the test can use it.",
+        "One test covering both answers.",
+        "Ask for 0, 1 and -3 and compare the whole list at once."
+      ]
     }
   ],
   "quiz": [

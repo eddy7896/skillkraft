@@ -1,4 +1,4 @@
-"""The Learn and Practise pages of a module. The playground queues runs; this app never executes them."""
+"""The Learn and Practise pages of a module and the tool guides. This app never runs code."""
 
 from typing import Annotated
 
@@ -90,3 +90,16 @@ def answer(request: Request, slug: str, number: int, choice: Annotated[int, Form
         raise HTTPException(404, "There is no such question.")
     services.answer(request.app.state.engine, security.current_user(request)["id"], module.slug, number, choice)
     return page(request, "_question.html", module_slug=module.slug, index=number, q=module.quiz[number], chosen=choice)
+
+
+@router.get("/tools")
+def tools(request: Request) -> Response:
+    return page(request, "tools.html", tools=request.app.state.tools.values())
+
+
+@router.get("/tools/{slug}")
+def tool(request: Request, slug: str) -> Response:
+    found = request.app.state.tools.get(slug)
+    if found is None:
+        raise HTTPException(404, "There is no such guide.")
+    return page(request, "tool.html", tool=found)
