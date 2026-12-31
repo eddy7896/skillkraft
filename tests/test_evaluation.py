@@ -102,3 +102,23 @@ def test_each_task_can_be_sent_while_another_is_still_running(room):
     first, second = TASKS
     for slug, status in ((first, 200), (second, 200), (first, 409)):
         assert learner.post(f"/evaluation/{slug}/submit", data={"csrf": token, "code": "x"}).status_code == status
+
+
+@pytest.mark.parametrize("code", ["def test_x():\n    print('LEAK-CHECK')\n    assert False\n", "def test_x(:\n"])
+def test_an_evaluation_run_shows_no_output_even_after_release(room, code):
+    boss, admin, learner, token = room
+    boss.post("/admin/evaluations/1/start", data={"csrf": admin})
+    learner.post(f"/evaluation/{TASKS[0]}/submit", data={"csrf": token, "code": code})
+    settings = settings_for("skillkraft_runner")
+    process_one(db.make_engine(settings.database_url), {**load_exercises(CONTENT), **UNSEEN}, settings)
+
+    def shows_nothing():
+        page = learner.get("/submissions/1/sealed").text
+        assert "Sent" in page
+        for word in ("LEAK-CHECK", "Output on", "must pass", "test_x", 'class="code"'):
+            assert word not in page
+
+    shows_nothing()
+    boss.post("/admin/evaluations/1/close", data={"csrf": admin})
+    boss.post("/admin/evaluations/1/release", data={"csrf": admin})
+    shows_nothing()

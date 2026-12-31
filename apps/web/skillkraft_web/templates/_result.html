@@ -24,8 +24,10 @@
         {% endfor %}
       </ul>
     {% endif %}
+    {% if not result.sealed %}
     <h3>Output on the correct version</h3>
     <pre class="code">{{ result.output }}</pre>
+    {% endif %}
     {% endif %}
   {% endif %}
 </div>
