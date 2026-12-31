@@ -93,7 +93,10 @@ def test_upload_queue_score_and_secrecy(owner, client):
     assert "100" in result
     for shown in (result, client.get(url).text):
         assert not [m.new for m in task.mutants if len(m.new) > 8 and m.new in shown]
-    assert "1 of 8" in client.get("/").text or "1 of 9" in client.get("/").text
+    assert (
+        "1 of 8" in client.get("/courses/software-testing/modules").text
+        or "1 of 9" in client.get("/courses/software-testing/modules").text
+    )
 
 
 def test_too_large_a_file_is_refused(owner, client):

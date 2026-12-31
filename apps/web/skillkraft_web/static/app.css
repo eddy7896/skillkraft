@@ -95,7 +95,7 @@ fieldset.card legend + * { clear: both; }
 .hero h1 { margin: var(--space-micro-1) 0 0; font-size: var(--type-h2-size); line-height: var(--type-h2-line); }
 .grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(20em, 1fr)); gap: var(--space-2); }
 .module { display: flex; flex-direction: column; gap: var(--space-micro-2); box-shadow: var(--shadow-sm); }
-.module h2 { margin: 0; font-size: var(--type-body-size); line-height: var(--type-body-line); }
+.module h3 { margin: 0; font-size: var(--type-body-size); line-height: var(--type-body-line); }
 .module.locked { background: var(--color-bg); box-shadow: none; border-style: dashed; }
 .number { display: grid; place-items: center; width: var(--size-control-height); height: var(--size-control-height); border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font-weight: var(--weight-bold); }
 .locked .number { background: var(--color-surface); color: var(--color-text-secondary); border: 1px solid var(--color-border-strong); }
@@ -196,3 +196,28 @@ progress::-moz-progress-bar { background: var(--color-primary); }
 .commands dt { margin-top: var(--space-2); }
 .commands dd { margin: var(--space-micro-1) 0 0; }
 .guide details > summary { display: list-item; font-weight: var(--weight-semibold); }
+
+/* Workspace and course journey. */
+.courses { list-style: none; padding: 0; max-width: var(--size-prose); }
+.course { display: flex; flex-direction: column; gap: var(--space-2); box-shadow: var(--shadow-md); }
+.course h2 { font-size: var(--type-h2-size); line-height: var(--type-h2-line); margin: 0; }
+.trail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); list-style: none; padding: 0; margin: 0; }
+.trail li { border-top: var(--space-1) solid var(--color-border-strong); padding-top: var(--space-1); font-size: var(--type-small-size); }
+.trail li.here { border-color: var(--color-primary); font-weight: var(--weight-semibold); }
+.trail li.past { border-color: var(--color-success); }
+@media (max-width: 600px) { .trail { grid-template-columns: minmax(0, 1fr); } }
+.stage { margin: var(--space-4) auto 0; max-width: var(--size-prose); }
+.stage h2 { font-size: var(--type-h2-size); line-height: var(--type-h2-line); margin: 0; }
+.path { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
+.stop { position: relative; padding-left: var(--space-6); padding-bottom: var(--space-2); }
+.stop::before { content: ""; position: absolute; left: calc(var(--size-control-height) / 2); top: var(--size-control-height); bottom: 0; border-left: var(--space-micro-1) solid var(--color-border-strong); }
+.stop:last-child::before { display: none; }
+.stop.done::before { border-color: var(--color-success); }
+.stop .number { position: absolute; left: 0; top: 0; }
+.stop.locked .number { background: var(--color-surface); color: var(--color-text-secondary); border: 1px solid var(--color-border-strong); }
+.stop.done .number { background: var(--color-success); color: var(--color-on-success); }
+.stop.locked .card { background: var(--color-bg); border-style: dashed; }
+.stop.current .card { border: var(--size-focus-ring) solid var(--color-primary); box-shadow: var(--shadow-md); }
+.stop h3 { margin: 0; }
+.crumb { margin: 0; }
+.crumb a { display: inline-flex; align-items: center; min-height: var(--size-target-min); }

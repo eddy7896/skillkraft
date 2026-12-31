@@ -1,4 +1,4 @@
-"""The learner's home page: where they are in each module and what to do next."""
+"""Where a learner is: in each module, in each session of the course, and what to do next."""
 
 from dataclasses import dataclass
 
@@ -36,6 +36,68 @@ class Board:
     heading: str
     action: str
     href: str
+
+
+# The stages of the course: (name, last session in it, what the learner can do afterwards).
+STAGES = (
+    ("Foundations", 9, "Write unit tests and test documents."),
+    ("API testing", 15, "Test an interface with Postman."),
+    ("Web testing", 20, "Drive a browser with Selenium."),
+    ("Performance", 24, "Load test an app with JMeter."),
+    ("Mobile and challenges", 30, "Test a phone app and take on unseen tasks."),
+)
+STATES = {"locked": "Locked", "open": "Open", "current": "You are here", "done": "Done"}
+
+
+@dataclass(frozen=True)
+class Stop:
+    """One session on the path."""
+
+    session: int
+    state: str
+    cards: list[Card]
+
+    @property
+    def label(self) -> str:
+        return STATES[self.state]
+
+
+@dataclass(frozen=True)
+class Stage:
+    name: str
+    goal: str
+    stops: list[Stop]
+
+    @property
+    def cards(self) -> list[Card]:
+        return [card for stop in self.stops for card in stop.cards]
+
+    @property
+    def done(self) -> int:
+        return sum(stop.state == "done" for stop in self.stops)
+
+
+def journey(board: Board) -> list[Stage]:
+    """The sessions in order, grouped into stages. Exactly one open session is where the learner is."""
+    sessions: dict[int, list[Card]] = {}
+    for card in board.cards:
+        sessions.setdefault(card.session, []).append(card)
+    open_sessions = [n for n, cards in sessions.items() if not all(c.locked for c in cards)]
+    # Laptop modules without questions have nothing to tick off, so they never count as done here.
+    done = {n for n in open_sessions if all(c.complete and c.practice_total for c in sessions[n])}
+    # The same place the "Continue" button leads to; with nothing left to do, the latest open session.
+    ahead = [c.session for c in board.cards if board.href.startswith(f"/modules/{c.slug}/")]
+    current = ahead[0] if ahead else max(open_sessions, default=0)
+    done.discard(current)
+    stops = []
+    for number, cards in sorted(sessions.items()):
+        state = "locked" if number not in open_sessions else "done" if number in done else "open"
+        stops.append(Stop(number, "current" if number == current else state, cards))
+    stages, first = [], 1
+    for name, last, goal in STAGES:
+        stages.append(Stage(name, goal, [s for s in stops if first <= s.session <= last]))
+        first = last + 1
+    return stages
 
 
 def _last_run_example(module: Module, run: set[str]) -> int:
