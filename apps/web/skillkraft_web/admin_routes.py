@@ -1,11 +1,12 @@
 """The trainer's pages. Every path starts with /admin, which the guard keeps for the admin role."""
 
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Form, HTTPException, Query, Request, Response
 from fastapi.responses import RedirectResponse
 
-from skillkraft_web import admin_service, security
+from skillkraft_web import admin_service, security, tracking
 from skillkraft_web.routes import page
 
 router = APIRouter()
@@ -20,6 +21,33 @@ def _titles(request: Request) -> dict[str, str]:
         titles.update({f"example:{slug}:{i}": f"Example: {x.title}" for i, x in enumerate(module.examples)})
     titles.update({u.job: u.title for u in state.uploads.values()})
     return titles
+
+
+@router.get("/admin/today")
+def today(request: Request, day: date | None = None) -> Response:
+    return page(request, "admin_today.html", view=tracking.day_view(request.app.state.engine, day))
+
+
+@router.get("/admin/log")
+def activity_log(
+    request: Request,
+    day: date | None = None,
+    learner: Annotated[str, Query(max_length=40)] = "",
+    number: PageNumber = 1,
+) -> Response:
+    name = learner.strip().lower()
+    shown, rows, more = tracking.log(request.app.state.engine, day, name, number)
+    return page(
+        request,
+        "admin_log.html",
+        day=shown,
+        rows=rows,
+        more=more,
+        number=number,
+        learner=name,
+        words=tracking.WORDS,
+        titles=_titles(request),
+    )
 
 
 @router.get("/admin/progress")
@@ -45,9 +73,13 @@ def learner(request: Request, user_id: int, number: PageNumber = 1) -> Response:
     person, history, more = found
     exercises = _titles(request)
     times = admin_service.time_spent(request.app.state.engine, user_id, request.app.state.modules)
+    days, recent = tracking.history(request.app.state.engine, user_id, person["username"])
     return page(
         request,
         "admin_learner.html",
+        days=days,
+        rows=recent,
+        words=tracking.WORDS,
         person=person,
         history=history,
         more=more,
