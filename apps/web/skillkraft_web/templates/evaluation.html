@@ -13,20 +13,26 @@
 <h1>{{ evaluation.title }}</h1>
 <section id="gate" class="card stack prose">
   <h2>Before you begin</h2>
+  {% if tools %}
+  <p>This is an official evaluation with tool work. Share your whole screen on the call before you start.</p>
+  <p>Use SkillKraft Drive, Postman, Selenium and JMeter as the tasks ask. Your trainer watches the shared screen.</p>
+  <p><a href="/downloads/skillkraft-drive.zip">Download SkillKraft Drive (zip)</a> if you do not have it.</p>
+  {% else %}
   <p>This is an official evaluation. It must run in full screen, with your screen shared on the call.</p>
   <p>Your trainer is told when you switch tab or window, leave full screen, or try to copy or paste. The platform records nothing else from your screen.</p>
+  {% endif %}
   <p id="warning" class="notice danger" role="alert" hidden></p>
-  <button type="button" class="button primary" id="enter">Enter full screen and continue</button>
+  <button type="button" class="button primary" id="enter">{{ "Start" if tools else "Enter full screen and continue" }}</button>
 </section>
-<div id="work" data-csrf="{{ user.csrf }}" data-seconds="{{ evaluation.seconds_left }}" hidden>
+<div id="work" data-csrf="{{ user.csrf }}" data-seconds="{{ evaluation.seconds_left }}" data-tools="{{ "true" if tools else "false" }}" hidden>
   <p class="card row"><strong>Time left</strong> <span id="clock" role="timer"></span>
     <span class="muted">The last thing you send for each task counts.</span></p>
   <div class="stepper">
     <span class="eyebrow" id="eval-position">Questions</span>
-    <progress id="eval-bar" max="{{ module.exam | length + tasks | length }}" value="1" aria-label="Position"></progress>
+    <progress id="eval-bar" max="{{ questions | length + tasks | length }}" value="1" aria-label="Position"></progress>
   </div>
-  {% for q in module.exam %}{% set number = loop.index0 %}
-  <div data-step data-track="/evaluation/activity" data-slug="{{ module.slug }}" data-csrf="{{ user.csrf }}">
+  {% for q in questions %}{% set number = loop.index0 %}
+  <div data-step data-track="/evaluation/activity" data-slug="{{ evaluation.module }}" data-csrf="{{ user.csrf }}">
     <fieldset class="card focus stack answer" data-question="{{ number }}"><legend>{{ number + 1 }}. {{ q.question }}</legend>
       {% for option in q.options %}<label class="option"><input type="radio" name="q{{ number }}" value="{{ loop.index0 }}" {% if chosen.get(number) == loop.index0 %}checked{% endif %}> <span>{{ option }}</span></label>{% endfor %}
       <span class="muted saved" aria-live="polite">Your answer is saved as you choose it.</span>
@@ -34,13 +40,24 @@
   </div>
   {% endfor %}
   {% for task in tasks %}
-  <section class="split task" data-step data-track="/evaluation/activity" data-slug="{{ module.slug }}" data-csrf="{{ user.csrf }}">
+  <section class="split task" data-step data-track="/evaluation/activity" data-slug="{{ evaluation.module }}" data-csrf="{{ user.csrf }}">
     <div class="card">
-      <h3>{{ module.exam | length + loop.index }}. {{ task.title }}</h3>
+      <h3>{{ questions | length + loop.index }}. {{ task.title }}</h3>
       <p>{{ task.brief }}</p>
-      <pre class="code">{{ task.signature }}</pre>
+      {% if task.signature %}<pre class="code">{{ task.signature }}</pre>{% endif %}
+      {% if task.hint %}<details><summary>Hint</summary><p>{{ task.hint }}</p></details>{% endif %}
     </div>
     <div class="stack">
+      {% if task.extension %}
+      <form class="stack" method="post" action="/evaluation/uploads/{{ task.name }}/submit" enctype="multipart/form-data"
+            hx-post="/evaluation/uploads/{{ task.name }}/submit" hx-encoding="multipart/form-data"
+            hx-target="#result-{{ task.name }}" hx-swap="outerHTML" hx-disabled-elt="find button">
+        <input type="hidden" name="csrf" value="{{ user.csrf }}">
+        <label for="upload-{{ task.name }}">Your .{{ task.extension }} file</label>
+        <input type="file" id="upload-{{ task.name }}" name="upload" accept=".{{ task.extension }}" required>
+        <button class="button primary">Send this task</button>
+      </form>
+      {% else %}
       <form method="post" action="/evaluation/{{ task.slug }}/submit" hx-post="/evaluation/{{ task.slug }}/submit"
             hx-target="#result-{{ task.slug }}" hx-swap="outerHTML" hx-disabled-elt="find button" class="stack">
         <input type="hidden" name="csrf" value="{{ user.csrf }}">
@@ -49,7 +66,8 @@
         <p class="muted">Press Ctrl+M to switch the Tab key between indenting and moving on.</p>
         <button class="button primary">Send this task</button>
       </form>
-      <div id="result-{{ task.slug }}" class="card" aria-live="polite">
+      {% endif %}
+      <div id="result-{{ task.name }}" class="card" aria-live="polite">
         <p class="muted">{{ "Sent. You can change it and send again." if task.sent else "Not sent yet." }}</p>
       </div>
     </div>
