@@ -264,9 +264,7 @@ def hand_up(conn: Connection, user_id: int) -> bool:
 
 
 def raised_hands(conn: Connection) -> Sequence[RowMapping]:
-    sql = (
-        "SELECT user_id, place, floor(extract(epoch FROM now() - asked_at) / 60)::int AS minutes FROM help_requests"
-    )
+    sql = "SELECT user_id, place, floor(extract(epoch FROM now() - asked_at) / 60)::int AS minutes FROM help_requests"
     return _all(conn, sql)
 
 
