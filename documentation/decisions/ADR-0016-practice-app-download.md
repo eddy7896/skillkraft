@@ -27,4 +27,4 @@ Laptop and upload tasks need SkillKraft Drive. The trainer had to send it.
 | Sign-in needed; only the app folder is sent | `tests/test_downloads.py` |
 
 ## Status of the work
-Built and tested. Reaches the server with the next release to `main`.
+Built, tested and released to the server.

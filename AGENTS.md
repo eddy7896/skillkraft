@@ -16,7 +16,7 @@ If code and documents disagree, stop and say so.
 ## Current reality
 | Exists | Planned (do not assume it exists) |
 |---|---|
-| Documents, design system, Project Hub (`hub/`, run locally), `tools/checks`, `evals`, git repository, CI workflow, release 1 in `apps/` (`core`, `web`, `runner`), browser and laptop modules for 30 sessions in `content`, `practice-apps/drive` (with its Android app), `deploy`, `tests`, `Literature/` (not in git). The web app and the Python runner are deployed to the VPS; the tool workers are not | HR and AI platform practice apps, JavaScript modules, mobile scoring |
+| Documents, design system, Project Hub (`hub/`, run locally), `tools/checks`, `evals`, git repository, CI workflow, release 1 in `apps/` (`core`, `web`, `runner`), browser and laptop modules for 30 sessions in `content`, `practice-apps/drive` (with its Android app), `deploy`, `tests`, `Literature/` (not in git). Deployed to the VPS: the web app and the Python, Newman, Selenium and JMeter runners | HR and AI platform practice apps, JavaScript modules, mobile scoring |
 
 ## Commands
 - Open the Project Hub: `python3 -m http.server 8765 -d hub`, then visit http://localhost:8765
